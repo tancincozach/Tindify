@@ -1,0 +1,1085 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'generated/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegates.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[Locale('en')];
+
+  /// No description provided for @appTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tindify'**
+  String get appTitle;
+
+  /// No description provided for @tagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Store. Smarter.'**
+  String get tagline;
+
+  /// No description provided for @navBenta.
+  ///
+  /// In en, this message translates to:
+  /// **'Benta'**
+  String get navBenta;
+
+  /// No description provided for @navProdukto.
+  ///
+  /// In en, this message translates to:
+  /// **'Produkto'**
+  String get navProdukto;
+
+  /// No description provided for @navUtang.
+  ///
+  /// In en, this message translates to:
+  /// **'Utang'**
+  String get navUtang;
+
+  /// No description provided for @navKita.
+  ///
+  /// In en, this message translates to:
+  /// **'Kita'**
+  String get navKita;
+
+  /// No description provided for @navMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get navMore;
+
+  /// No description provided for @onboardingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up your store'**
+  String get onboardingTitle;
+
+  /// No description provided for @storeName.
+  ///
+  /// In en, this message translates to:
+  /// **'Store name'**
+  String get storeName;
+
+  /// No description provided for @ownerName.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner name'**
+  String get ownerName;
+
+  /// No description provided for @address.
+  ///
+  /// In en, this message translates to:
+  /// **'Address (optional)'**
+  String get address;
+
+  /// No description provided for @openingCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening cash'**
+  String get openingCash;
+
+  /// No description provided for @lowStockThreshold.
+  ///
+  /// In en, this message translates to:
+  /// **'Default low-stock threshold'**
+  String get lowStockThreshold;
+
+  /// No description provided for @startUsingTindify.
+  ///
+  /// In en, this message translates to:
+  /// **'Start using Tindify'**
+  String get startUsingTindify;
+
+  /// No description provided for @requiredField.
+  ///
+  /// In en, this message translates to:
+  /// **'This field is required'**
+  String get requiredField;
+
+  /// No description provided for @invalidAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid amount'**
+  String get invalidAmount;
+
+  /// No description provided for @invalidNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid whole number'**
+  String get invalidNumber;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get add;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// No description provided for @ok.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get ok;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @archive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get archive;
+
+  /// No description provided for @archiveProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive product'**
+  String get archiveProduct;
+
+  /// No description provided for @archiveCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive customer'**
+  String get archiveCustomer;
+
+  /// No description provided for @search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get search;
+
+  /// No description provided for @products.
+  ///
+  /// In en, this message translates to:
+  /// **'Products'**
+  String get products;
+
+  /// No description provided for @categories.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories'**
+  String get categories;
+
+  /// No description provided for @addProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Add product'**
+  String get addProduct;
+
+  /// No description provided for @addCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Add category'**
+  String get addCategory;
+
+  /// No description provided for @productName.
+  ///
+  /// In en, this message translates to:
+  /// **'Product name'**
+  String get productName;
+
+  /// No description provided for @category.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get category;
+
+  /// No description provided for @noCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'No category'**
+  String get noCategory;
+
+  /// No description provided for @sku.
+  ///
+  /// In en, this message translates to:
+  /// **'SKU (optional)'**
+  String get sku;
+
+  /// No description provided for @baseUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Base unit'**
+  String get baseUnit;
+
+  /// No description provided for @basePrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Selling price (base unit)'**
+  String get basePrice;
+
+  /// No description provided for @referenceCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference cost (puhunan)'**
+  String get referenceCost;
+
+  /// No description provided for @referenceCostQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference cost base quantity'**
+  String get referenceCostQty;
+
+  /// No description provided for @lowStockForProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Low-stock threshold (optional)'**
+  String get lowStockForProduct;
+
+  /// No description provided for @openingStockQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening stock (base units)'**
+  String get openingStockQty;
+
+  /// No description provided for @openingStockCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening stock total cost'**
+  String get openingStockCost;
+
+  /// No description provided for @extraUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra unit'**
+  String get extraUnit;
+
+  /// No description provided for @unitFactor.
+  ///
+  /// In en, this message translates to:
+  /// **'Factor (base units per unit)'**
+  String get unitFactor;
+
+  /// No description provided for @unitPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Price per unit'**
+  String get unitPrice;
+
+  /// No description provided for @allowsFraction.
+  ///
+  /// In en, this message translates to:
+  /// **'Allows fraction'**
+  String get allowsFraction;
+
+  /// No description provided for @defaultSaleUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Default sale unit'**
+  String get defaultSaleUnit;
+
+  /// No description provided for @noProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'No products yet'**
+  String get noProducts;
+
+  /// No description provided for @inventory.
+  ///
+  /// In en, this message translates to:
+  /// **'Imbentaryo'**
+  String get inventory;
+
+  /// No description provided for @restock.
+  ///
+  /// In en, this message translates to:
+  /// **'Restock'**
+  String get restock;
+
+  /// No description provided for @adjustStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjust stock'**
+  String get adjustStock;
+
+  /// No description provided for @stockCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock count'**
+  String get stockCount;
+
+  /// No description provided for @reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get reason;
+
+  /// No description provided for @quantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get quantity;
+
+  /// No description provided for @totalCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Total cost'**
+  String get totalCost;
+
+  /// No description provided for @paymentMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment method'**
+  String get paymentMethod;
+
+  /// No description provided for @supplierRef.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier / reference (optional)'**
+  String get supplierRef;
+
+  /// No description provided for @movements.
+  ///
+  /// In en, this message translates to:
+  /// **'Movements'**
+  String get movements;
+
+  /// No description provided for @lowStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Low stock'**
+  String get lowStock;
+
+  /// No description provided for @outOfStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of stock'**
+  String get outOfStock;
+
+  /// No description provided for @inStock.
+  ///
+  /// In en, this message translates to:
+  /// **'In stock'**
+  String get inStock;
+
+  /// No description provided for @onHand.
+  ///
+  /// In en, this message translates to:
+  /// **'On hand'**
+  String get onHand;
+
+  /// No description provided for @pos.
+  ///
+  /// In en, this message translates to:
+  /// **'Benta'**
+  String get pos;
+
+  /// No description provided for @cart.
+  ///
+  /// In en, this message translates to:
+  /// **'Cart'**
+  String get cart;
+
+  /// No description provided for @cartEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Cart is empty'**
+  String get cartEmpty;
+
+  /// No description provided for @clearCart.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear cart'**
+  String get clearCart;
+
+  /// No description provided for @orderDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Order discount'**
+  String get orderDiscount;
+
+  /// No description provided for @lineDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Line discount'**
+  String get lineDiscount;
+
+  /// No description provided for @total.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get total;
+
+  /// No description provided for @subtotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtotal'**
+  String get subtotal;
+
+  /// No description provided for @checkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Checkout'**
+  String get checkout;
+
+  /// No description provided for @paymentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get paymentTitle;
+
+  /// No description provided for @addPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Add payment'**
+  String get addPayment;
+
+  /// No description provided for @cashTendered.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash tendered'**
+  String get cashTendered;
+
+  /// No description provided for @change.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get change;
+
+  /// No description provided for @completeSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete sale'**
+  String get completeSale;
+
+  /// No description provided for @customer.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get customer;
+
+  /// No description provided for @walkIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Walk-in'**
+  String get walkIn;
+
+  /// No description provided for @utang.
+  ///
+  /// In en, this message translates to:
+  /// **'Utang'**
+  String get utang;
+
+  /// No description provided for @cash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get cash;
+
+  /// No description provided for @saleComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale {receipt} saved'**
+  String saleComplete(String receipt);
+
+  /// No description provided for @insufficientStockConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough stock. Sell anyway?'**
+  String get insufficientStockConfirm;
+
+  /// No description provided for @creditLimitConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'This exceeds the customer\'s credit limit. Continue?'**
+  String get creditLimitConfirm;
+
+  /// No description provided for @pricesChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Prices changed. Cart was updated.'**
+  String get pricesChanged;
+
+  /// No description provided for @sellAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Sell anyway'**
+  String get sellAnyway;
+
+  /// No description provided for @sales.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales'**
+  String get sales;
+
+  /// No description provided for @salesHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales history'**
+  String get salesHistory;
+
+  /// No description provided for @receipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt'**
+  String get receipt;
+
+  /// No description provided for @items.
+  ///
+  /// In en, this message translates to:
+  /// **'Items'**
+  String get items;
+
+  /// No description provided for @returnSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Return items'**
+  String get returnSale;
+
+  /// No description provided for @returnReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for return'**
+  String get returnReason;
+
+  /// No description provided for @restockLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Restock'**
+  String get restockLine;
+
+  /// No description provided for @discardLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get discardLine;
+
+  /// No description provided for @refundMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund method'**
+  String get refundMethod;
+
+  /// No description provided for @confirmReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm return'**
+  String get confirmReturn;
+
+  /// No description provided for @returnedQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Returned quantity'**
+  String get returnedQty;
+
+  /// No description provided for @customers.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers'**
+  String get customers;
+
+  /// No description provided for @addCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Add customer'**
+  String get addCustomer;
+
+  /// No description provided for @customerName.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer name'**
+  String get customerName;
+
+  /// No description provided for @contact.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact (optional)'**
+  String get contact;
+
+  /// No description provided for @creditLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit limit (optional)'**
+  String get creditLimit;
+
+  /// No description provided for @openingBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening utang balance'**
+  String get openingBalance;
+
+  /// No description provided for @balance.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance'**
+  String get balance;
+
+  /// No description provided for @noCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'No customers yet'**
+  String get noCustomers;
+
+  /// No description provided for @ledger.
+  ///
+  /// In en, this message translates to:
+  /// **'Ledger'**
+  String get ledger;
+
+  /// No description provided for @collectPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Collect payment (Bayad)'**
+  String get collectPayment;
+
+  /// No description provided for @adjustment.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjustment'**
+  String get adjustment;
+
+  /// No description provided for @amount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get amount;
+
+  /// No description provided for @note.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get note;
+
+  /// No description provided for @charge.
+  ///
+  /// In en, this message translates to:
+  /// **'Charge'**
+  String get charge;
+
+  /// No description provided for @ledgerPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get ledgerPayment;
+
+  /// No description provided for @returnEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Return'**
+  String get returnEntry;
+
+  /// No description provided for @openingBalanceEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening balance'**
+  String get openingBalanceEntry;
+
+  /// No description provided for @expenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Gastos'**
+  String get expenses;
+
+  /// No description provided for @addExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Add expense'**
+  String get addExpense;
+
+  /// No description provided for @description.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get description;
+
+  /// No description provided for @voidExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Void expense'**
+  String get voidExpense;
+
+  /// No description provided for @voidAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Void'**
+  String get voidAction;
+
+  /// No description provided for @voided.
+  ///
+  /// In en, this message translates to:
+  /// **'Voided'**
+  String get voided;
+
+  /// No description provided for @noExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'No expenses yet'**
+  String get noExpenses;
+
+  /// No description provided for @cashDrawer.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash drawer'**
+  String get cashDrawer;
+
+  /// No description provided for @openSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Open session'**
+  String get openSession;
+
+  /// No description provided for @noOpenSession.
+  ///
+  /// In en, this message translates to:
+  /// **'No open cash session'**
+  String get noOpenSession;
+
+  /// No description provided for @expectedCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected cash'**
+  String get expectedCash;
+
+  /// No description provided for @openingCashLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening cash'**
+  String get openingCashLabel;
+
+  /// No description provided for @cashIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash in'**
+  String get cashIn;
+
+  /// No description provided for @withdrawal.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawal'**
+  String get withdrawal;
+
+  /// No description provided for @closeDrawer.
+  ///
+  /// In en, this message translates to:
+  /// **'Close drawer'**
+  String get closeDrawer;
+
+  /// No description provided for @countedCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Counted cash'**
+  String get countedCash;
+
+  /// No description provided for @discrepancy.
+  ///
+  /// In en, this message translates to:
+  /// **'Discrepancy'**
+  String get discrepancy;
+
+  /// No description provided for @closeSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Close session'**
+  String get closeSession;
+
+  /// No description provided for @autoOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'A new cash session was opened automatically'**
+  String get autoOpened;
+
+  /// No description provided for @reports.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports'**
+  String get reports;
+
+  /// No description provided for @dashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Kita'**
+  String get dashboard;
+
+  /// No description provided for @netSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales (net)'**
+  String get netSales;
+
+  /// No description provided for @grossSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Gross sales'**
+  String get grossSales;
+
+  /// No description provided for @discounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Discounts'**
+  String get discounts;
+
+  /// No description provided for @returns.
+  ///
+  /// In en, this message translates to:
+  /// **'Returns'**
+  String get returns;
+
+  /// No description provided for @cogs.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost of goods sold'**
+  String get cogs;
+
+  /// No description provided for @grossProfit.
+  ///
+  /// In en, this message translates to:
+  /// **'Gross profit'**
+  String get grossProfit;
+
+  /// No description provided for @operatingExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Operating expenses'**
+  String get operatingExpenses;
+
+  /// No description provided for @inventoryLosses.
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory losses'**
+  String get inventoryLosses;
+
+  /// No description provided for @estimatedNetProfit.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated net profit'**
+  String get estimatedNetProfit;
+
+  /// No description provided for @transactions.
+  ///
+  /// In en, this message translates to:
+  /// **'Transactions'**
+  String get transactions;
+
+  /// No description provided for @cashCollected.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash collected'**
+  String get cashCollected;
+
+  /// No description provided for @receivables.
+  ///
+  /// In en, this message translates to:
+  /// **'Receivables (utang)'**
+  String get receivables;
+
+  /// No description provided for @inventoryValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory value'**
+  String get inventoryValue;
+
+  /// No description provided for @bestSellers.
+  ///
+  /// In en, this message translates to:
+  /// **'Best sellers'**
+  String get bestSellers;
+
+  /// No description provided for @day.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get day;
+
+  /// No description provided for @week.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get week;
+
+  /// No description provided for @month.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get month;
+
+  /// No description provided for @settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settings;
+
+  /// No description provided for @allowNegativeStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow negative stock'**
+  String get allowNegativeStock;
+
+  /// No description provided for @allowNegativeStockHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Lets you sell beyond on-hand stock after confirmation'**
+  String get allowNegativeStockHint;
+
+  /// No description provided for @backup.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup & restore'**
+  String get backup;
+
+  /// No description provided for @exportBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Export backup'**
+  String get exportBackup;
+
+  /// No description provided for @restoreBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore backup'**
+  String get restoreBackup;
+
+  /// No description provided for @backupNotImplemented.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup is not available in this build'**
+  String get backupNotImplemented;
+
+  /// No description provided for @noData.
+  ///
+  /// In en, this message translates to:
+  /// **'No data yet'**
+  String get noData;
+
+  /// No description provided for @more.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get more;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

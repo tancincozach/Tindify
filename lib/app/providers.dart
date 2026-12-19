@@ -1,0 +1,101 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../core/database/app_database.dart';
+import '../core/ids/id_generator.dart';
+import '../core/time/clock.dart';
+import '../features/cash/data/cash_service.dart';
+import '../features/customers/data/customers_service.dart';
+import '../features/expenses/data/expenses_service.dart';
+import '../features/inventory/data/inventory_service.dart';
+import '../features/onboarding/data/onboarding_service.dart';
+import '../features/pos/data/sales_service.dart';
+import '../features/products/data/catalog_service.dart';
+import '../features/reports/data/reports_service.dart';
+import '../features/sales/data/sales_return_service.dart';
+
+final databaseProvider = Provider<AppDatabase>(
+  (ref) => throw UnimplementedError('databaseProvider must be overridden'),
+);
+
+final clockProvider = Provider<Clock>((ref) => const SystemClock());
+
+final idGeneratorProvider = Provider<IdGenerator>(
+  (ref) => const UuidV7Generator(),
+);
+
+final cashServiceProvider = Provider<CashService>(
+  (ref) => CashService(
+    ref.watch(databaseProvider),
+    ref.watch(idGeneratorProvider),
+    ref.watch(clockProvider),
+  ),
+);
+
+final onboardingServiceProvider = Provider<OnboardingService>(
+  (ref) => OnboardingService(
+    ref.watch(databaseProvider),
+    ref.watch(idGeneratorProvider),
+    ref.watch(clockProvider),
+  ),
+);
+
+final catalogServiceProvider = Provider<CatalogService>(
+  (ref) => CatalogService(
+    ref.watch(databaseProvider),
+    ref.watch(idGeneratorProvider),
+    ref.watch(clockProvider),
+  ),
+);
+
+final inventoryServiceProvider = Provider<InventoryService>(
+  (ref) => InventoryService(
+    ref.watch(databaseProvider),
+    ref.watch(idGeneratorProvider),
+    ref.watch(clockProvider),
+    ref.watch(cashServiceProvider),
+  ),
+);
+
+final salesServiceProvider = Provider<SalesService>(
+  (ref) => SalesService(
+    ref.watch(databaseProvider),
+    ref.watch(idGeneratorProvider),
+    ref.watch(clockProvider),
+    ref.watch(cashServiceProvider),
+  ),
+);
+
+final salesReturnServiceProvider = Provider<SalesReturnService>(
+  (ref) => SalesReturnService(
+    ref.watch(databaseProvider),
+    ref.watch(idGeneratorProvider),
+    ref.watch(clockProvider),
+    ref.watch(cashServiceProvider),
+  ),
+);
+
+final customersServiceProvider = Provider<CustomersService>(
+  (ref) => CustomersService(
+    ref.watch(databaseProvider),
+    ref.watch(idGeneratorProvider),
+    ref.watch(clockProvider),
+    ref.watch(cashServiceProvider),
+  ),
+);
+
+final expensesServiceProvider = Provider<ExpensesService>(
+  (ref) => ExpensesService(
+    ref.watch(databaseProvider),
+    ref.watch(idGeneratorProvider),
+    ref.watch(clockProvider),
+    ref.watch(cashServiceProvider),
+  ),
+);
+
+final reportsServiceProvider = Provider<ReportsService>(
+  (ref) => ReportsService(ref.watch(databaseProvider)),
+);
+
+final storeProvider = StreamProvider<Store?>(
+  (ref) => ref.watch(databaseProvider).watchStore(),
+);
