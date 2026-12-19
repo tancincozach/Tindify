@@ -16,13 +16,18 @@ import '../../features/products/presentation/products_screen.dart';
 import '../../features/reports/presentation/reports_screen.dart';
 import '../../features/sales/presentation/sale_detail_screen.dart';
 import '../../features/sales/presentation/sales_screen.dart';
+import '../../features/settings/presentation/lock_screen.dart';
 import '../../features/settings/presentation/more_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../localization/generated/app_localizations.dart';
 
 class AppRouterNotifier extends ChangeNotifier {
-  AppRouterNotifier(AppDatabase db, bool initialHasStore)
-    : _hasStore = initialHasStore {
+  AppRouterNotifier(
+    AppDatabase db,
+    bool initialHasStore, {
+    bool initiallyLocked = false,
+  }) : _hasStore = initialHasStore,
+       _locked = initiallyLocked {
     _sub = db.watchStore().listen((store) {
       final value = store != null;
       if (value != _hasStore) {
@@ -33,9 +38,16 @@ class AppRouterNotifier extends ChangeNotifier {
   }
 
   bool _hasStore;
+  bool _locked;
   late final StreamSubscription<Store?> _sub;
 
   bool get hasStore => _hasStore;
+  bool get locked => _locked;
+
+  void unlock() {
+    _locked = false;
+    notifyListeners();
+  }
 
   @override
   void dispose() {
@@ -52,12 +64,20 @@ GoRouter createRouter(AppRouterNotifier notifier) {
       final loc = state.matchedLocation;
       if (!notifier.hasStore && loc != '/onboarding') return '/onboarding';
       if (notifier.hasStore && loc == '/onboarding') return '/';
+      if (notifier.hasStore && notifier.locked && loc != '/lock') {
+        return '/lock';
+      }
+      if (notifier.hasStore && !notifier.locked && loc == '/lock') return '/';
       return null;
     },
     routes: [
       GoRoute(
         path: '/onboarding',
         builder: (context, state) => const OnboardingScreen(),
+      ),
+      GoRoute(
+        path: '/lock',
+        builder: (context, state) => LockScreen(notifier: notifier),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>

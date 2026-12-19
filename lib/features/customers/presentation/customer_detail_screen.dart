@@ -9,6 +9,7 @@ import '../../../core/database/app_database.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../core/money/money.dart';
 import '../../../core/widgets/money_text.dart';
+import '../../../core/widgets/pin_gate.dart';
 import '../../../core/widgets/ui_helpers.dart';
 
 class CustomerDetailScreen extends ConsumerStatefulWidget {
@@ -201,6 +202,8 @@ class _CustomerDetailScreenState extends ConsumerState<CustomerDetailScreen> {
                     message: c.name,
                   );
                   if (!ok) return;
+                  if (!context.mounted) return;
+                  if (!await requirePinIfEnabled(context, ref)) return;
                   try {
                     await ref
                         .read(customersServiceProvider)

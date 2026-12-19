@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/database/app_database.dart';
 import '../core/ids/id_generator.dart';
 import '../core/time/clock.dart';
+import '../features/backup/data/backup_service.dart';
 import '../features/cash/data/cash_service.dart';
 import '../features/customers/data/customers_service.dart';
 import '../features/expenses/data/expenses_service.dart';
@@ -12,9 +13,35 @@ import '../features/pos/data/sales_service.dart';
 import '../features/products/data/catalog_service.dart';
 import '../features/reports/data/reports_service.dart';
 import '../features/sales/data/sales_return_service.dart';
+import '../features/settings/data/security_service.dart';
 
 final databaseProvider = Provider<AppDatabase>(
   (ref) => throw UnimplementedError('databaseProvider must be overridden'),
+);
+
+final databaseFileProvider = Provider<String>(
+  (ref) => throw UnimplementedError('databaseFileProvider must be overridden'),
+);
+
+final secretStoreProvider = Provider<SecretStore>(
+  (ref) => const FlutterSecureSecretStore(),
+);
+
+final securityServiceProvider = Provider<SecurityService>(
+  (ref) => SecurityService(
+    ref.watch(databaseProvider),
+    ref.watch(idGeneratorProvider),
+    ref.watch(clockProvider),
+    ref.watch(secretStoreProvider),
+  ),
+);
+
+final backupServiceProvider = Provider<BackupService>(
+  (ref) => BackupService(
+    ref.watch(databaseProvider),
+    ref.watch(databaseFileProvider),
+    appVersion: '1.0.0',
+  ),
 );
 
 final clockProvider = Provider<Clock>((ref) => const SystemClock());

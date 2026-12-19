@@ -9,6 +9,7 @@ import '../../../core/errors/app_exception.dart';
 import '../../../core/money/money.dart';
 import '../../../core/time/manila_time.dart';
 import '../../../core/widgets/money_text.dart';
+import '../../../core/widgets/pin_gate.dart';
 import '../../../core/widgets/ui_helpers.dart';
 
 class CashScreen extends ConsumerWidget {
@@ -21,6 +22,7 @@ class CashScreen extends ConsumerWidget {
     required bool requireNote,
     required bool signed,
     required Future<void> Function(int amount, String note) action,
+    bool requirePin = false,
   }) async {
     final l = AppLocalizations.of(context);
     final amount = TextEditingController();
@@ -63,6 +65,11 @@ class CashScreen extends ConsumerWidget {
       ),
     );
     if (ok == true && context.mounted) {
+      if (requirePin && !await requirePinIfEnabled(context, ref)) {
+        amount.dispose();
+        note.dispose();
+        return;
+      }
       try {
         final parsed = parsePeso(amount.text);
         await action(parsed.centavos, note.text);
@@ -243,6 +250,7 @@ class CashScreen extends ConsumerWidget {
                           title: l.adjustment,
                           requireNote: true,
                           signed: true,
+                          requirePin: true,
                           action: (a, n) => cash.adjust(a, n),
                         ),
                         child: Text(l.adjustment),

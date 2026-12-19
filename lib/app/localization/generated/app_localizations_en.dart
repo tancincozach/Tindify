@@ -476,6 +476,62 @@ class AppLocalizationsEn extends AppLocalizations {
       'Lets you sell beyond on-hand stock after confirmation';
 
   @override
+  String get pin => 'PIN';
+
+  @override
+  String get confirmPin => 'Confirm PIN';
+
+  @override
+  String get pinSetup => 'Set PIN';
+
+  @override
+  String get pinDisable => 'Remove PIN';
+
+  @override
+  String get pinHint =>
+      '4 to 6 digits. Required for destructive actions when enabled.';
+
+  @override
+  String get enterPin => 'Enter PIN';
+
+  @override
+  String get incorrectPin => 'Incorrect PIN';
+
+  @override
+  String get pinMismatch => 'PINs do not match';
+
+  @override
+  String get pinEnabled => 'PIN is enabled';
+
+  @override
+  String get pinDisabled => 'PIN is disabled';
+
+  @override
+  String get unlock => 'Unlock';
+
+  @override
+  String get restoreConfirmTitle => 'Restore this backup?';
+
+  @override
+  String restoreConfirmMessage(String store, String date) {
+    return 'Store: $store\nCreated: $date\n\nThe current data will be backed up first, then replaced. Restart the app after restore.';
+  }
+
+  @override
+  String get restoreStaged =>
+      'Backup accepted. Restart the app to apply the restored data.';
+
+  @override
+  String get exportBackupDone => 'Backup exported';
+
+  @override
+  String get restoreInvalid => 'Invalid backup file';
+
+  @override
+  String get backupPrivateWarning =>
+      'Backups contain customer names and utang balances in plain form. Keep the file private.';
+
+  @override
   String get backup => 'Backup & restore';
 
   @override

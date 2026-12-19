@@ -1015,6 +1015,108 @@ abstract class AppLocalizations {
   /// **'Lets you sell beyond on-hand stock after confirmation'**
   String get allowNegativeStockHint;
 
+  /// No description provided for @pin.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN'**
+  String get pin;
+
+  /// No description provided for @confirmPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm PIN'**
+  String get confirmPin;
+
+  /// No description provided for @pinSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Set PIN'**
+  String get pinSetup;
+
+  /// No description provided for @pinDisable.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove PIN'**
+  String get pinDisable;
+
+  /// No description provided for @pinHint.
+  ///
+  /// In en, this message translates to:
+  /// **'4 to 6 digits. Required for destructive actions when enabled.'**
+  String get pinHint;
+
+  /// No description provided for @enterPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter PIN'**
+  String get enterPin;
+
+  /// No description provided for @incorrectPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect PIN'**
+  String get incorrectPin;
+
+  /// No description provided for @pinMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'PINs do not match'**
+  String get pinMismatch;
+
+  /// No description provided for @pinEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN is enabled'**
+  String get pinEnabled;
+
+  /// No description provided for @pinDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN is disabled'**
+  String get pinDisabled;
+
+  /// No description provided for @unlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get unlock;
+
+  /// No description provided for @restoreConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore this backup?'**
+  String get restoreConfirmTitle;
+
+  /// No description provided for @restoreConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Store: {store}\nCreated: {date}\n\nThe current data will be backed up first, then replaced. Restart the app after restore.'**
+  String restoreConfirmMessage(String store, String date);
+
+  /// No description provided for @restoreStaged.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup accepted. Restart the app to apply the restored data.'**
+  String get restoreStaged;
+
+  /// No description provided for @exportBackupDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup exported'**
+  String get exportBackupDone;
+
+  /// No description provided for @restoreInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid backup file'**
+  String get restoreInvalid;
+
+  /// No description provided for @backupPrivateWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Backups contain customer names and utang balances in plain form. Keep the file private.'**
+  String get backupPrivateWarning;
+
   /// No description provided for @backup.
   ///
   /// In en, this message translates to:
