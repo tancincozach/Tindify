@@ -8,6 +8,7 @@ import '../../../core/database/app_database.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../core/money/money.dart';
 import '../../../core/widgets/money_text.dart';
+import '../../../core/widgets/pin_gate.dart';
 import '../../../core/widgets/ui_helpers.dart';
 import '../data/inventory_service.dart';
 
@@ -133,6 +134,18 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
       child: Scaffold(
         appBar: AppBar(
           title: Text(l.inventory),
+          actions: [
+            IconButton(
+              tooltip: l.suppliers,
+              icon: const Icon(Icons.local_shipping_outlined),
+              onPressed: () async {
+                await showDialog<void>(
+                  context: context,
+                  builder: (ctx) => const _SuppliersDialog(),
+                );
+              },
+            ),
+          ],
           bottom: TabBar(
             tabs: [
               Tab(text: l.products),
@@ -267,6 +280,8 @@ class _RestockDialogState extends ConsumerState<_RestockDialog> {
   String? _methodId;
   List<Product> _products = [];
   List<PaymentMethod> _methods = [];
+  final List<Supplier> _suppliers = [];
+  String? _supplierId;
   List<({String id, String label})> _units = [];
   bool _busy = false;
 
@@ -358,6 +373,7 @@ ORDER BY pu.factor
           .read(inventoryServiceProvider)
           .recordPurchase(
             paymentMethodId: _methodId!,
+            supplierId: _supplierId,
             referenceNo: _ref.text.trim().isEmpty ? null : _ref.text.trim(),
             items: [
               PurchaseItemDraft(
@@ -441,6 +457,17 @@ ORDER BY pu.factor
               onChanged: (v) => setState(() => _methodId = v),
             ),
             const SizedBox(height: 8),
+            DropdownButtonFormField<String?>(
+              initialValue: _supplierId,
+              decoration: InputDecoration(labelText: l.supplier),
+              items: [
+                const DropdownMenuItem(value: null, child: Text('-')),
+                for (final s in _suppliers)
+                  DropdownMenuItem(value: s.id, child: Text(s.name)),
+              ],
+              onChanged: (v) => setState(() => _supplierId = v),
+            ),
+            const SizedBox(height: 8),
             TextField(
               controller: _ref,
               decoration: InputDecoration(labelText: l.supplierRef),
@@ -454,6 +481,125 @@ ORDER BY pu.factor
           child: Text(l.cancel),
         ),
         FilledButton(onPressed: _busy ? null : _save, child: Text(l.save)),
+      ],
+    );
+  }
+}
+
+class _SuppliersDialog extends ConsumerStatefulWidget {
+  const _SuppliersDialog();
+
+  @override
+  ConsumerState<_SuppliersDialog> createState() => _SuppliersDialogState();
+}
+
+class _SuppliersDialogState extends ConsumerState<_SuppliersDialog> {
+  final _name = TextEditingController();
+  final _contact = TextEditingController();
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _contact.dispose();
+    super.dispose();
+  }
+
+  Future<void> _add() async {
+    if (_name.text.trim().isEmpty) return;
+    setState(() => _busy = true);
+    try {
+      await ref
+          .read(inventoryServiceProvider)
+          .createSupplier(
+            name: _name.text,
+            contact: _contact.text.trim().isEmpty ? null : _contact.text,
+          );
+      _name.clear();
+      _contact.clear();
+    } on AppException catch (e) {
+      if (mounted) showErrorSnack(context, e);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(l.suppliers),
+      content: SizedBox(
+        width: 360,
+        height: 340,
+        child: Column(
+          children: [
+            TextField(
+              controller: _name,
+              decoration: InputDecoration(labelText: l.addSupplier),
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _contact,
+                    decoration: InputDecoration(labelText: l.contact),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                FilledButton(
+                  onPressed: _busy ? null : _add,
+                  child: Text(l.add),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Expanded(
+              child: StreamBuilder<List<Supplier>>(
+                stream: ref.read(inventoryServiceProvider).watchSuppliers(),
+                builder: (context, snapshot) {
+                  final suppliers = snapshot.data ?? [];
+                  if (suppliers.isEmpty) return Center(child: Text(l.noData));
+                  return ListView.builder(
+                    itemCount: suppliers.length,
+                    itemBuilder: (context, i) {
+                      final s = suppliers[i];
+                      return ListTile(
+                        dense: true,
+                        title: Text(s.name),
+                        subtitle: s.contact == null ? null : Text(s.contact!),
+                        trailing: IconButton(
+                          icon: const Icon(Icons.archive_outlined),
+                          onPressed: () async {
+                            final ok = await showConfirmDialog(
+                              context,
+                              title: l.archive,
+                              message: s.name,
+                            );
+                            if (!ok || !context.mounted) return;
+                            if (!await requirePinIfEnabled(context, ref)) {
+                              return;
+                            }
+                            await ref
+                                .read(inventoryServiceProvider)
+                                .archiveSupplier(s.id);
+                          },
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l.close),
+        ),
       ],
     );
   }

@@ -403,6 +403,24 @@ abstract class AppLocalizations {
   /// **'Imbentaryo'**
   String get inventory;
 
+  /// No description provided for @suppliers.
+  ///
+  /// In en, this message translates to:
+  /// **'Suppliers'**
+  String get suppliers;
+
+  /// No description provided for @addSupplier.
+  ///
+  /// In en, this message translates to:
+  /// **'Add supplier'**
+  String get addSupplier;
+
+  /// No description provided for @supplier.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier'**
+  String get supplier;
+
   /// No description provided for @restock.
   ///
   /// In en, this message translates to:

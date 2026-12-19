@@ -9,6 +9,7 @@ import '../../../core/errors/app_exception.dart';
 import '../../../core/money/money.dart';
 import '../../../core/time/manila_time.dart';
 import '../../../core/widgets/money_text.dart';
+import '../../../core/widgets/pin_gate.dart';
 import '../../../core/widgets/ui_helpers.dart';
 
 class ExpensesScreen extends ConsumerWidget {
@@ -170,7 +171,21 @@ class ExpensesScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l.expenses)),
+      appBar: AppBar(
+        title: Text(l.expenses),
+        actions: [
+          IconButton(
+            tooltip: l.categories,
+            icon: const Icon(Icons.category),
+            onPressed: () async {
+              await showDialog<void>(
+                context: context,
+                builder: (ctx) => const _ExpenseCategoriesDialog(),
+              );
+            },
+          ),
+        ],
+      ),
       body: StreamBuilder<List<Expense>>(
         stream: ref.read(expensesServiceProvider).watchExpenses(),
         builder: (context, snapshot) {
@@ -207,6 +222,121 @@ class ExpensesScreen extends ConsumerWidget {
         icon: const Icon(Icons.add),
         label: Text(l.addExpense),
       ),
+    );
+  }
+}
+
+class _ExpenseCategoriesDialog extends ConsumerStatefulWidget {
+  const _ExpenseCategoriesDialog();
+
+  @override
+  ConsumerState<_ExpenseCategoriesDialog> createState() =>
+      _ExpenseCategoriesDialogState();
+}
+
+class _ExpenseCategoriesDialogState
+    extends ConsumerState<_ExpenseCategoriesDialog> {
+  final _name = TextEditingController();
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  Future<void> _add() async {
+    if (_name.text.trim().isEmpty) return;
+    setState(() => _busy = true);
+    try {
+      await ref.read(expensesServiceProvider).createExpenseCategory(_name.text);
+      _name.clear();
+    } on AppException catch (e) {
+      if (mounted) showErrorSnack(context, e);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(l.categories),
+      content: SizedBox(
+        width: 360,
+        height: 320,
+        child: Column(
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _name,
+                    decoration: InputDecoration(labelText: l.category),
+                    onSubmitted: (_) => _add(),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                FilledButton(
+                  onPressed: _busy ? null : _add,
+                  child: Text(l.add),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Expanded(
+              child: StreamBuilder<List<ExpenseCategory>>(
+                stream: ref.read(expensesServiceProvider).watchAllCategories(),
+                builder: (context, snapshot) {
+                  final categories = snapshot.data ?? [];
+                  if (categories.isEmpty) return Center(child: Text(l.noData));
+                  return ListView.builder(
+                    itemCount: categories.length,
+                    itemBuilder: (context, i) {
+                      final c = categories[i];
+                      final archived = c.archivedAt != null;
+                      return ListTile(
+                        dense: true,
+                        title: Text(
+                          c.name,
+                          style: archived
+                              ? const TextStyle(
+                                  decoration: TextDecoration.lineThrough,
+                                )
+                              : null,
+                        ),
+                        trailing: archived
+                            ? null
+                            : IconButton(
+                                icon: const Icon(Icons.archive_outlined),
+                                onPressed: () async {
+                                  if (!await requirePinIfEnabled(
+                                    context,
+                                    ref,
+                                  )) {
+                                    return;
+                                  }
+                                  await ref
+                                      .read(expensesServiceProvider)
+                                      .archiveExpenseCategory(c.id);
+                                },
+                              ),
+                      );
+                    },
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l.close),
+        ),
+      ],
     );
   }
 }

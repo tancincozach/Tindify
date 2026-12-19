@@ -642,4 +642,56 @@ void main() {
       expect(customer.balanceCentavos, 500);
     },
   );
+
+  test(
+    'supplier CRUD and purchase linking; expense category add/archive',
+    () async {
+      final supplierId = await h.inventory.createSupplier(
+        name: 'Aling Rosa Distributor',
+        contact: '0917',
+      );
+      final productId = await h.createSimpleProduct();
+      final pu = await h.onlyUnitId(productId);
+      final m = await h.methods();
+      final purchaseId = await h.inventory.recordPurchase(
+        paymentMethodId: m.cashId,
+        supplierId: supplierId,
+        items: [
+          PurchaseItemDraft(
+            productId: productId,
+            productUnitId: pu,
+            baseQty: 2,
+            totalCostCentavos: 400,
+          ),
+        ],
+      );
+      final purchase = (await db.select(db.stockPurchases).get()).firstWhere(
+        (p) => p.id == purchaseId,
+      );
+      expect(purchase.supplierId, supplierId);
+      await h.inventory.archiveSupplier(supplierId);
+      expect((await h.inventory.watchSuppliers().first), isEmpty);
+
+      final categoryId = await h.expenses.createExpenseCategory('Load');
+      expect(
+        (await h.expenses.watchCategories().first).any(
+          (c) => c.id == categoryId,
+        ),
+        isTrue,
+      );
+      await h.expenses.archiveExpenseCategory(categoryId);
+      expect(
+        (await h.expenses.watchCategories().first).any(
+          (c) => c.id == categoryId,
+        ),
+        isFalse,
+      );
+      expect(
+        (await h.expenses.watchAllCategories().first).any(
+          (c) => c.id == categoryId && c.archivedAt != null,
+        ),
+        isTrue,
+      );
+    },
+  );
 }

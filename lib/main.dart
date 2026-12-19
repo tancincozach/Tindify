@@ -18,8 +18,8 @@ import 'features/settings/data/security_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  setupLogging();
   final dir = await getApplicationDocumentsDirectory();
+  setupLogging(logDirectory: p.join(dir.path, 'logs'));
   final file = File(p.join(dir.path, 'tindify.sqlite'));
   final restored = BackupService.applyPendingRestore(file.path);
   final db = AppDatabase(NativeDatabase(file), debugChecks: true);

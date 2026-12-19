@@ -26,6 +26,52 @@ class ExpensesService {
     )..orderBy([(t) => OrderingTerm.desc(t.occurredAt)])).watch();
   }
 
+  Stream<List<ExpenseCategory>> watchAllCategories() {
+    return (db.select(db.expenseCategories)..orderBy([
+          (t) => OrderingTerm.asc(t.sortOrder),
+          (t) => OrderingTerm.asc(t.name),
+        ]))
+        .watch();
+  }
+
+  Future<String> createExpenseCategory(String name) async {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) {
+      throw const ValidationException('Category name is required.');
+    }
+    final existing = await db.select(db.expenseCategories).get();
+    final nextOrder = existing.isEmpty
+        ? 1
+        : existing.map((c) => c.sortOrder).reduce((a, b) => a > b ? a : b) + 1;
+    final now = clock.now().toUtc();
+    final id = ids.next();
+    try {
+      await db
+          .into(db.expenseCategories)
+          .insert(
+            ExpenseCategoriesCompanion.insert(
+              id: id,
+              name: trimmed,
+              sortOrder: Value(nextOrder),
+              createdAt: now,
+              updatedAt: now,
+            ),
+          );
+      return id;
+    } catch (e) {
+      throw mapSqliteException(e);
+    }
+  }
+
+  Future<void> archiveExpenseCategory(String id) async {
+    final now = clock.now().toUtc();
+    await (db.update(
+      db.expenseCategories,
+    )..where((t) => t.id.equals(id))).write(
+      ExpenseCategoriesCompanion(archivedAt: Value(now), updatedAt: Value(now)),
+    );
+  }
+
   Future<String> recordExpense({
     required String expenseCategoryId,
     required String description,

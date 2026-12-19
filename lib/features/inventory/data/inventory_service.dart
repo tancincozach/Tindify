@@ -47,6 +47,48 @@ class InventoryService {
     );
   }
 
+  Stream<List<Supplier>> watchSuppliers() {
+    return (db.select(db.suppliers)
+          ..where((t) => t.archivedAt.isNull())
+          ..orderBy([(t) => OrderingTerm.asc(t.name)]))
+        .watch();
+  }
+
+  Future<String> createSupplier({
+    required String name,
+    String? contact,
+    String? notes,
+  }) async {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) {
+      throw const ValidationException('Supplier name is required.');
+    }
+    final now = clock.now().toUtc();
+    final id = ids.next();
+    await db
+        .into(db.suppliers)
+        .insert(
+          SuppliersCompanion.insert(
+            id: id,
+            name: trimmed,
+            contact: Value(
+              contact?.trim().isEmpty ?? true ? null : contact!.trim(),
+            ),
+            notes: Value(notes),
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+    return id;
+  }
+
+  Future<void> archiveSupplier(String id) async {
+    final now = clock.now().toUtc();
+    await (db.update(db.suppliers)..where((t) => t.id.equals(id))).write(
+      SuppliersCompanion(archivedAt: Value(now), updatedAt: Value(now)),
+    );
+  }
+
   Future<String> _nextDoc(String name, String prefix) async {
     final row = await (db.select(
       db.documentSequences,

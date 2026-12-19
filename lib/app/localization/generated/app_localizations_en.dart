@@ -166,6 +166,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inventory => 'Imbentaryo';
 
   @override
+  String get suppliers => 'Suppliers';
+
+  @override
+  String get addSupplier => 'Add supplier';
+
+  @override
+  String get supplier => 'Supplier';
+
+  @override
   String get restock => 'Restock';
 
   @override
