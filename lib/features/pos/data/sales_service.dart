@@ -191,6 +191,13 @@ class SalesService {
           throw ValidationException(e.message.toString());
         }
 
+        if (pricing.orderDiscountCentavos > 0 &&
+            !await db.boolSetting(
+              'pos.allow_order_discount',
+              defaultValue: true,
+            )) {
+          throw const ValidationException('Order discounts are disabled.');
+        }
         if (pricing.totalCentavos != request.confirmedTotalCentavos) {
           throw const ConflictException(
             'Prices or total changed. Please review the updated cart.',

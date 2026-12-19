@@ -147,6 +147,29 @@ class CustomersService {
     });
   }
 
+  /// Rebuilds customer balance caches from customer_ledger (INV-11).
+  Future<void> rebuildBalances() async {
+    await db.transaction(() async {
+      final customers = await db.select(db.customers).get();
+      for (final customer in customers) {
+        final ledger = await (db.select(
+          db.customerLedger,
+        )..where((t) => t.customerId.equals(customer.id))).get();
+        final balance = ledger.fold<int>(0, (a, l) => a + l.amountCentavos);
+        if (customer.balanceCentavos != balance) {
+          await (db.update(
+            db.customers,
+          )..where((t) => t.id.equals(customer.id))).write(
+            CustomersCompanion(
+              balanceCentavos: Value(balance),
+              updatedAt: Value(clock.now().toUtc()),
+            ),
+          );
+        }
+      }
+    });
+  }
+
   /// Collect payment (bayad). INV-11 balance cache updated in the same txn.
   Future<void> collectPayment({
     required String customerId,

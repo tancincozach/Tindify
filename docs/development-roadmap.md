@@ -12,6 +12,9 @@ Branches: `feature/<name>`, `fix/<name>`, `docs/<name>`. Commits: Conventional C
 Implemented on `develop`:
 
 - Environment: Flutter 3.50.3 / Dart 3.14.3 and JDK 17; Android debug APK builds.
+- Product edit, category management, customer edit, POS per-line discounts, order-discount
+  setting enforcement, closed cash-session history, and cache rebuild routines for products and
+  customers are implemented.
 - Phase 1–6 features: money/IDs/Manila time, full v1 Drift schema (seeds, indexes,
   append-only and cash-session triggers), onboarding, products/categories/units, inventory
   (restock, adjust, count, reverse), POS checkout, sales history and returns, customers/utang
@@ -23,7 +26,7 @@ Implemented on `develop`:
   kept out of git), release notes, full-flow service test with restart persistence, and
   performance tests for 2,000 products and 12 months of reports.
 - Verification: `dart format --set-exit-if-changed .`, `flutter analyze`, `flutter test`
-  (78 tests) and on-device `integration_test/app_test.dart` on an Android emulator pass;
+  (80 tests) and on-device `integration_test/app_test.dart` on an Android emulator pass;
   drift schema v1 exported.
 
 Not done yet: final AAB/APK signing with the owner's keystore.

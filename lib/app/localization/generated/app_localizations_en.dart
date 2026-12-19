@@ -100,6 +100,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addProduct => 'Add product';
 
   @override
+  String get edit => 'Edit';
+
+  @override
+  String get editProduct => 'Edit product';
+
+  @override
+  String get editCustomer => 'Edit customer';
+
+  @override
   String get addCategory => 'Add category';
 
   @override
@@ -404,6 +413,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get closeSession => 'Close session';
+
+  @override
+  String get closedSessions => 'Closed sessions';
 
   @override
   String get autoOpened => 'A new cash session was opened automatically';

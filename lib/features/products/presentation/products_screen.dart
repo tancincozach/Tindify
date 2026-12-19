@@ -14,37 +14,11 @@ import '../data/catalog_service.dart';
 class ProductsScreen extends ConsumerWidget {
   const ProductsScreen({super.key});
 
-  Future<void> _addCategory(BuildContext context, WidgetRef ref) async {
-    final l = AppLocalizations.of(context);
-    final controller = TextEditingController();
-    final name = await showDialog<String>(
+  Future<void> _manageCategories(BuildContext context) async {
+    await showDialog<void>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l.addCategory),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          decoration: InputDecoration(labelText: l.category),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(l.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, controller.text),
-            child: Text(l.save),
-          ),
-        ],
-      ),
+      builder: (ctx) => const _CategoriesDialog(),
     );
-    disposeControllersLater([controller]);
-    if (name == null || name.trim().isEmpty) return;
-    try {
-      await ref.read(catalogServiceProvider).createCategory(name);
-    } on AppException catch (e) {
-      if (context.mounted) showErrorSnack(context, e);
-    }
   }
 
   Future<void> _addProduct(
@@ -60,6 +34,23 @@ class ProductsScreen extends ConsumerWidget {
     );
   }
 
+  Future<void> _editProduct(
+    BuildContext context,
+    Product product,
+    List<Category> categories,
+    List<Unit> units,
+  ) async {
+    if (units.isEmpty) return;
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => _EditProductDialog(
+        product: product,
+        categories: categories,
+        units: units,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
@@ -71,7 +62,7 @@ class ProductsScreen extends ConsumerWidget {
           IconButton(
             tooltip: l.addCategory,
             icon: const Icon(Icons.category),
-            onPressed: () => _addCategory(context, ref),
+            onPressed: () => _manageCategories(context),
           ),
         ],
       ),
@@ -82,6 +73,7 @@ class ProductsScreen extends ConsumerWidget {
           return StreamBuilder<List<Unit>>(
             stream: catalog.watchUnits(),
             builder: (context, unitSnap) {
+              final units = unitSnap.data ?? [];
               return StreamBuilder<List<Product>>(
                 stream: catalog.watchProducts(),
                 builder: (context, prodSnap) {
@@ -99,6 +91,12 @@ class ProductsScreen extends ConsumerWidget {
                                 itemBuilder: (context, i) {
                                   final p = products[i];
                                   return ListTile(
+                                    onTap: () => _editProduct(
+                                      context,
+                                      p,
+                                      categories,
+                                      units,
+                                    ),
                                     title: Text(p.name),
                                     subtitle: Text(
                                       [
@@ -112,6 +110,16 @@ class ProductsScreen extends ConsumerWidget {
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
                                         MoneyText(p.inventoryValueCentavos),
+                                        IconButton(
+                                          tooltip: l.edit,
+                                          icon: const Icon(Icons.edit_outlined),
+                                          onPressed: () => _editProduct(
+                                            context,
+                                            p,
+                                            categories,
+                                            units,
+                                          ),
+                                        ),
                                         IconButton(
                                           icon: const Icon(
                                             Icons.archive_outlined,
@@ -488,5 +496,351 @@ class _ProductDialogState extends ConsumerState<_ProductDialog> {
     final n = int.tryParse(text);
     if (n == null || n < 0) return l.invalidNumber;
     return null;
+  }
+}
+
+class _CategoriesDialog extends ConsumerStatefulWidget {
+  const _CategoriesDialog();
+
+  @override
+  ConsumerState<_CategoriesDialog> createState() => _CategoriesDialogState();
+}
+
+class _CategoriesDialogState extends ConsumerState<_CategoriesDialog> {
+  final _name = TextEditingController();
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  Future<void> _add() async {
+    if (_name.text.trim().isEmpty) return;
+    setState(() => _busy = true);
+    try {
+      await ref.read(catalogServiceProvider).createCategory(_name.text);
+      _name.clear();
+    } on AppException catch (e) {
+      if (mounted) showErrorSnack(context, e);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(l.categories),
+      content: SizedBox(
+        width: 360,
+        height: 320,
+        child: Column(
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _name,
+                    decoration: InputDecoration(labelText: l.category),
+                    onSubmitted: (_) => _add(),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                FilledButton(
+                  onPressed: _busy ? null : _add,
+                  child: Text(l.add),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Expanded(
+              child: StreamBuilder<List<Category>>(
+                stream: ref
+                    .read(catalogServiceProvider)
+                    .watchCategories(includeArchived: true),
+                builder: (context, snapshot) {
+                  final categories = snapshot.data ?? [];
+                  if (categories.isEmpty) return Center(child: Text(l.noData));
+                  return ListView.builder(
+                    itemCount: categories.length,
+                    itemBuilder: (context, i) {
+                      final c = categories[i];
+                      final archived = c.archivedAt != null;
+                      return ListTile(
+                        dense: true,
+                        title: Text(
+                          c.name,
+                          style: archived
+                              ? const TextStyle(
+                                  decoration: TextDecoration.lineThrough,
+                                )
+                              : null,
+                        ),
+                        trailing: archived
+                            ? null
+                            : IconButton(
+                                icon: const Icon(Icons.archive_outlined),
+                                tooltip: l.archive,
+                                onPressed: () async {
+                                  if (!await requirePinIfEnabled(
+                                    context,
+                                    ref,
+                                  )) {
+                                    return;
+                                  }
+                                  await ref
+                                      .read(catalogServiceProvider)
+                                      .archiveCategory(c.id);
+                                },
+                              ),
+                      );
+                    },
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l.close),
+        ),
+      ],
+    );
+  }
+}
+
+class _EditProductDialog extends ConsumerStatefulWidget {
+  const _EditProductDialog({
+    required this.product,
+    required this.categories,
+    required this.units,
+  });
+  final Product product;
+  final List<Category> categories;
+  final List<Unit> units;
+
+  @override
+  ConsumerState<_EditProductDialog> createState() => _EditProductDialogState();
+}
+
+class _EditProductDialogState extends ConsumerState<_EditProductDialog> {
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _name;
+  late final TextEditingController _sku;
+  late final TextEditingController _refCost;
+  late final TextEditingController _refQty;
+  late final TextEditingController _lowStock;
+  String? _categoryId;
+  List<ProductUnit> _productUnits = [];
+  final _priceControllers = <String, TextEditingController>{};
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final p = widget.product;
+    _name = TextEditingController(text: p.name);
+    _sku = TextEditingController(text: p.sku ?? '');
+    _refCost = TextEditingController(
+      text: Money(p.referenceCostCentavos).formatPlain(),
+    );
+    _refQty = TextEditingController(text: '${p.referenceCostBaseQty}');
+    _lowStock = TextEditingController(
+      text: p.lowStockBaseQty?.toString() ?? '',
+    );
+    _categoryId = p.categoryId;
+    _loadUnits();
+  }
+
+  Future<void> _loadUnits() async {
+    final units = await ref
+        .read(catalogServiceProvider)
+        .watchUnitsForProduct(widget.product.id)
+        .first;
+    if (!mounted) return;
+    for (final u in units) {
+      _priceControllers[u.id] = TextEditingController(
+        text: Money(u.priceCentavos).formatPlain(),
+      );
+    }
+    setState(() => _productUnits = units);
+  }
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _sku.dispose();
+    _refCost.dispose();
+    _refQty.dispose();
+    _lowStock.dispose();
+    for (final c in _priceControllers.values) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (!_formKey.currentState!.validate()) return;
+    setState(() => _busy = true);
+    try {
+      final catalog = ref.read(catalogServiceProvider);
+      final lowText = _lowStock.text.trim();
+      await catalog.updateProductBasics(
+        widget.product.id,
+        name: _name.text,
+        categoryId: _categoryId,
+        sku: _sku.text,
+        referenceCostCentavos: parsePeso(_refCost.text).centavos,
+        referenceCostBaseQty: int.parse(_refQty.text.trim()),
+        lowStockBaseQty: lowText.isEmpty ? null : int.parse(lowText),
+      );
+      for (final u in _productUnits) {
+        final price = parsePeso(_priceControllers[u.id]!.text).centavos;
+        if (price != u.priceCentavos) {
+          await catalog.updateUnitPrice(u.id, price);
+        }
+      }
+      if (mounted) Navigator.pop(context);
+    } on AppException catch (e) {
+      if (mounted) showErrorSnack(context, e);
+    } on FormatException {
+      if (mounted) {
+        showErrorSnack(context, const ValidationException('Invalid input.'));
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final unitName = {for (final u in widget.units) u.id: u.name};
+    return AlertDialog(
+      title: Text(l.editProduct),
+      content: SizedBox(
+        width: 440,
+        child: Form(
+          key: _formKey,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextFormField(
+                  controller: _name,
+                  decoration: InputDecoration(labelText: l.productName),
+                  validator: (v) =>
+                      (v == null || v.trim().isEmpty) ? l.requiredField : null,
+                ),
+                const SizedBox(height: 8),
+                DropdownButtonFormField<String?>(
+                  initialValue: _categoryId,
+                  decoration: InputDecoration(labelText: l.category),
+                  items: [
+                    DropdownMenuItem(value: null, child: Text(l.noCategory)),
+                    for (final c in widget.categories)
+                      DropdownMenuItem(value: c.id, child: Text(c.name)),
+                  ],
+                  onChanged: (v) => setState(() => _categoryId = v),
+                ),
+                const SizedBox(height: 8),
+                TextFormField(
+                  controller: _sku,
+                  decoration: InputDecoration(labelText: l.sku),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextFormField(
+                        controller: _refCost,
+                        decoration: InputDecoration(
+                          labelText: l.referenceCost,
+                          prefixText: '₱ ',
+                        ),
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        validator: (v) {
+                          if (v == null || v.trim().isEmpty) {
+                            return l.requiredField;
+                          }
+                          try {
+                            if (parsePeso(v).isNegative) {
+                              return l.invalidAmount;
+                            }
+                            return null;
+                          } on FormatException {
+                            return l.invalidAmount;
+                          }
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: TextFormField(
+                        controller: _refQty,
+                        decoration: InputDecoration(
+                          labelText: l.referenceCostQty,
+                        ),
+                        keyboardType: TextInputType.number,
+                        validator: (v) {
+                          final n = int.tryParse(v?.trim() ?? '');
+                          return (n == null || n <= 0) ? l.invalidNumber : null;
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                TextFormField(
+                  controller: _lowStock,
+                  decoration: InputDecoration(labelText: l.lowStockForProduct),
+                  keyboardType: TextInputType.number,
+                ),
+                const SizedBox(height: 12),
+                for (final u in _productUnits) ...[
+                  TextFormField(
+                    controller: _priceControllers[u.id],
+                    decoration: InputDecoration(
+                      labelText: '${l.unitPrice} (${unitName[u.unitId] ?? ''})',
+                      prefixText: '₱ ',
+                    ),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    validator: (v) {
+                      if (v == null || v.trim().isEmpty) {
+                        return l.requiredField;
+                      }
+                      try {
+                        if (parsePeso(v).isNegative) return l.invalidAmount;
+                        return null;
+                      } on FormatException {
+                        return l.invalidAmount;
+                      }
+                    },
+                  ),
+                  const SizedBox(height: 8),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _busy ? null : () => Navigator.pop(context),
+          child: Text(l.cancel),
+        ),
+        FilledButton(onPressed: _busy ? null : _save, child: Text(l.save)),
+      ],
+    );
   }
 }

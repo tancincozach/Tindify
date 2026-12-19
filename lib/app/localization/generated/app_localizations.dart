@@ -271,6 +271,24 @@ abstract class AppLocalizations {
   /// **'Add product'**
   String get addProduct;
 
+  /// No description provided for @edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get edit;
+
+  /// No description provided for @editProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit product'**
+  String get editProduct;
+
+  /// No description provided for @editCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit customer'**
+  String get editCustomer;
+
   /// No description provided for @addCategory.
   ///
   /// In en, this message translates to:
@@ -876,6 +894,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Close session'**
   String get closeSession;
+
+  /// No description provided for @closedSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed sessions'**
+  String get closedSessions;
 
   /// No description provided for @autoOpened.
   ///

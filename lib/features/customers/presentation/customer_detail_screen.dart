@@ -22,6 +22,97 @@ class CustomerDetailScreen extends ConsumerStatefulWidget {
 }
 
 class _CustomerDetailScreenState extends ConsumerState<CustomerDetailScreen> {
+  Future<void> _edit(Customer customer) async {
+    final l = AppLocalizations.of(context);
+    final name = TextEditingController(text: customer.name);
+    final contact = TextEditingController(text: customer.contact ?? '');
+    final notes = TextEditingController(text: customer.notes ?? '');
+    final limit = TextEditingController(
+      text: customer.creditLimitCentavos == null
+          ? ''
+          : Money(customer.creditLimitCentavos!).formatPlain(),
+    );
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l.editCustomer),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: name,
+                autofocus: true,
+                decoration: InputDecoration(labelText: l.customerName),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: contact,
+                decoration: InputDecoration(labelText: l.contact),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: notes,
+                decoration: InputDecoration(labelText: l.note),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: limit,
+                decoration: InputDecoration(
+                  labelText: l.creditLimit,
+                  prefixText: '₱ ',
+                ),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l.save),
+          ),
+        ],
+      ),
+    );
+    final values = (
+      name: name.text,
+      contact: contact.text,
+      notes: notes.text,
+      limit: limit.text,
+    );
+    disposeControllersLater([name, contact, notes, limit]);
+    if (ok != true || !mounted) return;
+    try {
+      final limitText = values.limit.trim();
+      await ref
+          .read(customersServiceProvider)
+          .updateCustomer(
+            customer.id,
+            name: values.name,
+            contact: values.contact.trim().isEmpty
+                ? null
+                : values.contact.trim(),
+            notes: values.notes.trim().isEmpty ? null : values.notes.trim(),
+            creditLimitCentavos: limitText.isEmpty
+                ? null
+                : parsePeso(limitText).centavos,
+          );
+    } on AppException catch (e) {
+      if (mounted) showErrorSnack(context, e);
+    } on FormatException {
+      if (mounted) {
+        showErrorSnack(context, ValidationException(l.invalidAmount));
+      }
+    }
+  }
+
   Future<void> _collect(Customer customer) async {
     final l = AppLocalizations.of(context);
     final db = ref.read(databaseProvider);
@@ -182,6 +273,21 @@ class _CustomerDetailScreenState extends ConsumerState<CustomerDetailScreen> {
       appBar: AppBar(
         title: Text(l.ledger),
         actions: [
+          StreamBuilder<Customer?>(
+            stream:
+                (db.select(db.customers)
+                      ..where((t) => t.id.equals(widget.customerId)))
+                    .watchSingleOrNull(),
+            builder: (context, snap) {
+              final c = snap.data;
+              if (c == null) return const SizedBox.shrink();
+              return IconButton(
+                icon: const Icon(Icons.edit_outlined),
+                tooltip: l.edit,
+                onPressed: () => _edit(c),
+              );
+            },
+          ),
           StreamBuilder<Customer?>(
             stream:
                 (db.select(db.customers)

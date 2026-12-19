@@ -586,4 +586,60 @@ void main() {
       expect(out.map((p) => p.name).toSet(), {'Out'});
     },
   );
+
+  test('pos.allow_order_discount=false rejects order discounts', () async {
+    final productId = await h.createSimpleProduct();
+    final pu = await h.onlyUnitId(productId);
+    final m = await h.methods();
+    await db.setSetting('pos.allow_order_discount', 'false');
+    await expectLater(
+      h.sales.checkout(
+        CheckoutRequest(
+          saleId: h.ids.next(),
+          lines: [CheckoutLineRequest(productUnitId: pu, baseQty: 2)],
+          orderDiscountCentavos: 100,
+          confirmedTotalCentavos: 900,
+          payments: [
+            PaymentAllocationRequest(
+              paymentMethodId: m.cashId,
+              amountCentavos: 900,
+            ),
+          ],
+        ),
+      ),
+      throwsA(isA<ValidationException>()),
+    );
+  });
+
+  test(
+    'cache rebuild restores product and customer caches from ledgers',
+    () async {
+      final productId = await h.createSimpleProduct(
+        openingQty: 10,
+        openingCostCentavos: 2000,
+      );
+      final customerId = await h.customers.createCustomer(
+        name: 'Mang Jose',
+        openingBalanceCentavos: 500,
+      );
+      // Corrupt caches directly.
+      await (db.update(
+        db.products,
+      )..where((t) => t.id.equals(productId))).write(
+        const ProductsCompanion(
+          onHandBaseQty: Value(999),
+          inventoryValueCentavos: Value(123),
+        ),
+      );
+      await (db.update(db.customers)..where((t) => t.id.equals(customerId)))
+          .write(const CustomersCompanion(balanceCentavos: Value(999)));
+      await h.inventory.rebuildInventoryCaches();
+      await h.customers.rebuildBalances();
+      final product = (await db.select(db.products).get()).single;
+      expect(product.onHandBaseQty, 10);
+      expect(product.inventoryValueCentavos, 2000);
+      final customer = (await db.select(db.customers).get()).single;
+      expect(customer.balanceCentavos, 500);
+    },
+  );
 }

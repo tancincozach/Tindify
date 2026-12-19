@@ -17,6 +17,7 @@ class _CartEntry {
   _CartEntry({required this.unit, required this.baseQty});
   final SellableUnitView unit;
   int baseQty;
+  int lineDiscountCentavos = 0;
 }
 
 class PosScreen extends ConsumerStatefulWidget {
@@ -33,6 +34,18 @@ class _PosScreenState extends ConsumerState<PosScreen> {
   String? _customerId;
   String? _pendingSaleId;
   bool _submitting = false;
+  bool _allowOrderDiscount = true;
+
+  @override
+  void initState() {
+    super.initState();
+    ref
+        .read(databaseProvider)
+        .boolSetting('pos.allow_order_discount', defaultValue: true)
+        .then((value) {
+          if (mounted) setState(() => _allowOrderDiscount = value);
+        });
+  }
 
   @override
   void dispose() {
@@ -42,6 +55,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
   }
 
   int get _orderDiscountCentavos {
+    if (!_allowOrderDiscount) return 0;
     final text = _orderDiscount.text.trim();
     if (text.isEmpty) return 0;
     try {
@@ -62,6 +76,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
               unitFactor: e.unit.factor,
               unitPriceCentavos: e.unit.priceCentavos,
               baseQty: e.baseQty,
+              lineDiscountCentavos: e.lineDiscountCentavos,
               allowsFraction: e.unit.allowsFraction,
             ),
         ],
@@ -69,6 +84,51 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       );
     } on ArgumentError {
       return null;
+    }
+  }
+
+  Future<void> _editLineDiscount(int index) async {
+    final l = AppLocalizations.of(context);
+    final entry = _cart[index];
+    final controller = TextEditingController(
+      text: Money(entry.lineDiscountCentavos).formatPlain(),
+    );
+    final value = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l.lineDiscount),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          decoration: InputDecoration(labelText: l.amount, prefixText: '₱ '),
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(l.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, controller.text),
+            child: Text(l.save),
+          ),
+        ],
+      ),
+    );
+    disposeControllersLater([controller]);
+    if (value == null || !mounted) return;
+    try {
+      final discount = parsePeso(value).centavos;
+      if (discount < 0 || discount > _lineGross(entry)) {
+        showErrorSnack(context, const ValidationException('Invalid discount.'));
+        return;
+      }
+      setState(() {
+        _cart[index].lineDiscountCentavos = discount;
+        _pendingSaleId = null;
+      });
+    } on FormatException {
+      showErrorSnack(context, ValidationException(l.invalidAmount));
     }
   }
 
@@ -177,6 +237,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                   CheckoutLineRequest(
                     productUnitId: e.unit.productUnitId,
                     baseQty: e.baseQty,
+                    lineDiscountCentavos: e.lineDiscountCentavos,
                   ),
               ],
               orderDiscountCentavos: _orderDiscountCentavos,
@@ -352,7 +413,10 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                             title: Text(
                               '${_cart[i].unit.productName} (${formatQuantity(_cart[i].baseQty, _cart[i].unit.factor)} ${_cart[i].unit.unitName})',
                             ),
-                            subtitle: MoneyText(_lineGross(_cart[i])),
+                            subtitle: MoneyText(
+                              _lineGross(_cart[i]) -
+                                  _cart[i].lineDiscountCentavos,
+                            ),
                             trailing: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
@@ -374,6 +438,11 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                                   }),
                                 ),
                                 IconButton(
+                                  icon: const Icon(Icons.percent),
+                                  tooltip: l.lineDiscount,
+                                  onPressed: () => _editLineDiscount(i),
+                                ),
+                                IconButton(
                                   icon: const Icon(Icons.delete_outline),
                                   onPressed: () => setState(() {
                                     _cart.removeAt(i);
@@ -388,19 +457,23 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                   ),
                 Row(
                   children: [
-                    Expanded(
-                      child: TextField(
-                        controller: _orderDiscount,
-                        decoration: InputDecoration(
-                          labelText: l.orderDiscount,
-                          prefixText: '₱ ',
+                    if (_allowOrderDiscount)
+                      Expanded(
+                        child: TextField(
+                          controller: _orderDiscount,
+                          decoration: InputDecoration(
+                            labelText: l.orderDiscount,
+                            prefixText: '₱ ',
+                          ),
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
+                          onChanged: (_) =>
+                              setState(() => _pendingSaleId = null),
                         ),
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
-                        ),
-                        onChanged: (_) => setState(() => _pendingSaleId = null),
-                      ),
-                    ),
+                      )
+                    else
+                      const Spacer(),
                     const SizedBox(width: 8),
                     if (_cart.isNotEmpty)
                       TextButton(

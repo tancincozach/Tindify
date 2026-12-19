@@ -162,7 +162,16 @@ class CashScreen extends ConsumerWidget {
         builder: (context, sessionSnap) {
           final session = sessionSnap.data;
           if (session == null) {
-            return Center(child: Text(l.noOpenSession));
+            return ListView(
+              padding: const EdgeInsets.all(12),
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Center(child: Text(l.noOpenSession)),
+                ),
+                const _ClosedSessionsList(),
+              ],
+            );
           }
           return StreamBuilder<List<CashMovement>>(
             stream:
@@ -273,12 +282,92 @@ class CashScreen extends ConsumerWidget {
                       ),
                       trailing: MoneyText(m.amountCentavos),
                     ),
+                  const SizedBox(height: 12),
+                  const _ClosedSessionsList(),
                 ],
               );
             },
           );
         },
       ),
+    );
+  }
+}
+
+class _ClosedSessionsList extends ConsumerWidget {
+  const _ClosedSessionsList();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final db = ref.watch(databaseProvider);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(l.closedSessions, style: Theme.of(context).textTheme.titleMedium),
+        StreamBuilder<List<CashSession>>(
+          stream:
+              (db.select(db.cashSessions)
+                    ..where((t) => t.closedAt.isNotNull())
+                    ..orderBy([(t) => OrderingTerm.desc(t.closedAt)])
+                    ..limit(20))
+                  .watch(),
+          builder: (context, snapshot) {
+            final sessions = snapshot.data ?? [];
+            if (sessions.isEmpty) return Text(l.noData);
+            return Column(
+              children: [
+                for (final s in sessions)
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${formatManilaDateTime(s.openedAt)} → ${s.closedAt == null ? '' : formatManilaDateTime(s.closedAt!)}',
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                          const SizedBox(height: 4),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(l.expectedCash),
+                              MoneyText(s.expectedCashCentavos ?? 0),
+                            ],
+                          ),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(l.countedCash),
+                              MoneyText(s.countedCashCentavos ?? 0),
+                            ],
+                          ),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(l.discrepancy),
+                              MoneyText(
+                                s.discrepancyCentavos ?? 0,
+                                style: TextStyle(
+                                  color: (s.discrepancyCentavos ?? 0) == 0
+                                      ? null
+                                      : Theme.of(context).colorScheme.error,
+                                ),
+                              ),
+                            ],
+                          ),
+                          if (s.closeNote != null && s.closeNote!.isNotEmpty)
+                            Text(s.closeNote!),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
+      ],
     );
   }
 }

@@ -201,6 +201,35 @@ class InventoryService {
     });
   }
 
+  /// Rebuilds product stock/value caches from inventory_movements (INV-04).
+  Future<void> rebuildInventoryCaches() async {
+    await db.transaction(() async {
+      final products = await db.select(db.products).get();
+      for (final product in products) {
+        final movements = await (db.select(
+          db.inventoryMovements,
+        )..where((t) => t.productId.equals(product.id))).get();
+        final qty = movements.fold<int>(0, (a, m) => a + m.qtyDeltaBase);
+        final value = movements.fold<int>(
+          0,
+          (a, m) => a + m.valueDeltaCentavos,
+        );
+        if (product.onHandBaseQty != qty ||
+            product.inventoryValueCentavos != value) {
+          await (db.update(
+            db.products,
+          )..where((t) => t.id.equals(product.id))).write(
+            ProductsCompanion(
+              onHandBaseQty: Value(qty),
+              inventoryValueCentavos: Value(value < 0 ? 0 : value),
+              updatedAt: Value(clock.now().toUtc()),
+            ),
+          );
+        }
+      }
+    });
+  }
+
   Future<void> adjustStock({
     required String productId,
     required String type,
