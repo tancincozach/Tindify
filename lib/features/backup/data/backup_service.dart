@@ -174,6 +174,7 @@ class BackupService {
   Future<String> stageRestore(
     ValidatedBackup backup, {
     required String appBackupDir,
+    int keepPreRestoreBackups = 5,
   }) async {
     final dir = Directory(appBackupDir);
     await dir.create(recursive: true);
@@ -186,6 +187,17 @@ class BackupService {
     await File(backupPath).writeAsBytes(currentBackup, flush: true);
     final pending = File('$dbPath.pending-restore');
     await pending.writeAsBytes(backup.dbBytes, flush: true);
+    // ADR-0007: keep only the most recent automatic pre-restore backups.
+    final existing =
+        dir
+            .listSync()
+            .whereType<File>()
+            .where((f) => p.basename(f.path).startsWith('pre-restore-'))
+            .toList()
+          ..sort((a, b) => b.path.compareTo(a.path));
+    for (final old in existing.skip(keepPreRestoreBackups)) {
+      await old.delete();
+    }
     return backupPath;
   }
 

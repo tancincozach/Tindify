@@ -18,14 +18,14 @@ Implemented on `develop`:
   ledger and collections, expenses/void, cash sessions/closing, dashboard, reports and
   localization (English).
 - Phase 7: versioned backup/restore (restore applies on next launch after validation and a
-  pre-restore backup), CSV export, optional PBKDF2 PIN with lock screen and PIN-gated
-  destructive actions, full-flow service test with restart persistence, and performance tests
-  for 2,000 products and 12 months of reports.
+  pre-restore backup, keeping the last 5 automatic backups), CSV export, optional PBKDF2 PIN
+  with lock screen and PIN-gated destructive actions, release signing configuration (keystore
+  kept out of git), release notes, full-flow service test with restart persistence, and
+  performance tests for 2,000 products and 12 months of reports.
 - Verification: `dart format --set-exit-if-changed .`, `flutter analyze`, `flutter test`
-  (77 tests) pass; drift schema v1 exported.
+  (78 tests) pass; drift schema v1 exported.
 
-Not done yet: release signing/AAB and release notes, on-device integration tests, and pruning
-of automatic backups.
+Not done yet: final AAB/APK signing with the owner's keystore and on-device integration tests.
 
 ## Phase 0 — Architecture and technical design ✅
 

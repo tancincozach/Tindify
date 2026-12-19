@@ -203,6 +203,35 @@ void main() {
         await reopened.close();
       },
     );
+    test(
+      'keeps only the five most recent automatic pre-restore backups',
+      () async {
+        final backupDir = Directory('${dir.path}/backups');
+        await backupDir.create(recursive: true);
+        for (var i = 0; i < 7; i++) {
+          await File('${backupDir.path}/pre-restore-${1000 + i}.tindify-backup')
+              .writeAsString('old');
+        }
+        final original = await backup.exportBackupBytes();
+        final validated = await backup.validateBackupBytes(original);
+        await backup.stageRestore(validated, appBackupDir: backupDir.path);
+        final remaining = backupDir
+            .listSync()
+            .whereType<File>()
+            .where(
+              (f) =>
+                  f.path.contains('pre-restore-') &&
+                  f.path.endsWith('.tindify-backup'),
+            )
+            .toList();
+        expect(remaining.length, 5);
+        final names = remaining.map((f) => f.uri.pathSegments.last).toSet();
+        expect(names.contains('pre-restore-1000.tindify-backup'), isFalse);
+        expect(names.contains('pre-restore-1001.tindify-backup'), isFalse);
+        expect(names.contains('pre-restore-1002.tindify-backup'), isFalse);
+        expect(names.contains('pre-restore-1006.tindify-backup'), isTrue);
+      },
+    );
   });
 
   group('CsvExportService', () {
