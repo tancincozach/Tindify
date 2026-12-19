@@ -8,7 +8,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tindify/core/database/app_database.dart';
 import 'package:tindify/core/errors/app_exception.dart';
 import 'package:tindify/features/backup/data/backup_service.dart';
+import 'package:tindify/features/backup/data/csv_export_service.dart';
+import 'package:csv/csv.dart';
 import 'package:tindify/features/settings/data/security_service.dart';
+import 'package:tindify/features/pos/data/sales_service.dart';
 
 import '../helpers/test_helpers.dart';
 
@@ -198,6 +201,68 @@ void main() {
         expect(store!.name, 'Sample Store');
         expect((await reopened.select(reopened.products).get()).length, 1);
         await reopened.close();
+      },
+    );
+  });
+
+  group('CsvExportService', () {
+    test(
+      'exports readable CSV files with headers, rows and proper escaping',
+      () async {
+        final h = await TestHarness.create();
+        await h.onboarded();
+        final productId = await h.createSimpleProduct(name: 'Candy, "sweet"');
+        final m = await h.methods();
+        final pu = await h.onlyUnitId(productId);
+        await h.customers.createCustomer(
+          name: 'Mang Jose',
+          openingBalanceCentavos: 500,
+        );
+        await h.sales.checkout(
+          CheckoutRequest(
+            saleId: h.ids.next(),
+            lines: [CheckoutLineRequest(productUnitId: pu, baseQty: 1)],
+            confirmedTotalCentavos: 500,
+            payments: [
+              PaymentAllocationRequest(
+                paymentMethodId: m.cashId,
+                amountCentavos: 500,
+              ),
+            ],
+          ),
+        );
+        final categories = await h.db.select(h.db.expenseCategories).get();
+        await h.expenses.recordExpense(
+          expenseCategoryId: categories.first.id,
+          description: 'Electric bill',
+          amountCentavos: 300,
+          paymentMethodId: m.cashId,
+        );
+        final service = CsvExportService(h.db);
+        final files = await service.exportFiles();
+        expect(files.keys.toSet(), {
+          'sales.csv',
+          'sale_items.csv',
+          'products.csv',
+          'customers.csv',
+          'expenses.csv',
+        });
+        final salesRows = Csv().decode(files['sales.csv']!);
+        expect(salesRows.first, contains('receipt_no'));
+        expect(salesRows.length, 2);
+        expect(salesRows[1][0], 'S-000001');
+        expect(salesRows[1][6], '500');
+        final productRows = Csv().decode(files['products.csv']!);
+        expect(productRows[1][0], 'Candy, "sweet"');
+        final customerRows = Csv().decode(files['customers.csv']!);
+        expect(customerRows[1][2], '500');
+        final expenseRows = Csv().decode(files['expenses.csv']!);
+        expect(expenseRows[1][2], 'Electric bill');
+        final zip = await service.exportZipBytes();
+        expect(zip, isNotEmpty);
+        final archive = ZipDecoder().decodeBytes(zip);
+        expect(archive.files.map((f) => f.name).toSet(), files.keys.toSet());
+        await h.db.close();
       },
     );
   });

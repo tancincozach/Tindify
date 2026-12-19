@@ -98,6 +98,30 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
   }
 
+  Future<void> _exportCsv() async {
+    final l = AppLocalizations.of(context);
+    try {
+      final bytes = await ref.read(csvExportServiceProvider).exportZipBytes();
+      final stamp = DateTime.now().toUtc().toIso8601String().split('T').first;
+      final saved = await FilePicker.saveFile(
+        dialogTitle: l.exportCsv,
+        fileName: 'tindify-export-$stamp.zip',
+        mimeType: 'application/zip',
+        bytes: bytes,
+      );
+      if (saved != null && mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(l.exportCsvDone)));
+      }
+    } on AppException catch (e) {
+      if (mounted) showErrorSnack(context, e);
+    } catch (_) {
+      if (mounted) {
+        showErrorSnack(context, const StorageException('Export failed.'));
+      }
+    }
+  }
+
   Future<void> _restoreBackup() async {
     final l = AppLocalizations.of(context);
     try {
@@ -267,6 +291,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             title: Text(l.exportBackup),
             subtitle: Text(l.backupPrivateWarning),
             onTap: _exportBackup,
+          ),
+          ListTile(
+            leading: const Icon(Icons.table_view),
+            title: Text(l.exportCsv),
+            onTap: _exportCsv,
           ),
           ListTile(
             leading: const Icon(Icons.file_download),

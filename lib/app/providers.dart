@@ -4,6 +4,7 @@ import '../core/database/app_database.dart';
 import '../core/ids/id_generator.dart';
 import '../core/time/clock.dart';
 import '../features/backup/data/backup_service.dart';
+import '../features/backup/data/csv_export_service.dart';
 import '../features/cash/data/cash_service.dart';
 import '../features/customers/data/customers_service.dart';
 import '../features/expenses/data/expenses_service.dart';
@@ -42,6 +43,10 @@ final backupServiceProvider = Provider<BackupService>(
     ref.watch(databaseFileProvider),
     appVersion: '1.0.0',
   ),
+);
+
+final csvExportServiceProvider = Provider<CsvExportService>(
+  (ref) => CsvExportService(ref.watch(databaseProvider)),
 );
 
 final clockProvider = Provider<Clock>((ref) => const SystemClock());

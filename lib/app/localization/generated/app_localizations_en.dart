@@ -538,6 +538,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exportBackup => 'Export backup';
 
   @override
+  String get exportCsv => 'Export CSV';
+
+  @override
+  String get exportCsvDone => 'CSV exported';
+
+  @override
   String get restoreBackup => 'Restore backup';
 
   @override

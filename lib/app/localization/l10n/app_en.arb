@@ -184,6 +184,8 @@
   "backupPrivateWarning": "Backups contain customer names and utang balances in plain form. Keep the file private.",
   "backup": "Backup & restore",
   "exportBackup": "Export backup",
+  "exportCsv": "Export CSV",
+  "exportCsvDone": "CSV exported",
   "restoreBackup": "Restore backup",
   "backupNotImplemented": "Backup is not available in this build",
   "noData": "No data yet",

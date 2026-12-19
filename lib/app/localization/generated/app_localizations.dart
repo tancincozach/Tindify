@@ -1129,6 +1129,18 @@ abstract class AppLocalizations {
   /// **'Export backup'**
   String get exportBackup;
 
+  /// No description provided for @exportCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Export CSV'**
+  String get exportCsv;
+
+  /// No description provided for @exportCsvDone.
+  ///
+  /// In en, this message translates to:
+  /// **'CSV exported'**
+  String get exportCsvDone;
+
   /// No description provided for @restoreBackup.
   ///
   /// In en, this message translates to:
