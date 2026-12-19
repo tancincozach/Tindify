@@ -11,7 +11,9 @@ a local SQLite database is the source of truth.
 
 ## Status
 
-Pre-release. See [docs/development-roadmap.md](docs/development-roadmap.md).
+Pre-release. Core store, POS, utang, cash, reports, backup/restore and PIN features are
+implemented on `develop`; release signing and on-device integration tests remain. See
+[docs/development-roadmap.md](docs/development-roadmap.md).
 
 ## Documentation
 

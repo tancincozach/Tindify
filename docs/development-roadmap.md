@@ -7,6 +7,26 @@ and `flutter test` all pass and the documentation is updated.
 Branches: `feature/<name>`, `fix/<name>`, `docs/<name>`. Commits: Conventional Commits, e.g.
 `feat(pos): implement sales checkout`.
 
+### Implementation status (2026-12-19)
+
+Implemented on `develop`:
+
+- Environment: Flutter 3.50.3 / Dart 3.14.3 and JDK 17; Android debug APK builds.
+- Phase 1–6 features: money/IDs/Manila time, full v1 Drift schema (seeds, indexes,
+  append-only and cash-session triggers), onboarding, products/categories/units, inventory
+  (restock, adjust, count, reverse), POS checkout, sales history and returns, customers/utang
+  ledger and collections, expenses/void, cash sessions/closing, dashboard, reports and
+  localization (English).
+- Phase 7: versioned backup/restore (restore applies on next launch after validation and a
+  pre-restore backup), CSV export, optional PBKDF2 PIN with lock screen and PIN-gated
+  destructive actions, full-flow service test with restart persistence, and performance tests
+  for 2,000 products and 12 months of reports.
+- Verification: `dart format --set-exit-if-changed .`, `flutter analyze`, `flutter test`
+  (77 tests) pass; drift schema v1 exported.
+
+Not done yet: release signing/AAB and release notes, on-device integration tests, and pruning
+of automatic backups.
+
 ## Phase 0 — Architecture and technical design ✅
 
 - [x] Repository and environment review (below)
