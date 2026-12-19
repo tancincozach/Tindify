@@ -409,6 +409,42 @@ abstract class AppLocalizations {
   /// **'Suppliers'**
   String get suppliers;
 
+  /// No description provided for @units.
+  ///
+  /// In en, this message translates to:
+  /// **'Units'**
+  String get units;
+
+  /// No description provided for @addUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Add unit'**
+  String get addUnit;
+
+  /// No description provided for @unitSymbol.
+  ///
+  /// In en, this message translates to:
+  /// **'Symbol'**
+  String get unitSymbol;
+
+  /// No description provided for @rebuildCaches.
+  ///
+  /// In en, this message translates to:
+  /// **'Rebuild caches'**
+  String get rebuildCaches;
+
+  /// No description provided for @rebuildCachesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Recalculate stock, inventory value and utang balances from their ledgers'**
+  String get rebuildCachesHint;
+
+  /// No description provided for @rebuildDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Caches rebuilt from ledgers'**
+  String get rebuildDone;
+
   /// No description provided for @addSupplier.
   ///
   /// In en, this message translates to:

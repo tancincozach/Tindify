@@ -164,6 +164,22 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
   }
 
+  Future<void> _rebuildCaches() async {
+    final l = AppLocalizations.of(context);
+    final ok = await showConfirmDialog(
+      context,
+      title: l.rebuildCaches,
+      message: l.rebuildCachesHint,
+    );
+    if (!ok || !mounted) return;
+    await ref.read(inventoryServiceProvider).rebuildInventoryCaches();
+    await ref.read(customersServiceProvider).rebuildBalances();
+    if (mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l.rebuildDone)));
+    }
+  }
+
   Future<void> _setPin() async {
     final l = AppLocalizations.of(context);
     final pin = TextEditingController();
@@ -295,6 +311,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             leading: const Icon(Icons.table_view),
             title: Text(l.exportCsv),
             onTap: _exportCsv,
+          ),
+          ListTile(
+            leading: const Icon(Icons.build_outlined),
+            title: Text(l.rebuildCaches),
+            subtitle: Text(l.rebuildCachesHint),
+            onTap: _rebuildCaches,
           ),
           ListTile(
             leading: const Icon(Icons.file_download),

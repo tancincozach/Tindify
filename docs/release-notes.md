@@ -39,7 +39,7 @@ SQLite database; no account, server or internet connection is required.
 
 - `dart format --set-exit-if-changed .`
 - `flutter analyze`
-- `flutter test` (82 tests)
+- `flutter test` (84 tests)
 - `flutter build apk --debug`
 - `flutter build apk --release` and `flutter build appbundle --release` (fall back to debug signing until `android/key.properties` is supplied)
 - `flutter test integration_test/app_test.dart -d <android-device>` (on-device onboarding → product → sale → dashboard flow)

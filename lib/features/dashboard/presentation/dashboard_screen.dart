@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/localization/generated/app_localizations.dart';
@@ -168,6 +169,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 if (data.bestSellers.isEmpty) Text(l.noData),
+                if (data.bestSellers.isNotEmpty)
+                  SizedBox(
+                    height: 150,
+                    child: BarChart(_barChartData(context, data.bestSellers)),
+                  ),
                 for (final b in data.bestSellers.take(5))
                   ListTile(
                     dense: true,
@@ -201,6 +207,40 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       ),
     );
   }
+}
+
+BarChartData _barChartData(BuildContext context, List<BestSeller> sellers) {
+  final top = sellers.take(5).toList();
+  final maxQty = top
+      .map((s) => s.netBaseQty < 0 ? 0 : s.netBaseQty)
+      .fold<int>(1, (a, b) => a > b ? a : b);
+  return BarChartData(
+    maxY: maxQty.toDouble(),
+    alignment: BarChartAlignment.spaceAround,
+    barTouchData: BarTouchData(enabled: false),
+    gridData: const FlGridData(show: false),
+    borderData: FlBorderData(show: false),
+    titlesData: const FlTitlesData(
+      leftTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+      rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+      topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+      bottomTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+    ),
+    barGroups: [
+      for (var i = 0; i < top.length; i++)
+        BarChartGroupData(
+          x: i,
+          barRods: [
+            BarChartRodData(
+              toY: (top[i].netBaseQty < 0 ? 0 : top[i].netBaseQty).toDouble(),
+              width: 18,
+              borderRadius: BorderRadius.circular(4),
+              color: Theme.of(context).colorScheme.primary,
+            ),
+          ],
+        ),
+    ],
+  );
 }
 
 class _DashboardData {

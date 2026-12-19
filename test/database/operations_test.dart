@@ -694,4 +694,32 @@ void main() {
       );
     },
   );
+
+  test('custom units can be added and archived; system units cannot', () async {
+    await expectLater(
+      h.catalog.createUnit(name: 'Tray', symbol: 'tr', kind: 'bogus'),
+      throwsA(isA<ValidationException>()),
+    );
+    final id = await h.catalog.createUnit(
+      name: 'Tray',
+      symbol: 'tr',
+      kind: 'count',
+    );
+    expect(
+      (await h.catalog.watchAllUnits().first).any((u) => u.id == id),
+      isTrue,
+    );
+    await h.catalog.archiveUnit(id);
+    final archived = (await h.catalog.watchAllUnits().first).firstWhere(
+      (u) => u.id == id,
+    );
+    expect(archived.archivedAt, isNotNull);
+    final system = (await h.catalog.watchAllUnits().first).firstWhere(
+      (u) => u.isSystem,
+    );
+    await expectLater(
+      h.catalog.archiveUnit(system.id),
+      throwsA(isA<ValidationException>()),
+    );
+  });
 }

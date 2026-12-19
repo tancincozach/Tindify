@@ -66,6 +66,62 @@ class CatalogService {
     return q.watch();
   }
 
+  Stream<List<Unit>> watchAllUnits() {
+    return (db.select(
+      db.units,
+    )..orderBy([(t) => OrderingTerm.asc(t.name)])).watch();
+  }
+
+  Future<String> createUnit({
+    required String name,
+    required String symbol,
+    required String kind,
+  }) async {
+    final trimmedName = name.trim();
+    final trimmedSymbol = symbol.trim();
+    if (trimmedName.isEmpty || trimmedSymbol.isEmpty) {
+      throw const ValidationException('Unit name and symbol are required.');
+    }
+    if (!const ['count', 'weight', 'volume'].contains(kind)) {
+      throw const ValidationException('Invalid unit kind.');
+    }
+    final now = clock.now().toUtc();
+    final id = ids.next();
+    try {
+      await db
+          .into(db.units)
+          .insert(
+            UnitsCompanion.insert(
+              id: id,
+              name: trimmedName,
+              symbol: trimmedSymbol,
+              kind: kind,
+              createdAt: now,
+              updatedAt: now,
+            ),
+          );
+      return id;
+    } catch (e) {
+      throw mapSqliteException(e);
+    }
+  }
+
+  Future<void> archiveUnit(String id) async {
+    final unit = await (db.select(
+      db.units,
+    )..where((t) => t.id.equals(id))).getSingleOrNull();
+    if (unit == null) {
+      throw const ValidationException('Unit not found.');
+    }
+    if (unit.isSystem) {
+      throw const ValidationException('System units cannot be archived.');
+    }
+    final now = clock.now().toUtc();
+    await (db.update(db.units)..where((t) => t.id.equals(id))).write(
+      UnitsCompanion(archivedAt: Value(now), updatedAt: Value(now)),
+    );
+  }
+
   Future<String> createCategory(String name) async {
     final trimmed = name.trim();
     if (trimmed.isEmpty) {

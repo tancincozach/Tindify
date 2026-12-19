@@ -64,6 +64,16 @@ class ProductsScreen extends ConsumerWidget {
             icon: const Icon(Icons.category),
             onPressed: () => _manageCategories(context),
           ),
+          IconButton(
+            tooltip: l.units,
+            icon: const Icon(Icons.straighten),
+            onPressed: () async {
+              await showDialog<void>(
+                context: context,
+                builder: (ctx) => const _UnitsDialog(),
+              );
+            },
+          ),
         ],
       ),
       body: StreamBuilder<List<Category>>(
@@ -840,6 +850,150 @@ class _EditProductDialogState extends ConsumerState<_EditProductDialog> {
           child: Text(l.cancel),
         ),
         FilledButton(onPressed: _busy ? null : _save, child: Text(l.save)),
+      ],
+    );
+  }
+}
+
+class _UnitsDialog extends ConsumerStatefulWidget {
+  const _UnitsDialog();
+
+  @override
+  ConsumerState<_UnitsDialog> createState() => _UnitsDialogState();
+}
+
+class _UnitsDialogState extends ConsumerState<_UnitsDialog> {
+  final _name = TextEditingController();
+  final _symbol = TextEditingController();
+  String _kind = 'count';
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _symbol.dispose();
+    super.dispose();
+  }
+
+  Future<void> _add() async {
+    if (_name.text.trim().isEmpty || _symbol.text.trim().isEmpty) return;
+    setState(() => _busy = true);
+    try {
+      await ref
+          .read(catalogServiceProvider)
+          .createUnit(name: _name.text, symbol: _symbol.text, kind: _kind);
+      _name.clear();
+      _symbol.clear();
+    } on AppException catch (e) {
+      if (mounted) showErrorSnack(context, e);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(l.units),
+      content: SizedBox(
+        width: 380,
+        height: 360,
+        child: Column(
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _name,
+                    decoration: InputDecoration(labelText: l.addUnit),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                SizedBox(
+                  width: 80,
+                  child: TextField(
+                    controller: _symbol,
+                    decoration: InputDecoration(labelText: l.unitSymbol),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: DropdownButtonFormField<String>(
+                    initialValue: _kind,
+                    decoration: InputDecoration(labelText: l.baseUnit),
+                    items: const [
+                      DropdownMenuItem(value: 'count', child: Text('count')),
+                      DropdownMenuItem(value: 'weight', child: Text('weight')),
+                      DropdownMenuItem(value: 'volume', child: Text('volume')),
+                    ],
+                    onChanged: (v) {
+                      if (v != null) setState(() => _kind = v);
+                    },
+                  ),
+                ),
+                const SizedBox(width: 8),
+                FilledButton(
+                  onPressed: _busy ? null : _add,
+                  child: Text(l.add),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Expanded(
+              child: StreamBuilder<List<Unit>>(
+                stream: ref.read(catalogServiceProvider).watchAllUnits(),
+                builder: (context, snapshot) {
+                  final units = snapshot.data ?? [];
+                  return ListView.builder(
+                    itemCount: units.length,
+                    itemBuilder: (context, i) {
+                      final u = units[i];
+                      final archived = u.archivedAt != null;
+                      return ListTile(
+                        dense: true,
+                        title: Text(
+                          '${u.name} (${u.symbol}) · ${u.kind}',
+                          style: archived
+                              ? const TextStyle(
+                                  decoration: TextDecoration.lineThrough,
+                                )
+                              : null,
+                        ),
+                        trailing: (u.isSystem || archived)
+                            ? null
+                            : IconButton(
+                                icon: const Icon(Icons.archive_outlined),
+                                onPressed: () async {
+                                  try {
+                                    await ref
+                                        .read(catalogServiceProvider)
+                                        .archiveUnit(u.id);
+                                  } on AppException catch (e) {
+                                    if (context.mounted) {
+                                      showErrorSnack(context, e);
+                                    }
+                                  }
+                                },
+                              ),
+                      );
+                    },
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l.close),
+        ),
       ],
     );
   }

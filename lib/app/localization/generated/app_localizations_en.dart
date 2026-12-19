@@ -169,6 +169,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get suppliers => 'Suppliers';
 
   @override
+  String get units => 'Units';
+
+  @override
+  String get addUnit => 'Add unit';
+
+  @override
+  String get unitSymbol => 'Symbol';
+
+  @override
+  String get rebuildCaches => 'Rebuild caches';
+
+  @override
+  String get rebuildCachesHint =>
+      'Recalculate stock, inventory value and utang balances from their ledgers';
+
+  @override
+  String get rebuildDone => 'Caches rebuilt from ledgers';
+
+  @override
   String get addSupplier => 'Add supplier';
 
   @override
