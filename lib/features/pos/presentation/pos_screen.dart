@@ -7,6 +7,7 @@ import '../../../core/database/app_database.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../app/theme/tindify_tokens.dart';
 import '../../../core/money/money.dart';
+import '../../../core/widgets/barcode_scanner.dart';
 import '../../../core/widgets/brand.dart';
 import '../../../core/widgets/app_components.dart';
 import '../../../core/widgets/money_text.dart';
@@ -134,6 +135,18 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     });
   }
 
+  /// A scanned code adds its product, like a tap on its tile.
+  Future<void> _onScanned(String code) async {
+    final unit = await findUnitByBarcode(ref.read(databaseProvider), code);
+    if (!mounted) return;
+    if (unit == null) {
+      final l = AppLocalizations.of(context);
+      showErrorSnack(context, ValidationException(l.noProductForBarcode(code)));
+      return;
+    }
+    _tapUnit(unit);
+  }
+
   Future<void> _promptUnit(SellableUnitView unit) async {
     final baseQty = await promptQuantity(context, unit);
     if (baseQty == null || !mounted) return;
@@ -224,10 +237,18 @@ class _PosScreenState extends ConsumerState<PosScreen> {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(Spacing.md, 0, Spacing.md, 0),
-            child: AppSearchField(
-              controller: _search,
-              hint: l.searchProduct,
-              onChanged: (_) => setState(() {}),
+            child: Row(
+              children: [
+                Expanded(
+                  child: AppSearchField(
+                    controller: _search,
+                    hint: l.searchProduct,
+                    onChanged: (_) => setState(() {}),
+                  ),
+                ),
+                const SizedBox(width: Spacing.xs),
+                ScanBarcodeButton(onScanned: _onScanned),
+              ],
             ),
           ),
           Padding(
@@ -286,7 +307,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
             ),
           ),
           _OrderPanel(
-            children: [
+            lines: [
               if (_cart.isEmpty)
                 Padding(
                   padding: const EdgeInsets.only(bottom: Spacing.sm),
@@ -477,45 +498,45 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                 ],
                 const SizedBox(height: Spacing.sm),
               ],
-              Row(
-                children: [
-                  Expanded(
-                    child: Semantics(
-                      container: true,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(l.total, style: theme.textTheme.labelLarge),
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: Alignment.centerLeft,
-                            child: MoneyText(
-                              pricing?.totalCentavos ?? 0,
-                              style: theme.textTheme.headlineSmall?.copyWith(
-                                fontFamily: 'Poppins',
-                                fontFamilyFallback: const ['Inter'],
-                                fontWeight: FontWeight.w700,
-                                color: TindifyColors.tealDark,
-                              ),
+            ],
+            footer: Row(
+              children: [
+                Expanded(
+                  child: Semantics(
+                    container: true,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(l.total, style: theme.textTheme.labelLarge),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: MoneyText(
+                            pricing?.totalCentavos ?? 0,
+                            style: theme.textTheme.headlineSmall?.copyWith(
+                              fontFamily: 'Poppins',
+                              fontFamilyFallback: const ['Inter'],
+                              fontWeight: FontWeight.w700,
+                              color: TindifyColors.tealDark,
                             ),
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(width: Spacing.sm),
-                  PrimaryButton(
-                    expand: false,
-                    icon: Icons.shopping_cart_checkout_rounded,
-                    onPressed: (_cart.isEmpty || _submitting || pricing == null)
-                        ? null
-                        : _openPaymentSheet,
-                    label: l.checkout,
-                  ),
-                ],
-              ),
-            ],
+                ),
+                const SizedBox(width: Spacing.sm),
+                PrimaryButton(
+                  expand: false,
+                  icon: Icons.shopping_cart_checkout_rounded,
+                  onPressed: (_cart.isEmpty || _submitting || pricing == null)
+                      ? null
+                      : _openPaymentSheet,
+                  label: l.checkout,
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -526,11 +547,19 @@ class _PosScreenState extends ConsumerState<PosScreen> {
 /// The order area pinned under the product grid: a raised white sheet with
 /// rounded top corners.
 class _OrderPanel extends StatelessWidget {
-  const _OrderPanel({required this.children});
-  final List<Widget> children;
+  const _OrderPanel({required this.lines, required this.footer});
+
+  /// Order lines and options; scroll inside the panel when tall.
+  final List<Widget> lines;
+
+  /// Total and Checkout, always visible.
+  final Widget footer;
 
   @override
   Widget build(BuildContext context) {
+    // At most about half the screen, so the product grid stays usable on
+    // small phones and with large text.
+    final maxHeight = MediaQuery.sizeOf(context).height * 0.5;
     return DecoratedBox(
       decoration: const BoxDecoration(
         color: TindifyColors.surface,
@@ -543,17 +572,31 @@ class _OrderPanel extends StatelessWidget {
           ),
         ],
       ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          Spacing.md,
-          Spacing.sm,
-          Spacing.md,
-          Spacing.sm,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: children,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: maxHeight),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            Spacing.md,
+            Spacing.sm,
+            Spacing.md,
+            Spacing.sm,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisSize: MainAxisSize.min,
+                    children: lines,
+                  ),
+                ),
+              ),
+              footer,
+            ],
+          ),
         ),
       ),
     );
@@ -698,80 +741,102 @@ class _CartLineTile extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final discount = entry.lineDiscountCentavos;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: Spacing.xxs),
-      child: Row(
-        children: [
-          const ProductThumb(size: 40),
-          const SizedBox(width: Spacing.sm),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  entry.unit.productName,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                Text(
-                  '${Money(entry.unit.priceCentavos).format()} · ${entry.unit.unitName}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodySmall,
-                ),
-                TextButton(
-                  onPressed: onDiscount,
-                  style: TextButton.styleFrom(
-                    padding: EdgeInsets.zero,
-                    minimumSize: const Size(0, 28),
-                    tapTargetSize: MaterialTapTargetSize.padded,
-                    visualDensity: VisualDensity.compact,
-                    alignment: Alignment.centerLeft,
-                    textStyle: theme.textTheme.labelMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  child: Text(
-                    discount > 0
-                        ? l.discountAmount('-${Money(discount).format()}')
-                        : l.addDiscount,
-                  ),
-                ),
-              ],
+    final info = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          entry.unit.productName,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: theme.textTheme.titleSmall?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        Text(
+          '${Money(entry.unit.priceCentavos).format()} · ${entry.unit.unitName}',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: theme.textTheme.bodySmall,
+        ),
+        TextButton(
+          onPressed: onDiscount,
+          style: TextButton.styleFrom(
+            padding: EdgeInsets.zero,
+            minimumSize: const Size(0, 28),
+            tapTargetSize: MaterialTapTargetSize.padded,
+            visualDensity: VisualDensity.compact,
+            alignment: Alignment.centerLeft,
+            textStyle: theme.textTheme.labelMedium?.copyWith(
+              fontWeight: FontWeight.w600,
             ),
           ),
-          QuantityStepper(
-            label: entry.quantityLabel,
-            onDecrement: onDecrement,
-            onIncrement: onIncrement,
-            decrementTooltip: l.decrease,
-            incrementTooltip: l.increase,
+          child: Text(
+            discount > 0
+                ? l.discountAmount('-${Money(discount).format()}')
+                : l.addDiscount,
           ),
-          const SizedBox(width: Spacing.xxs),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
+        ),
+      ],
+    );
+    final stepper = QuantityStepper(
+      label: entry.quantityLabel,
+      onDecrement: onDecrement,
+      onIncrement: onIncrement,
+      decrementTooltip: l.decrease,
+      incrementTooltip: l.increase,
+    );
+    final remove = IconButton(
+      icon: const Icon(Icons.delete_outline, size: 20),
+      tooltip: l.remove,
+      color: TindifyColors.dangerText,
+      visualDensity: VisualDensity.compact,
+      onPressed: onRemove,
+    );
+    final lineTotal = MoneyText(
+      entry.grossCentavos - discount,
+      style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: Spacing.xxs),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // One row as on the brand board when there is room; on a small
+          // phone or with large text the controls move to a second row.
+          final textScale = MediaQuery.textScalerOf(context).scale(1);
+          if (constraints.maxWidth >= 340 * textScale) {
+            return Row(
+              children: [
+                const ProductThumb(size: 40),
+                const SizedBox(width: Spacing.sm),
+                Expanded(child: info),
+                stepper,
+                const SizedBox(width: Spacing.xxs),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [remove, lineTotal],
+                ),
+              ],
+            );
+          }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
-              IconButton(
-                icon: const Icon(Icons.delete_outline, size: 20),
-                tooltip: l.remove,
-                color: TindifyColors.dangerText,
-                visualDensity: VisualDensity.compact,
-                onPressed: onRemove,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const ProductThumb(size: 40),
+                  const SizedBox(width: Spacing.sm),
+                  Expanded(child: info),
+                  remove,
+                ],
               ),
-              MoneyText(
-                entry.grossCentavos - discount,
-                style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
+              Row(children: [stepper, const Spacer(), lineTotal]),
             ],
-          ),
-        ],
+          );
+        },
       ),
     );
   }

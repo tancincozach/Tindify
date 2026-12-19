@@ -409,5 +409,12 @@
   "hideOrder": "Hide order",
   "splitPayment": "Split payment",
   "singlePayment": "Single payment",
-  "quickCash": "Quick cash amounts"
+  "quickCash": "Quick cash amounts",
+  "scanBarcode": "Scan barcode",
+  "flashlight": "Flashlight",
+  "pointCameraAtBarcode": "Point the camera at a barcode",
+  "cameraPermissionDenied": "Camera access is off. Allow it in Settings to scan barcodes.",
+  "cameraUnavailable": "The camera could not start.",
+  "noProductForBarcode": "No product with barcode {code}",
+  "@noProductForBarcode": {"placeholders": {"code": {"type": "String"}}}
 }

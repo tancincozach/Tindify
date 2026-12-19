@@ -4,6 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart' show FontLoader, rootBundle;
+import 'package:tindify/features/customers/presentation/customer_detail_screen.dart';
+import 'package:tindify/features/customers/presentation/customer_statement_screen.dart';
+import 'package:tindify/features/dashboard/presentation/dashboard_screen.dart';
 import 'package:tindify/app/app.dart';
 import 'package:tindify/app/localization/generated/app_localizations.dart';
 import 'package:tindify/app/providers.dart';
@@ -288,6 +292,66 @@ void main() {
         () => h.db.select(h.db.cashMovements).get(),
       ))!;
       expect(cash.where((m) => m.type == 'SALE'), isEmpty);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 1));
+      await h.db.close();
+    });
+  });
+
+  group('large text on a small phone', () {
+    // Real fonts: the default test font draws every glyph a full em wide and
+    // would report overflows that never happen on a phone.
+    setUpAll(() async {
+      for (final (family, files) in const [
+        ('Inter', ['Regular', 'Medium', 'SemiBold', 'Bold']),
+        ('Poppins', ['Medium', 'SemiBold', 'Bold']),
+      ]) {
+        final loader = FontLoader(family);
+        for (final f in files) {
+          loader.addFont(rootBundle.load('assets/fonts/$family-$f.ttf'));
+        }
+        await loader.load();
+      }
+    });
+
+    Future<String> pumpAtSmallSize(
+      WidgetTester tester,
+      TestHarness h,
+      String path,
+      Widget Function(String id) builder,
+    ) async {
+      // 360 x 640 dp at 1.3x text, the size that broke Home and the statement.
+      tester.view.physicalSize = const Size(720, 1280);
+      tester.view.devicePixelRatio = 2;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await _pumpRoute(tester, h, path, builder);
+      return path;
+    }
+
+    testWidgets('home, account and statement lay out without overflow', (
+      tester,
+    ) async {
+      final h = await TestHarness.create();
+      await h.onboarded();
+      final id = await tester.runAsync(
+        () => h.customers.createCustomer(
+          name: 'Juan Dela Cruz',
+          contact: '09171234567',
+          creditLimitCentavos: 100000,
+          openingBalanceCentavos: 1500,
+        ),
+      );
+      for (final (path, builder) in <(String, Widget Function(String))>[
+        ('/x/home', (_) => const DashboardScreen()),
+        ('/x/$id', (cid) => CustomerDetailScreen(customerId: cid)),
+        ('/x/$id', (cid) => CustomerStatementScreen(customerId: cid)),
+      ]) {
+        await pumpAtSmallSize(tester, h, path, builder);
+        // Any RenderFlex overflow is reported as an exception.
+        expect(tester.takeException(), isNull, reason: path);
+      }
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 1));
       await h.db.close();

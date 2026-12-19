@@ -1,5 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'dart:io';
+
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../app/localization/generated/app_localizations.dart';
@@ -13,9 +18,10 @@ import '../../../core/widgets/app_components.dart';
 import '../../../core/widgets/money_text.dart';
 import '../domain/customer_ledger_view.dart';
 import 'ledger_labels.dart';
+import 'statement_pdf.dart';
 
 /// Customer statement for a Manila date range, derived from the ledger.
-/// Shared as plain text (there is no PDF export in this version).
+/// Exported as an A4 PDF or shared as plain text.
 class CustomerStatementScreen extends ConsumerStatefulWidget {
   const CustomerStatementScreen({super.key, required this.customerId});
   final String customerId;
@@ -84,6 +90,44 @@ class _CustomerStatementScreenState
     return '$startText – ${formatManilaMediumDate(last)}';
   }
 
+  bool _exporting = false;
+
+  /// Builds the PDF in the temp folder and hands it to the share sheet
+  /// (save to Files, print, send by Messenger or email).
+  Future<void> _exportPdf(Customer customer, CustomerStatement s) async {
+    if (_exporting) return;
+    setState(() => _exporting = true);
+    final l = AppLocalizations.of(context);
+    try {
+      final store = await ref.read(databaseProvider).currentStore();
+      final bytes = await buildStatementPdf(
+        l: l,
+        storeName: store?.name,
+        customer: customer,
+        rangeLabel: _rangeLabel,
+        statement: s,
+        generatedAtUtc: ref.read(clockProvider).now().toUtc(),
+      );
+      final dir = await getTemporaryDirectory();
+      final safeName = customer.name
+          .replaceAll(RegExp(r'[^A-Za-z0-9]+'), '-')
+          .replaceAll(RegExp(r'^-|-$'), '');
+      final day = toManilaWall(_endUtc.subtract(const Duration(days: 1)));
+      final stamp =
+          '${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}';
+      final file = File(p.join(dir.path, 'statement-$safeName-$stamp.pdf'));
+      await file.writeAsBytes(bytes, flush: true);
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile(file.path, mimeType: 'application/pdf')],
+          subject: '${l.customerStatement} — ${customer.name}',
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _exporting = false);
+    }
+  }
+
   Future<void> _share(Customer customer, CustomerStatement s) async {
     final l = AppLocalizations.of(context);
     final store = await ref.read(databaseProvider).currentStore();
@@ -150,39 +194,51 @@ class _CustomerStatementScreenState
                   : ListView(
                       padding: const EdgeInsets.all(Spacing.md),
                       children: [
-                        Row(
-                          children: [
-                            InitialsAvatar(
-                              name: customer.name,
-                              size: 48,
-                              background: const Color(0xFFDCE6FB),
-                              foreground: const Color(0xFF1D4ED8),
-                            ),
-                            const SizedBox(width: Spacing.sm),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    customer.name,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: theme.textTheme.titleMedium
-                                        ?.copyWith(fontWeight: FontWeight.w700),
+                        LayoutBuilder(
+                          builder: (context, constraints) {
+                            // Inline as on the brand board; on a small phone
+                            // or with large text the date range drops below
+                            // so the name keeps its width.
+                            final scale = MediaQuery.textScalerOf(context)
+                                .scale(1);
+                            final identity = Row(
+                              children: [
+                                InitialsAvatar(
+                                  name: customer.name,
+                                  size: 48,
+                                  background: const Color(0xFFDCE6FB),
+                                  foreground: const Color(0xFF1D4ED8),
+                                ),
+                                const SizedBox(width: Spacing.sm),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        customer.name,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: theme.textTheme.titleMedium
+                                            ?.copyWith(
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                      ),
+                                      if (customer.contact != null)
+                                        Text(
+                                          customer.contact!,
+                                          style: theme.textTheme.bodyMedium
+                                              ?.copyWith(
+                                                color:
+                                                    TindifyColors.textSecondary,
+                                              ),
+                                        ),
+                                    ],
                                   ),
-                                  if (customer.contact != null)
-                                    Text(
-                                      customer.contact!,
-                                      style: theme.textTheme.bodyMedium
-                                          ?.copyWith(
-                                            color: TindifyColors.textSecondary,
-                                          ),
-                                    ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(width: Spacing.xs),
-                            Semantics(
+                                ),
+                              ],
+                            );
+                            final dateButton = Semantics(
                               button: true,
                               label: '${l.dateRange}: $_rangeLabel',
                               excludeSemantics: true,
@@ -213,8 +269,25 @@ class _CustomerStatementScreenState
                                   ],
                                 ),
                               ),
-                            ),
-                          ],
+                            );
+                            if (constraints.maxWidth >= 360 * scale) {
+                              return Row(
+                                children: [
+                                  Expanded(child: identity),
+                                  const SizedBox(width: Spacing.xs),
+                                  dateButton,
+                                ],
+                              );
+                            }
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                identity,
+                                const SizedBox(height: Spacing.sm),
+                                dateButton,
+                              ],
+                            );
+                          },
                         ),
                         const SizedBox(height: Spacing.md),
                         IntrinsicHeight(
@@ -271,16 +344,45 @@ class _CustomerStatementScreenState
                   : SafeArea(
                       child: Padding(
                         padding: const EdgeInsets.all(Spacing.md),
-                        child: SizedBox(
-                          height: 56,
-                          child: OutlinedButton.icon(
-                            onPressed: () => _share(customer, statement),
-                            icon: const Icon(
-                              Icons.share_outlined,
-                              color: TindifyColors.tealDark,
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: SizedBox(
+                                height: 56,
+                                child: OutlinedButton.icon(
+                                  onPressed: _exporting
+                                      ? null
+                                      : () => _exportPdf(customer, statement),
+                                  icon: _exporting
+                                      ? const SizedBox.square(
+                                          dimension: 18,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                          ),
+                                        )
+                                      : const Icon(
+                                          Icons.picture_as_pdf_outlined,
+                                          color: TindifyColors.tealDark,
+                                        ),
+                                  label: Text(l.exportPdf),
+                                ),
+                              ),
                             ),
-                            label: Text(l.shareStatement),
-                          ),
+                            const SizedBox(width: Spacing.sm),
+                            Expanded(
+                              child: SizedBox(
+                                height: 56,
+                                child: OutlinedButton.icon(
+                                  onPressed: () => _share(customer, statement),
+                                  icon: const Icon(
+                                    Icons.share_outlined,
+                                    color: TindifyColors.tealDark,
+                                  ),
+                                  label: Text(l.shareStatement),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -318,10 +420,9 @@ class _StatTile extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          WordFitText(
             label,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
+            alignment: WrapAlignment.start,
             style: theme.textTheme.labelMedium?.copyWith(
               color: TindifyColors.textPrimary,
               fontWeight: FontWeight.w600,
@@ -344,7 +445,8 @@ class _StatTile extends StatelessWidget {
             const Spacer(),
             Text(
               caption!,
-              maxLines: 2,
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
               style: theme.textTheme.bodySmall?.copyWith(fontSize: 11),
             ),
           ],

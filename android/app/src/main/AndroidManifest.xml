@@ -1,4 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Barcode scanning; the camera is optional so phones without one
+         can still install the app. -->
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
     <application
         android:label="Tindify"
         android:name="${applicationName}"

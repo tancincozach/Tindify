@@ -9,6 +9,7 @@ import '../../../core/errors/app_exception.dart';
 import '../../../core/money/money.dart';
 import '../../../app/theme/tindify_tokens.dart';
 import '../../../core/widgets/app_components.dart';
+import '../../../core/widgets/barcode_scanner.dart';
 import '../../../core/widgets/brand.dart';
 import '../../pos/data/pos_queries.dart';
 import '../../../core/widgets/money_text.dart';
@@ -661,7 +662,16 @@ class _ProductDialogState extends ConsumerState<_ProductDialog> {
                 l.barcode,
                 child: TextFormField(
                   controller: _barcode,
-                  decoration: const InputDecoration(),
+                  decoration: InputDecoration(
+                    suffixIcon: IconButton(
+                      tooltip: l.scanBarcode,
+                      icon: const Icon(Icons.qr_code_scanner_rounded),
+                      onPressed: () async {
+                        final code = await scanBarcode(context);
+                        if (code != null) _barcode.text = code;
+                      },
+                    ),
+                  ),
                 ),
               ),
               FieldLabel(
@@ -797,7 +807,16 @@ class _ProductDialogState extends ConsumerState<_ProductDialog> {
                   l.barcode,
                   child: TextFormField(
                     controller: _extraBarcode,
-                    decoration: const InputDecoration(),
+                    decoration: InputDecoration(
+                      suffixIcon: IconButton(
+                        tooltip: l.scanBarcode,
+                        icon: const Icon(Icons.qr_code_scanner_rounded),
+                        onPressed: () async {
+                          final code = await scanBarcode(context);
+                          if (code != null) _extraBarcode.text = code;
+                        },
+                      ),
+                    ),
                   ),
                 ),
                 CheckboxListTile(

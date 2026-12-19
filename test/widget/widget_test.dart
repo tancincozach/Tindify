@@ -40,12 +40,12 @@ void main() {
     );
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
-      find.text('Cash collected'),
+      findLabel('Cash collected'),
       300,
       scrollable: find.byType(Scrollable).first,
     );
-    expect(find.text('Sales (net)'), findsOneWidget);
-    expect(find.text('Cash collected'), findsOneWidget);
+    expect(findLabel('Sales (net)'), findsOneWidget);
+    expect(findLabel('Cash collected'), findsOneWidget);
     // Redesigned navigation: Home · Benta · Produkto · Utang · Reports.
     expect(find.text('Home'), findsWidgets);
     expect(find.text('Utang'), findsWidgets);
@@ -80,7 +80,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Unlock'), findsOneWidget);
-    expect(find.text('Sales (net)'), findsNothing);
+    expect(findLabel('Sales (net)'), findsNothing);
     await h.db.close();
   });
 

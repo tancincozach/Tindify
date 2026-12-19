@@ -1962,6 +1962,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Quick cash amounts'**
   String get quickCash;
+
+  /// No description provided for @scanBarcode.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan barcode'**
+  String get scanBarcode;
+
+  /// No description provided for @flashlight.
+  ///
+  /// In en, this message translates to:
+  /// **'Flashlight'**
+  String get flashlight;
+
+  /// No description provided for @pointCameraAtBarcode.
+  ///
+  /// In en, this message translates to:
+  /// **'Point the camera at a barcode'**
+  String get pointCameraAtBarcode;
+
+  /// No description provided for @cameraPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera access is off. Allow it in Settings to scan barcodes.'**
+  String get cameraPermissionDenied;
+
+  /// No description provided for @cameraUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera could not start.'**
+  String get cameraUnavailable;
+
+  /// No description provided for @noProductForBarcode.
+  ///
+  /// In en, this message translates to:
+  /// **'No product with barcode {code}'**
+  String noProductForBarcode(String code);
 }
 
 class _AppLocalizationsDelegate

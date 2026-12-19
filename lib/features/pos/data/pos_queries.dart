@@ -58,3 +58,13 @@ ORDER BY p.name ASC, pu.factor ASC
         }).toList(),
       );
 }
+
+/// The sellable unit whose barcode matches [code] exactly, if any.
+Future<SellableUnitView?> findUnitByBarcode(AppDatabase db, String code) async {
+  final units = await watchSellableUnits(db).first;
+  final wanted = code.trim();
+  for (final u in units) {
+    if (u.barcode != null && u.barcode!.trim() == wanted) return u;
+  }
+  return null;
+}

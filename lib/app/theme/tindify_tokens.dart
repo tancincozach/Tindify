@@ -3,7 +3,8 @@ import 'package:material_ui/material_ui.dart';
 /// Tindify brand tokens (Deep Navy + Electric Teal), from
 /// `Tindify_Brand_Resources/design-tokens/colors.json`.
 abstract final class TindifyColors {
-  static const navy = Color(0xFF172554);
+  /// Primary from the brand board (#0F172A).
+  static const navy = Color(0xFF0F172A);
   static const teal = Color(0xFF14B8A6);
   static const tealDark = Color(0xFF0F766E);
   static const tealAccent = Color(0xFF2DD4BF);

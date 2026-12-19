@@ -1,10 +1,16 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show Locale;
+import 'package:tindify/app/localization/generated/app_localizations.dart';
+import 'package:tindify/features/customers/presentation/statement_pdf.dart';
 import 'package:tindify/features/customers/domain/customer_ledger_view.dart';
 import 'package:tindify/features/pos/data/sales_service.dart';
 
 import '../helpers/test_helpers.dart';
 
 void main() {
+  // The PDF test loads the bundled Inter font through rootBundle.
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   late TestHarness h;
 
   setUp(() async {
@@ -147,5 +153,28 @@ void main() {
       paymentCentavos: 0,
     );
     expect(zero.isValid, isFalse);
+  });
+
+  test('statement exports as a PDF with the bundled font', () async {
+    final id = await seedAccount();
+    final customer = await (h.db.select(
+      h.db.customers,
+    )..where((c) => c.id.equals(id))).getSingle();
+    final entries = await h.customers.watchLedgerEntries(id).first;
+    final statement = CustomerStatement.build(
+      entries,
+      startUtc: DateTime.utc(2026, 11, 30, 16),
+      endUtc: DateTime.utc(2026, 12, 19, 16),
+    );
+    final bytes = await buildStatementPdf(
+      l: lookupAppLocalizations(const Locale('en')),
+      storeName: 'Sample Store',
+      customer: customer,
+      rangeLabel: 'Dec 1 – Dec 19, 2026',
+      statement: statement,
+      generatedAtUtc: h.clock.now(),
+    );
+    expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+    expect(bytes.length, greaterThan(2000));
   });
 }

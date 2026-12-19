@@ -43,17 +43,26 @@ void main() {
     expect(find.text('Set up your store'), findsOneWidget);
 
     // Onboarding.
-    await tester.enterText(find.widgetWithText(TextFormField, 'Store name'), 'It Store');
-    await tester.enterText(find.widgetWithText(TextFormField, 'Owner name'), 'Nena');
-    await tester.enterText(find.widgetWithText(TextFormField, 'Opening cash'), '500');
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Store name'),
+      'It Store',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Owner name'),
+      'Nena',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Opening cash'),
+      '500',
+    );
     await tester.tap(find.text('Start using Tindify'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
-      find.text('Sales (net)'),
+      _label('Sales (net)'),
       300,
       scrollable: find.byType(Scrollable).first,
     );
-    expect(find.text('Sales (net)'), findsOneWidget);
+    expect(_label('Sales (net)'), findsOneWidget);
 
     // Add a product.
     await tester.tap(_tab('Produkto'));
@@ -118,9 +127,18 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.enterText(find.widgetWithText(TextFormField, 'Store name'), 'It Store');
-    await tester.enterText(find.widgetWithText(TextFormField, 'Owner name'), 'Nena');
-    await tester.enterText(find.widgetWithText(TextFormField, 'Opening cash'), '500');
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Store name'),
+      'It Store',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Owner name'),
+      'Nena',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Opening cash'),
+      '500',
+    );
     await tester.tap(find.text('Start using Tindify'));
     await tester.pumpAndSettle();
 
@@ -185,7 +203,7 @@ void main() {
     await tester.tap(find.text('Ning'));
     await tester.pumpAndSettle();
     expect(find.text('₱5.00'), findsWidgets);
-    await tester.tap(find.text('Record Payment'));
+    await tester.tap(_label('Record Payment'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Pay full balance'));
     await tester.pumpAndSettle();
@@ -207,4 +225,11 @@ Finder _tab(String label) =>
 Finder _field(String label) => find.descendant(
   of: find.widgetWithText(FieldLabel, label),
   matching: find.byType(TextFormField),
+);
+
+/// A label shown as plain [Text] or as a [WordFitText] (cards and summary
+/// tiles lay out each word separately, so `find.text` misses them).
+Finder _label(String label) => find.byWidgetPredicate(
+  (w) =>
+      (w is Text && w.data == label) || (w is WordFitText && w.text == label),
 );

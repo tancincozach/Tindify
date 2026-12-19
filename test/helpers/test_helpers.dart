@@ -1,4 +1,7 @@
+import 'package:material_ui/material_ui.dart' show Text;
+import 'package:flutter_test/flutter_test.dart';
 import 'package:drift/native.dart';
+import 'package:tindify/core/widgets/app_components.dart';
 import 'package:tindify/core/database/app_database.dart';
 import 'package:tindify/core/ids/id_generator.dart';
 import 'package:tindify/core/time/clock.dart';
@@ -133,3 +136,11 @@ class TestHarness {
     return units.first.id;
   }
 }
+
+/// A label shown as plain [Text] or as a [WordFitText] (cards and summary
+/// tiles lay out each word separately, so `find.text` misses them).
+Finder findLabel(String label) => find.byWidgetPredicate(
+  (w) =>
+      (w is Text && w.data == label) || (w is WordFitText && w.text == label),
+  description: 'label "$label"',
+);

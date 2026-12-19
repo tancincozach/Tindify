@@ -238,10 +238,9 @@ class SummaryTile extends StatelessWidget {
               ),
               const SizedBox(width: Spacing.xs),
               Expanded(
-                child: Text(
+                child: WordFitText(
                   label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  alignment: WrapAlignment.start,
                   style: theme.textTheme.labelLarge,
                 ),
               ),
@@ -311,11 +310,8 @@ class FeatureActionCard extends StatelessWidget {
           children: [
             Icon(icon, color: color, size: iconSize),
             const SizedBox(height: Spacing.xs),
-            Text(
+            WordFitText(
               label,
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.labelLarge?.copyWith(
                 fontWeight: FontWeight.w600,
                 color: tinted ? TindifyColors.tealDark : null,
@@ -323,6 +319,46 @@ class FeatureActionCard extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// A short label that never breaks a word in half: large text on a small
+/// phone turned "Imbentaryo" into "Imbentar / yo". Words wrap as usual and
+/// only a word too long for the line shrinks to fit.
+///
+/// Built from a Wrap of FittedBoxes, not a LayoutBuilder, because these
+/// labels sit in IntrinsicHeight rows.
+class WordFitText extends StatelessWidget {
+  const WordFitText(
+    this.text, {
+    super.key,
+    this.style,
+    this.alignment = WrapAlignment.center,
+  });
+
+  final String text;
+  final TextStyle? style;
+  final WrapAlignment alignment;
+
+  @override
+  Widget build(BuildContext context) {
+    final resolved = DefaultTextStyle.of(context).style.merge(style);
+    final words = text.trim().split(RegExp(r'\s+'));
+    return Semantics(
+      label: text,
+      excludeSemantics: true,
+      child: Wrap(
+        alignment: alignment,
+        spacing: (resolved.fontSize ?? 14) * 0.28,
+        children: [
+          for (final word in words)
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(word, maxLines: 1, style: resolved),
+            ),
+        ],
       ),
     );
   }

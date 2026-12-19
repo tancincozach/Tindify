@@ -7,6 +7,7 @@ import '../../../app/providers.dart';
 import '../../../app/theme/tindify_tokens.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/money/money.dart';
+import '../../../core/widgets/barcode_scanner.dart';
 import '../../../core/widgets/brand.dart';
 import '../../../core/widgets/app_components.dart';
 import '../../../core/widgets/money_text.dart';
@@ -125,6 +126,21 @@ class _RecordCreditPurchaseScreenState
     context.pop();
   }
 
+  Future<void> _onScanned(String code) async {
+    final unit = await findUnitByBarcode(ref.read(databaseProvider), code);
+    if (!mounted) return;
+    if (unit == null) {
+      final l = AppLocalizations.of(context);
+      showErrorSnack(context, ValidationException(l.noProductForBarcode(code)));
+      return;
+    }
+    if (unit.allowsFraction) {
+      await _promptAdd(unit);
+    } else {
+      _changed(() => addOneUnit(_entries, unit));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -154,10 +170,18 @@ class _RecordCreditPurchaseScreenState
                       label: l.outstanding,
                     ),
                     FieldLabel(l.addItems),
-                    AppSearchField(
-                      controller: _search,
-                      hint: l.searchProduct,
-                      onChanged: (_) => setState(() {}),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: AppSearchField(
+                            controller: _search,
+                            hint: l.searchProduct,
+                            onChanged: (_) => setState(() {}),
+                          ),
+                        ),
+                        const SizedBox(width: Spacing.xs),
+                        ScanBarcodeButton(onScanned: _onScanned),
+                      ],
                     ),
                     // Suggestions while searching, or to start an empty cart;
                     // once items are in, the cart takes the space.

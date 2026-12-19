@@ -2,7 +2,9 @@ import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tindify/core/database/app_database.dart';
 import 'package:tindify/core/errors/app_exception.dart';
+import 'package:tindify/features/pos/data/pos_queries.dart';
 import 'package:tindify/features/pos/data/sales_service.dart';
+import 'package:tindify/features/products/data/catalog_service.dart';
 
 import '../helpers/test_helpers.dart';
 
@@ -446,5 +448,32 @@ void main() {
       ),
       throwsA(isA<ValidationException>()),
     );
+  });
+
+  test('a scanned barcode finds its sellable unit', () async {
+    final piece = await h.unitId('piece');
+    await h.catalog.createProduct(
+      ProductDraft(
+        name: 'Coke 290ml',
+        referenceCostCentavos: 1400,
+        referenceCostBaseQty: 1,
+        units: [
+          ProductUnitDraft(
+            unitId: piece,
+            factor: 1,
+            priceCentavos: 1800,
+            barcode: '4801981116072',
+            isBase: true,
+            isDefaultSale: true,
+          ),
+        ],
+        openingStockBaseQty: 10,
+        openingStockTotalCostCentavos: 14000,
+      ),
+    );
+    final found = await findUnitByBarcode(db, ' 4801981116072 ');
+    expect(found?.productName, 'Coke 290ml');
+    expect(found?.priceCentavos, 1800);
+    expect(await findUnitByBarcode(db, '0000000000000'), isNull);
   });
 }

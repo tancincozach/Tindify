@@ -313,24 +313,42 @@ class _QuickAccessGrid extends StatelessWidget {
         () => context.go('/reports'),
       ),
     ];
-    return GridView.count(
-      crossAxisCount: 3,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      mainAxisSpacing: Spacing.sm,
-      crossAxisSpacing: Spacing.sm,
-      childAspectRatio: 1.2,
+    // Rows rather than a fixed-ratio grid, so tiles grow with large text.
+    final tiles = [
+      for (final (icon, label, color, onTap) in items)
+        FeatureActionCard(
+          icon: icon,
+          label: label,
+          color: color,
+          iconSize: 34,
+          onTap: onTap,
+        ),
+    ];
+    return Padding(
       padding: const EdgeInsets.only(top: Spacing.xs),
-      children: [
-        for (final (icon, label, color, onTap) in items)
-          FeatureActionCard(
-            icon: icon,
-            label: label,
-            color: color,
-            iconSize: 34,
-            onTap: onTap,
-          ),
-      ],
+      child: Column(
+        children: [
+          for (var r = 0; r < tiles.length; r += 3) ...[
+            if (r > 0) const SizedBox(height: Spacing.sm),
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var c = r; c < r + 3 && c < tiles.length; c++) ...[
+                    if (c > r) const SizedBox(width: Spacing.sm),
+                    Expanded(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 96),
+                        child: tiles[c],
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }
@@ -402,24 +420,33 @@ class _SummarySection extends StatelessWidget {
           ),
         ),
         const SizedBox(height: Spacing.xs),
-        GridView.count(
-          crossAxisCount: 2,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: Spacing.xs,
-          crossAxisSpacing: Spacing.xs,
-          childAspectRatio: 2.1,
-          padding: EdgeInsets.zero,
-          children: [
-            for (final (label, icon, centavos, value) in tiles.skip(2))
-              SummaryTile(
-                label: label,
-                icon: icon,
-                centavos: centavos,
-                value: value,
-              ),
-          ],
-        ),
+        // Rows, not a fixed-ratio grid: labels may wrap with large text.
+        for (final (i, row) in _pairs(tiles.skip(2).toList()).indexed) ...[
+          if (i > 0) const SizedBox(height: Spacing.xs),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (k, (label, icon, centavos, value))
+                    in row.indexed) ...[
+                  if (k > 0) const SizedBox(width: Spacing.xs),
+                  Expanded(
+                    child: SummaryTile(
+                      label: label,
+                      icon: icon,
+                      centavos: centavos,
+                      value: value,
+                    ),
+                  ),
+                ],
+                if (row.length == 1) ...[
+                  const SizedBox(width: Spacing.xs),
+                  const Expanded(child: SizedBox()),
+                ],
+              ],
+            ),
+          ),
+        ],
         SectionHeader(l.lowStockAlerts),
         if (alerts.isEmpty)
           StatusBadge(label: l.inStock, tone: StatusTone.success)
@@ -530,3 +557,9 @@ class _DashboardData {
   final List<Product> lowStock;
   final List<Product> outOfStock;
 }
+
+/// Splits [items] into rows of two.
+List<List<T>> _pairs<T>(List<T> items) => [
+  for (var i = 0; i < items.length; i += 2)
+    items.sublist(i, i + 2 > items.length ? items.length : i + 2),
+];

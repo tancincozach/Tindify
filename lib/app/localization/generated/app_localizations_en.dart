@@ -988,4 +988,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quickCash => 'Quick cash amounts';
+
+  @override
+  String get scanBarcode => 'Scan barcode';
+
+  @override
+  String get flashlight => 'Flashlight';
+
+  @override
+  String get pointCameraAtBarcode => 'Point the camera at a barcode';
+
+  @override
+  String get cameraPermissionDenied =>
+      'Camera access is off. Allow it in Settings to scan barcodes.';
+
+  @override
+  String get cameraUnavailable => 'The camera could not start.';
+
+  @override
+  String noProductForBarcode(String code) {
+    return 'No product with barcode $code';
+  }
 }
