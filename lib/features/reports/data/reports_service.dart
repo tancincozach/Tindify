@@ -287,6 +287,27 @@ class ReportsService {
     }).toList();
   }
 
+  /// Emits whenever data behind the summaries may have changed, so screens can
+  /// reload without querying the database themselves.
+  Stream<void> watchChanges() {
+    return db
+        .customSelect(
+          'SELECT 1',
+          readsFrom: {
+            db.sales,
+            db.saleItems,
+            db.saleReturns,
+            db.saleReturnItems,
+            db.expenses,
+            db.products,
+            db.customers,
+            db.cashMovements,
+            db.inventoryMovements,
+          },
+        )
+        .watch();
+  }
+
   Future<List<Product>> outOfStockProducts() async {
     return (db.select(db.products)..where(
           (t) =>

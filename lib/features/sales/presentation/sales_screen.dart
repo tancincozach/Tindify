@@ -7,6 +7,7 @@ import '../../../app/localization/generated/app_localizations.dart';
 import '../../../app/providers.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/time/manila_time.dart';
+import '../../../core/widgets/brand.dart';
 import '../../../core/widgets/money_text.dart';
 
 class SalesScreen extends ConsumerWidget {
@@ -17,7 +18,7 @@ class SalesScreen extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final db = ref.watch(databaseProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(l.salesHistory)),
+      appBar: BrandAppBar(title: Text(l.salesHistory)),
       body: StreamBuilder<List<Sale>>(
         stream:
             (db.select(db.sales)

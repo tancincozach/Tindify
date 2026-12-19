@@ -39,9 +39,16 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Cash collected'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Sales (net)'), findsOneWidget);
     expect(find.text('Cash collected'), findsOneWidget);
-    expect(find.text('Kita'), findsWidgets);
+    // Redesigned navigation: Home · Benta · Produkto · Utang · Reports.
+    expect(find.text('Home'), findsWidgets);
+    expect(find.text('Utang'), findsWidgets);
     await h.db.close();
   });
 
@@ -110,7 +117,11 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.drag(find.byType(ListView).first, const Offset(0, -700));
+    await tester.scrollUntilVisible(
+      find.byType(BarChart),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pumpAndSettle();
     expect(find.byType(BarChart), findsOneWidget);
     expect(find.text('₱5.00'), findsWidgets);

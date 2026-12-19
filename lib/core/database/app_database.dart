@@ -44,13 +44,38 @@ class AppDatabase extends _$AppDatabase {
   final bool debugChecks;
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) async {
       await m.createAll();
       await _seed();
+    },
+    onUpgrade: (m, from, to) async {
+      // Each step is additive and keeps existing rows untouched.
+      if (from < 2) {
+        await transaction(() async {
+          await m.addColumn(products, products.profitPercentBp);
+          final now = DateTime.now().toUtc();
+          await into(appSettings).insert(
+            AppSettingsCompanion.insert(
+              key: 'pricing.default_profit_bp',
+              value: '300',
+              updatedAt: now,
+            ),
+            mode: InsertMode.insertOrIgnore,
+          );
+          await into(schemaMigrations).insert(
+            SchemaMigrationsCompanion.insert(
+              version: const Value(2),
+              appliedAt: now,
+              appVersion: '1.0.0',
+            ),
+            mode: InsertMode.insertOrIgnore,
+          );
+        });
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
@@ -170,6 +195,7 @@ class AppDatabase extends _$AppDatabase {
         'inventory.allow_negative_stock': 'false',
         'pos.allow_order_discount': 'true',
         'security.pin_enabled': 'false',
+        'pricing.default_profit_bp': '300',
       };
       for (final entry in defaults.entries) {
         b.insert(
@@ -184,7 +210,7 @@ class AppDatabase extends _$AppDatabase {
       b.insert(
         schemaMigrations,
         SchemaMigrationsCompanion.insert(
-          version: const Value(1),
+          version: Value(schemaVersion),
           appliedAt: now,
           appVersion: '1.0.0',
         ),

@@ -32,7 +32,7 @@
   "addProduct": "Add product",
   "edit": "Edit",
   "editProduct": "Edit product",
-  "editCustomer": "Edit customer",
+  "editCustomer": "Edit Customer",
   "addCategory": "Add category",
   "productName": "Product name",
   "category": "Category",
@@ -69,7 +69,7 @@
   "reason": "Reason",
   "quantity": "Quantity",
   "totalCost": "Total cost",
-  "paymentMethod": "Payment method",
+  "paymentMethod": "Payment Method",
   "supplierRef": "Supplier / reference (optional)",
   "movements": "Movements",
   "lowStock": "Low stock",
@@ -97,7 +97,9 @@
   "saleComplete": "Sale {receipt} saved",
   "@saleComplete": {
     "placeholders": {
-      "receipt": {"type": "String"}
+      "receipt": {
+        "type": "String"
+      }
     }
   },
   "insufficientStockConfirm": "Not enough stock. Sell anyway?",
@@ -116,11 +118,11 @@
   "confirmReturn": "Confirm return",
   "returnedQty": "Returned quantity",
   "customers": "Customers",
-  "addCustomer": "Add customer",
+  "addCustomer": "Add Customer",
   "customerName": "Customer name",
   "contact": "Contact (optional)",
-  "creditLimit": "Credit limit (optional)",
-  "openingBalance": "Opening utang balance",
+  "creditLimit": "Credit Limit",
+  "openingBalance": "Opening Utang Balance",
   "balance": "Balance",
   "noCustomers": "No customers yet",
   "ledger": "Ledger",
@@ -128,7 +130,7 @@
   "adjustment": "Adjustment",
   "amount": "Amount",
   "note": "Note",
-  "charge": "Charge",
+  "charge": "Credit Purchase",
   "ledgerPayment": "Payment",
   "returnEntry": "Return",
   "openingBalanceEntry": "Opening balance",
@@ -189,8 +191,12 @@
   "restoreConfirmMessage": "Store: {store}\nCreated: {date}\n\nThe current data will be backed up first, then replaced. Restart the app after restore.",
   "@restoreConfirmMessage": {
     "placeholders": {
-      "store": {"type": "String"},
-      "date": {"type": "String"}
+      "store": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
     }
   },
   "restoreStaged": "Backup accepted. Restart the app to apply the restored data.",
@@ -204,5 +210,199 @@
   "restoreBackup": "Restore backup",
   "backupNotImplemented": "Backup is not available in this build",
   "noData": "No data yet",
-  "more": "More"
+  "more": "More",
+  "navHome": "Home",
+  "navReports": "Reports",
+  "loading": "Loading",
+  "errorGeneric": "Something went wrong. Please try again.",
+  "skip": "Skip",
+  "next": "Next",
+  "getStarted": "Get Started",
+  "introTitle1": "Manage Your Tindahan Easily",
+  "introBody1": "Handle sales, inventory, utang, and more — all in one app.",
+  "introTitle2": "Track Sales and Inventory",
+  "introBody2": "Know what's selling, what's low, and when to restock.",
+  "introTitle3": "Manage Utang with Ease",
+  "introBody3": "Record credit purchases, accept payments, and keep customer balances up to date.",
+  "introPage": "Page {current} of {total}",
+  "@introPage": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "setupSubtitle": "A few details and you're ready to sell.",
+  "featureSellFaster": "Sell Faster",
+  "featureTrackInventory": "Track Inventory",
+  "featureManageUtang": "Manage Utang",
+  "quickAccess": "Quick access",
+  "todaysSummary": "Summary",
+  "lowStockAlerts": "Stock alerts",
+  "utangTitle": "Utang (Customer Credit)",
+  "utangSubtitle": "Manage customer credit and payments",
+  "searchCustomer": "Search customer…",
+  "filterAll": "All ({count})",
+  "@filterAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filterWithBalance": "With balance ({count})",
+  "@filterWithBalance": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filterSettled": "Settled ({count})",
+  "@filterSettled": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "limitLabel": "Limit: {amount}",
+  "@limitLabel": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "noLimit": "No credit limit",
+  "settled": "Settled",
+  "outstanding": "Outstanding",
+  "noCustomersMatch": "No customers match your search",
+  "customerAccount": "Customer Account",
+  "totalPurchases": "Total Purchases",
+  "totalPayments": "Total Payments",
+  "availableCredit": "Available Credit",
+  "recordPurchase": "Record Purchase",
+  "recordPayment": "Record Payment",
+  "statement": "Statement",
+  "transactionHistory": "Transaction History",
+  "currentBalance": "Current Balance",
+  "filterPurchases": "Purchases",
+  "filterPayments": "Payments",
+  "itemsSummary": "{count, plural, =1{1 item} other{{count} items}} ({names})",
+  "@itemsSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "phoneNumber": "Phone Number",
+  "fullName": "Full Name",
+  "notesOptional": "Notes (Optional)",
+  "recordCreditPurchase": "Record Credit Purchase",
+  "addItems": "Add Items",
+  "searchProduct": "Search product…",
+  "totalUtang": "Total (Utang)",
+  "saveCreditPurchase": "Save Credit Purchase",
+  "noItemsYet": "Search and tap a product to add it.",
+  "creditPurchaseSaved": "Credit purchase {receipt} saved",
+  "@creditPurchaseSaved": {
+    "placeholders": {
+      "receipt": {
+        "type": "String"
+      }
+    }
+  },
+  "remove": "Remove",
+  "increase": "Increase",
+  "decrease": "Decrease",
+  "noCreditMethod": "Utang payment method is not available.",
+  "paymentAmount": "Payment Amount",
+  "payFullBalance": "Pay full balance",
+  "previousBalance": "Previous Balance",
+  "remainingBalance": "Remaining Balance",
+  "savePayment": "Save Payment",
+  "paymentSaved": "Payment saved",
+  "amountExceedsBalance": "Amount is more than the outstanding balance",
+  "amountMustBePositive": "Enter an amount greater than zero",
+  "noBalanceToCollect": "This customer has no outstanding balance.",
+  "customerStatement": "Customer Statement",
+  "dateRange": "Date range",
+  "dateLabel": "Date",
+  "shareStatement": "Share",
+  "noTransactionsInRange": "No transactions in this period",
+  "closingBalance": "Closing balance",
+  "changeDue": "Change (sukli)",
+  "amountShort": "Amount short",
+  "tapToAddHint": "Tap to add one · long-press to enter quantity",
+  "customerSaved": "Customer saved",
+  "selectedMethod": "Selected",
+  "creditLimitLabel": "Credit Limit",
+  "newBalance": "New Balance",
+  "statementOpening": "Opening balance",
+  "pricingSection": "Pricing & Profit Settings",
+  "defaultProfitPercent": "Default Profit Percentage",
+  "defaultProfitHint": "This percentage is used to calculate the suggested selling price of your products based on their purchase cost.",
+  "pricingExample": "Example",
+  "purchaseCost": "Purchase cost",
+  "profitPercentage": "Profit percentage",
+  "estimatedProfit": "Estimated profit",
+  "suggestedSellingPrice": "Suggested selling price",
+  "profitSaved": "Default profit percentage saved",
+  "profitErrorEmpty": "Enter a percentage",
+  "profitErrorInvalid": "Enter a number, like 3 or 2.5",
+  "profitErrorNegative": "Percentage cannot be negative",
+  "profitErrorDecimals": "Use up to 2 decimal places",
+  "profitErrorTooHigh": "Maximum is 1000%",
+  "productProfitPercent": "Profit % (this product)",
+  "productProfitHint": "Blank uses the store default ({percent}%)",
+  "@productProfitHint": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "useSuggestedPrice": "Use suggested",
+  "suggestedPriceLine": "Suggested {price} · profit {profit} ({percent}%)",
+  "@suggestedPriceLine": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "profit": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "suggestedPriceNeedsCost": "Enter the purchase cost to get a suggested price",
+  "exportPdf": "Export PDF",
+  "date": "Date",
+  "required": "Required",
+  "selected": "Selected",
+  "availableAmount": "Available: {amount}",
+  "@availableAmount": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+  "discount": "Discount",
+  "bannerSubtitle": "Manage sales, inventory, utang, and more.",
+  "productsSubtitle": "Manage products, prices, and stock",
+  "noProductsMatch": "No products match",
+  "currentOrder": "Current Order",
+  "orderEmpty": "No items yet. Tap a product to add it.",
+  "addDiscount": "Add discount",
+  "discountAmount": "Discount: {amount}",
+  "@discountAmount": {"placeholders": {"amount": {"type": "String"}}}
 }

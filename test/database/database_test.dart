@@ -29,8 +29,11 @@ void main() {
     expect(await db.setting('inventory.allow_negative_stock'), 'false');
     expect(await db.setting('pos.allow_order_discount'), 'true');
     expect(await db.setting('security.pin_enabled'), 'false');
+    expect(await db.setting('pricing.default_profit_bp'), '300');
     final migrations = await db.select(db.schemaMigrations).get();
-    expect(migrations.single.version, 1);
+    // A fresh install is created directly at the current schema version.
+    expect(migrations.single.version, db.schemaVersion);
+    expect(db.schemaVersion, 2);
   });
 
   test('foreign keys are enforced', () async {

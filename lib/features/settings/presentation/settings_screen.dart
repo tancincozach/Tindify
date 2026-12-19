@@ -9,9 +9,14 @@ import 'package:path/path.dart' as p;
 import '../../../app/localization/generated/app_localizations.dart';
 import '../../../app/providers.dart';
 import '../../../core/database/app_database.dart';
+import '../../../app/theme/tindify_tokens.dart';
 import '../../../core/errors/app_exception.dart';
+import '../../../core/widgets/brand.dart';
+import '../../../core/widgets/app_components.dart';
 import '../../../core/widgets/pin_gate.dart';
 import '../../../core/widgets/ui_helpers.dart';
+import '../../products/domain/pricing.dart';
+import '../../products/presentation/pricing_widgets.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -280,9 +285,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l.settings)),
+      appBar: BrandAppBar(title: Text(l.settings)),
       body: ListView(
         children: [
+          const _PricingSection(),
+          const Divider(),
           if (_allowNegative != null)
             SwitchListTile(
               title: Text(l.allowNegativeStock),
@@ -322,6 +329,126 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             leading: const Icon(Icons.file_download),
             title: Text(l.restoreBackup),
             onTap: _restoreBackup,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Settings → Pricing & Profit Settings: the store-wide default profit
+/// percentage with a live worked example. Saving only changes future price
+/// suggestions; existing prices and sales are never modified.
+class _PricingSection extends ConsumerStatefulWidget {
+  const _PricingSection();
+
+  @override
+  ConsumerState<_PricingSection> createState() => _PricingSectionState();
+}
+
+class _PricingSectionState extends ConsumerState<_PricingSection> {
+  final _percent = TextEditingController();
+  ProfitPercentParse _parsed = const ProfitPercentParse.fail(
+    ProfitPercentError.empty,
+  );
+  int? _savedBp;
+  bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    ref.listenManual<AsyncValue<int>>(defaultProfitBpProvider, (prev, next) {
+      final bp = next.value;
+      if (bp == null) return;
+      final firstLoad = _savedBp == null;
+      setState(() => _savedBp = bp);
+      // Fill the field once; never clobber what the owner is typing.
+      if (firstLoad) _setText(ProfitPercent.format(bp));
+    }, fireImmediately: true);
+  }
+
+  void _setText(String text) {
+    _percent.text = text;
+    _parsed = parseProfitPercent(text);
+  }
+
+  @override
+  void dispose() {
+    _percent.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final bp = _parsed.bp;
+    if (bp == null) return;
+    final l = AppLocalizations.of(context);
+    setState(() => _saving = true);
+    try {
+      await ref.read(pricingSettingsServiceProvider).setDefaultProfitBp(bp);
+      if (!mounted) return;
+      setState(() => _savedBp = bp);
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l.profitSaved)));
+    } on AppException catch (e) {
+      if (mounted) showErrorSnack(context, e);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final loaded = _savedBp != null;
+    final canSave =
+        loaded && !_saving && _parsed.isValid && _parsed.bp != _savedBp;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(Spacing.md, 0, Spacing.md, Spacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SectionHeader(l.pricingSection),
+          AppCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(l.defaultProfitPercent, style: text.titleSmall),
+                const SizedBox(height: Spacing.xxs),
+                Text(
+                  l.defaultProfitHint,
+                  style: text.bodySmall?.copyWith(
+                    color: TindifyColors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: Spacing.sm),
+                TextField(
+                  key: const ValueKey('default-profit-field'),
+                  controller: _percent,
+                  enabled: loaded,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  decoration: InputDecoration(
+                    labelText: l.defaultProfitPercent,
+                    suffixText: '%',
+                    errorText: _percent.text.isEmpty && !loaded
+                        ? null
+                        : profitErrorText(_parsed.error, l),
+                  ),
+                  onChanged: (v) =>
+                      setState(() => _parsed = parseProfitPercent(v)),
+                ),
+                const SizedBox(height: Spacing.sm),
+                PricingPreviewCard(profitBp: _parsed.bp),
+                const SizedBox(height: Spacing.md),
+                PrimaryButton(
+                  icon: Icons.check_rounded,
+                  label: l.save,
+                  onPressed: canSave ? _save : null,
+                ),
+              ],
+            ),
           ),
         ],
       ),

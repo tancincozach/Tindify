@@ -106,7 +106,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editProduct => 'Edit product';
 
   @override
-  String get editCustomer => 'Edit customer';
+  String get editCustomer => 'Edit Customer';
 
   @override
   String get addCategory => 'Add category';
@@ -218,7 +218,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get totalCost => 'Total cost';
 
   @override
-  String get paymentMethod => 'Payment method';
+  String get paymentMethod => 'Payment Method';
 
   @override
   String get supplierRef => 'Supplier / reference (optional)';
@@ -347,7 +347,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get customers => 'Customers';
 
   @override
-  String get addCustomer => 'Add customer';
+  String get addCustomer => 'Add Customer';
 
   @override
   String get customerName => 'Customer name';
@@ -356,10 +356,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get contact => 'Contact (optional)';
 
   @override
-  String get creditLimit => 'Credit limit (optional)';
+  String get creditLimit => 'Credit Limit';
 
   @override
-  String get openingBalance => 'Opening utang balance';
+  String get openingBalance => 'Opening Utang Balance';
 
   @override
   String get balance => 'Balance';
@@ -383,7 +383,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get note => 'Note';
 
   @override
-  String get charge => 'Charge';
+  String get charge => 'Credit Purchase';
 
   @override
   String get ledgerPayment => 'Payment';
@@ -600,4 +600,377 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get more => 'More';
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get navReports => 'Reports';
+
+  @override
+  String get loading => 'Loading';
+
+  @override
+  String get errorGeneric => 'Something went wrong. Please try again.';
+
+  @override
+  String get skip => 'Skip';
+
+  @override
+  String get next => 'Next';
+
+  @override
+  String get getStarted => 'Get Started';
+
+  @override
+  String get introTitle1 => 'Manage Your Tindahan Easily';
+
+  @override
+  String get introBody1 =>
+      'Handle sales, inventory, utang, and more — all in one app.';
+
+  @override
+  String get introTitle2 => 'Track Sales and Inventory';
+
+  @override
+  String get introBody2 =>
+      'Know what\'s selling, what\'s low, and when to restock.';
+
+  @override
+  String get introTitle3 => 'Manage Utang with Ease';
+
+  @override
+  String get introBody3 =>
+      'Record credit purchases, accept payments, and keep customer balances up to date.';
+
+  @override
+  String introPage(int current, int total) {
+    return 'Page $current of $total';
+  }
+
+  @override
+  String get setupSubtitle => 'A few details and you\'re ready to sell.';
+
+  @override
+  String get featureSellFaster => 'Sell Faster';
+
+  @override
+  String get featureTrackInventory => 'Track Inventory';
+
+  @override
+  String get featureManageUtang => 'Manage Utang';
+
+  @override
+  String get quickAccess => 'Quick access';
+
+  @override
+  String get todaysSummary => 'Summary';
+
+  @override
+  String get lowStockAlerts => 'Stock alerts';
+
+  @override
+  String get utangTitle => 'Utang (Customer Credit)';
+
+  @override
+  String get utangSubtitle => 'Manage customer credit and payments';
+
+  @override
+  String get searchCustomer => 'Search customer…';
+
+  @override
+  String filterAll(int count) {
+    return 'All ($count)';
+  }
+
+  @override
+  String filterWithBalance(int count) {
+    return 'With balance ($count)';
+  }
+
+  @override
+  String filterSettled(int count) {
+    return 'Settled ($count)';
+  }
+
+  @override
+  String limitLabel(String amount) {
+    return 'Limit: $amount';
+  }
+
+  @override
+  String get noLimit => 'No credit limit';
+
+  @override
+  String get settled => 'Settled';
+
+  @override
+  String get outstanding => 'Outstanding';
+
+  @override
+  String get noCustomersMatch => 'No customers match your search';
+
+  @override
+  String get customerAccount => 'Customer Account';
+
+  @override
+  String get totalPurchases => 'Total Purchases';
+
+  @override
+  String get totalPayments => 'Total Payments';
+
+  @override
+  String get availableCredit => 'Available Credit';
+
+  @override
+  String get recordPurchase => 'Record Purchase';
+
+  @override
+  String get recordPayment => 'Record Payment';
+
+  @override
+  String get statement => 'Statement';
+
+  @override
+  String get transactionHistory => 'Transaction History';
+
+  @override
+  String get currentBalance => 'Current Balance';
+
+  @override
+  String get filterPurchases => 'Purchases';
+
+  @override
+  String get filterPayments => 'Payments';
+
+  @override
+  String itemsSummary(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0 ($names)';
+  }
+
+  @override
+  String get phoneNumber => 'Phone Number';
+
+  @override
+  String get fullName => 'Full Name';
+
+  @override
+  String get notesOptional => 'Notes (Optional)';
+
+  @override
+  String get recordCreditPurchase => 'Record Credit Purchase';
+
+  @override
+  String get addItems => 'Add Items';
+
+  @override
+  String get searchProduct => 'Search product…';
+
+  @override
+  String get totalUtang => 'Total (Utang)';
+
+  @override
+  String get saveCreditPurchase => 'Save Credit Purchase';
+
+  @override
+  String get noItemsYet => 'Search and tap a product to add it.';
+
+  @override
+  String creditPurchaseSaved(String receipt) {
+    return 'Credit purchase $receipt saved';
+  }
+
+  @override
+  String get remove => 'Remove';
+
+  @override
+  String get increase => 'Increase';
+
+  @override
+  String get decrease => 'Decrease';
+
+  @override
+  String get noCreditMethod => 'Utang payment method is not available.';
+
+  @override
+  String get paymentAmount => 'Payment Amount';
+
+  @override
+  String get payFullBalance => 'Pay full balance';
+
+  @override
+  String get previousBalance => 'Previous Balance';
+
+  @override
+  String get remainingBalance => 'Remaining Balance';
+
+  @override
+  String get savePayment => 'Save Payment';
+
+  @override
+  String get paymentSaved => 'Payment saved';
+
+  @override
+  String get amountExceedsBalance =>
+      'Amount is more than the outstanding balance';
+
+  @override
+  String get amountMustBePositive => 'Enter an amount greater than zero';
+
+  @override
+  String get noBalanceToCollect => 'This customer has no outstanding balance.';
+
+  @override
+  String get customerStatement => 'Customer Statement';
+
+  @override
+  String get dateRange => 'Date range';
+
+  @override
+  String get dateLabel => 'Date';
+
+  @override
+  String get shareStatement => 'Share';
+
+  @override
+  String get noTransactionsInRange => 'No transactions in this period';
+
+  @override
+  String get closingBalance => 'Closing balance';
+
+  @override
+  String get changeDue => 'Change (sukli)';
+
+  @override
+  String get amountShort => 'Amount short';
+
+  @override
+  String get tapToAddHint => 'Tap to add one · long-press to enter quantity';
+
+  @override
+  String get customerSaved => 'Customer saved';
+
+  @override
+  String get selectedMethod => 'Selected';
+
+  @override
+  String get creditLimitLabel => 'Credit Limit';
+
+  @override
+  String get newBalance => 'New Balance';
+
+  @override
+  String get statementOpening => 'Opening balance';
+
+  @override
+  String get pricingSection => 'Pricing & Profit Settings';
+
+  @override
+  String get defaultProfitPercent => 'Default Profit Percentage';
+
+  @override
+  String get defaultProfitHint =>
+      'This percentage is used to calculate the suggested selling price of your products based on their purchase cost.';
+
+  @override
+  String get pricingExample => 'Example';
+
+  @override
+  String get purchaseCost => 'Purchase cost';
+
+  @override
+  String get profitPercentage => 'Profit percentage';
+
+  @override
+  String get estimatedProfit => 'Estimated profit';
+
+  @override
+  String get suggestedSellingPrice => 'Suggested selling price';
+
+  @override
+  String get profitSaved => 'Default profit percentage saved';
+
+  @override
+  String get profitErrorEmpty => 'Enter a percentage';
+
+  @override
+  String get profitErrorInvalid => 'Enter a number, like 3 or 2.5';
+
+  @override
+  String get profitErrorNegative => 'Percentage cannot be negative';
+
+  @override
+  String get profitErrorDecimals => 'Use up to 2 decimal places';
+
+  @override
+  String get profitErrorTooHigh => 'Maximum is 1000%';
+
+  @override
+  String get productProfitPercent => 'Profit % (this product)';
+
+  @override
+  String productProfitHint(String percent) {
+    return 'Blank uses the store default ($percent%)';
+  }
+
+  @override
+  String get useSuggestedPrice => 'Use suggested';
+
+  @override
+  String suggestedPriceLine(String price, String profit, String percent) {
+    return 'Suggested $price · profit $profit ($percent%)';
+  }
+
+  @override
+  String get suggestedPriceNeedsCost =>
+      'Enter the purchase cost to get a suggested price';
+
+  @override
+  String get exportPdf => 'Export PDF';
+
+  @override
+  String get date => 'Date';
+
+  @override
+  String get required => 'Required';
+
+  @override
+  String get selected => 'Selected';
+
+  @override
+  String availableAmount(String amount) {
+    return 'Available: $amount';
+  }
+
+  @override
+  String get discount => 'Discount';
+
+  @override
+  String get bannerSubtitle => 'Manage sales, inventory, utang, and more.';
+
+  @override
+  String get productsSubtitle => 'Manage products, prices, and stock';
+
+  @override
+  String get noProductsMatch => 'No products match';
+
+  @override
+  String get currentOrder => 'Current Order';
+
+  @override
+  String get orderEmpty => 'No items yet. Tap a product to add it.';
+
+  @override
+  String get addDiscount => 'Add discount';
+
+  @override
+  String discountAmount(String amount) {
+    return 'Discount: $amount';
+  }
 }

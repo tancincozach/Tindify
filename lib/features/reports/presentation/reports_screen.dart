@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/localization/generated/app_localizations.dart';
 import '../../../app/providers.dart';
 import '../../../core/time/manila_time.dart';
+import '../../../core/widgets/brand.dart';
 import '../../../core/widgets/money_text.dart';
 import '../data/reports_service.dart';
 
@@ -41,7 +42,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l.reports)),
+      appBar: BrandAppBar(title: Text(l.reports)),
       body: FutureBuilder<(ReportSummary, List<BestSeller>)>(
         future: _load(),
         builder: (context, snapshot) {

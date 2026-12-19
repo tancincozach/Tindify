@@ -118,7 +118,7 @@ void main() {
         final validated = await backup.validateBackupBytes(bytes);
         expect(validated.manifest.format, 'tindify-backup');
         expect(validated.manifest.formatVersion, 1);
-        expect(validated.manifest.schemaVersion, 1);
+        expect(validated.manifest.schemaVersion, h.db.schemaVersion);
         expect(validated.manifest.storeName, 'Sample Store');
         expect(validated.manifest.dbSha256.length, 64);
         expect(validated.dbBytes, isNotEmpty);

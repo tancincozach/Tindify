@@ -15,8 +15,17 @@ class ValidationException extends AppException {
 
 /// A business invariant blocked the action.
 class BusinessRuleException extends AppException {
-  const BusinessRuleException(this.invariant, super.message);
+  const BusinessRuleException(
+    this.invariant,
+    super.message, {
+    this.requiresConfirmation = false,
+  });
   final String invariant;
+
+  /// True when the owner may explicitly confirm and retry (overselling with
+  /// negative stock enabled, exceeding a credit limit). UI code keys off this
+  /// flag instead of matching message text.
+  final bool requiresConfirmation;
 }
 
 /// Conflict such as a price change or duplicate record.

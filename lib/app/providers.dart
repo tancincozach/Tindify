@@ -14,6 +14,7 @@ import '../features/pos/data/sales_service.dart';
 import '../features/products/data/catalog_service.dart';
 import '../features/reports/data/reports_service.dart';
 import '../features/sales/data/sales_return_service.dart';
+import '../features/settings/data/pricing_settings_service.dart';
 import '../features/settings/data/security_service.dart';
 
 final databaseProvider = Provider<AppDatabase>(
@@ -130,4 +131,17 @@ final reportsServiceProvider = Provider<ReportsService>(
 
 final storeProvider = StreamProvider<Store?>(
   (ref) => ref.watch(databaseProvider).watchStore(),
+);
+
+final pricingSettingsServiceProvider = Provider<PricingSettingsService>(
+  (ref) => PricingSettingsService(
+    ref.watch(databaseProvider),
+    ref.watch(idGeneratorProvider),
+    ref.watch(clockProvider),
+  ),
+);
+
+/// Store-wide default profit percentage in basis points (300 = 3%).
+final defaultProfitBpProvider = StreamProvider<int>(
+  (ref) => ref.watch(pricingSettingsServiceProvider).watchDefaultProfitBp(),
 );

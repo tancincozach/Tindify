@@ -1,11 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/localization/generated/app_localizations.dart';
 import '../errors/app_exception.dart';
 
 void showErrorSnack(BuildContext context, Object error) {
   final message = error is AppException
       ? error.message
-      : 'Something went wrong.';
+      : AppLocalizations.of(context).errorGeneric;
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(content: Text(message)));
@@ -16,6 +17,7 @@ Future<bool> showConfirmDialog(
   required String title,
   required String message,
 }) async {
+  final l = AppLocalizations.of(context);
   final result = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
@@ -24,11 +26,11 @@ Future<bool> showConfirmDialog(
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(ctx, false),
-          child: const Text('Cancel'),
+          child: Text(l.cancel),
         ),
         FilledButton(
           onPressed: () => Navigator.pop(ctx, true),
-          child: const Text('OK'),
+          child: Text(l.ok),
         ),
       ],
     ),

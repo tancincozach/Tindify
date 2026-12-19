@@ -5093,6 +5093,18 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
     requiredDuringInsert: false,
     $customConstraints: 'CHECK (low_stock_base_qty >= 0)',
   );
+  static const VerificationMeta _profitPercentBpMeta = const VerificationMeta(
+    'profitPercentBp',
+  );
+  @override
+  late final GeneratedColumn<int> profitPercentBp = GeneratedColumn<int>(
+    'profit_percent_bp',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'CHECK (profit_percent_bp IS NULL OR (profit_percent_bp >= 0 AND profit_percent_bp <= 100000))',
+  );
   @override
   late final GeneratedColumnWithTypeConverter<DateTime?, int> archivedAt =
       GeneratedColumn<int>(
@@ -5132,6 +5144,7 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
     referenceCostCentavos,
     referenceCostBaseQty,
     lowStockBaseQty,
+    profitPercentBp,
     archivedAt,
     createdAt,
     updatedAt,
@@ -5226,6 +5239,15 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
         ),
       );
     }
+    if (data.containsKey('profit_percent_bp')) {
+      context.handle(
+        _profitPercentBpMeta,
+        profitPercentBp.isAcceptableOrUnknown(
+          data['profit_percent_bp']!,
+          _profitPercentBpMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -5275,6 +5297,10 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
         DriftSqlType.int,
         data['${effectivePrefix}low_stock_base_qty'],
       ),
+      profitPercentBp: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}profit_percent_bp'],
+      ),
       archivedAt: $ProductsTable.$converterarchivedAtn.fromSql(
         attachedDatabase.typeMapping.read(
           DriftSqlType.int,
@@ -5322,6 +5348,11 @@ class Product extends DataClass implements Insertable<Product> {
   final int referenceCostCentavos;
   final int referenceCostBaseQty;
   final int? lowStockBaseQty;
+
+  /// Product-specific profit percentage in basis points (300 = 3%), used only
+  /// to suggest selling prices. NULL means "use the store default". Added in
+  /// schema v2.
+  final int? profitPercentBp;
   final DateTime? archivedAt;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -5336,6 +5367,7 @@ class Product extends DataClass implements Insertable<Product> {
     required this.referenceCostCentavos,
     required this.referenceCostBaseQty,
     this.lowStockBaseQty,
+    this.profitPercentBp,
     this.archivedAt,
     required this.createdAt,
     required this.updatedAt,
@@ -5360,6 +5392,9 @@ class Product extends DataClass implements Insertable<Product> {
     map['reference_cost_base_qty'] = Variable<int>(referenceCostBaseQty);
     if (!nullToAbsent || lowStockBaseQty != null) {
       map['low_stock_base_qty'] = Variable<int>(lowStockBaseQty);
+    }
+    if (!nullToAbsent || profitPercentBp != null) {
+      map['profit_percent_bp'] = Variable<int>(profitPercentBp);
     }
     if (!nullToAbsent || archivedAt != null) {
       map['archived_at'] = Variable<int>(
@@ -5397,6 +5432,9 @@ class Product extends DataClass implements Insertable<Product> {
       lowStockBaseQty: lowStockBaseQty == null && nullToAbsent
           ? const Value.absent()
           : Value(lowStockBaseQty),
+      profitPercentBp: profitPercentBp == null && nullToAbsent
+          ? const Value.absent()
+          : Value(profitPercentBp),
       archivedAt: archivedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(archivedAt),
@@ -5427,6 +5465,7 @@ class Product extends DataClass implements Insertable<Product> {
         json['referenceCostBaseQty'],
       ),
       lowStockBaseQty: serializer.fromJson<int?>(json['lowStockBaseQty']),
+      profitPercentBp: serializer.fromJson<int?>(json['profitPercentBp']),
       archivedAt: serializer.fromJson<DateTime?>(json['archivedAt']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
@@ -5446,6 +5485,7 @@ class Product extends DataClass implements Insertable<Product> {
       'referenceCostCentavos': serializer.toJson<int>(referenceCostCentavos),
       'referenceCostBaseQty': serializer.toJson<int>(referenceCostBaseQty),
       'lowStockBaseQty': serializer.toJson<int?>(lowStockBaseQty),
+      'profitPercentBp': serializer.toJson<int?>(profitPercentBp),
       'archivedAt': serializer.toJson<DateTime?>(archivedAt),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
@@ -5463,6 +5503,7 @@ class Product extends DataClass implements Insertable<Product> {
     int? referenceCostCentavos,
     int? referenceCostBaseQty,
     Value<int?> lowStockBaseQty = const Value.absent(),
+    Value<int?> profitPercentBp = const Value.absent(),
     Value<DateTime?> archivedAt = const Value.absent(),
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -5480,6 +5521,9 @@ class Product extends DataClass implements Insertable<Product> {
     lowStockBaseQty: lowStockBaseQty.present
         ? lowStockBaseQty.value
         : this.lowStockBaseQty,
+    profitPercentBp: profitPercentBp.present
+        ? profitPercentBp.value
+        : this.profitPercentBp,
     archivedAt: archivedAt.present ? archivedAt.value : this.archivedAt,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -5508,6 +5552,9 @@ class Product extends DataClass implements Insertable<Product> {
       lowStockBaseQty: data.lowStockBaseQty.present
           ? data.lowStockBaseQty.value
           : this.lowStockBaseQty,
+      profitPercentBp: data.profitPercentBp.present
+          ? data.profitPercentBp.value
+          : this.profitPercentBp,
       archivedAt: data.archivedAt.present
           ? data.archivedAt.value
           : this.archivedAt,
@@ -5529,6 +5576,7 @@ class Product extends DataClass implements Insertable<Product> {
           ..write('referenceCostCentavos: $referenceCostCentavos, ')
           ..write('referenceCostBaseQty: $referenceCostBaseQty, ')
           ..write('lowStockBaseQty: $lowStockBaseQty, ')
+          ..write('profitPercentBp: $profitPercentBp, ')
           ..write('archivedAt: $archivedAt, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
@@ -5548,6 +5596,7 @@ class Product extends DataClass implements Insertable<Product> {
     referenceCostCentavos,
     referenceCostBaseQty,
     lowStockBaseQty,
+    profitPercentBp,
     archivedAt,
     createdAt,
     updatedAt,
@@ -5566,6 +5615,7 @@ class Product extends DataClass implements Insertable<Product> {
           other.referenceCostCentavos == this.referenceCostCentavos &&
           other.referenceCostBaseQty == this.referenceCostBaseQty &&
           other.lowStockBaseQty == this.lowStockBaseQty &&
+          other.profitPercentBp == this.profitPercentBp &&
           other.archivedAt == this.archivedAt &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
@@ -5582,6 +5632,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
   final Value<int> referenceCostCentavos;
   final Value<int> referenceCostBaseQty;
   final Value<int?> lowStockBaseQty;
+  final Value<int?> profitPercentBp;
   final Value<DateTime?> archivedAt;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
@@ -5597,6 +5648,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     this.referenceCostCentavos = const Value.absent(),
     this.referenceCostBaseQty = const Value.absent(),
     this.lowStockBaseQty = const Value.absent(),
+    this.profitPercentBp = const Value.absent(),
     this.archivedAt = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -5613,6 +5665,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     this.referenceCostCentavos = const Value.absent(),
     required int referenceCostBaseQty,
     this.lowStockBaseQty = const Value.absent(),
+    this.profitPercentBp = const Value.absent(),
     this.archivedAt = const Value.absent(),
     required DateTime createdAt,
     required DateTime updatedAt,
@@ -5633,6 +5686,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     Expression<int>? referenceCostCentavos,
     Expression<int>? referenceCostBaseQty,
     Expression<int>? lowStockBaseQty,
+    Expression<int>? profitPercentBp,
     Expression<int>? archivedAt,
     Expression<int>? createdAt,
     Expression<int>? updatedAt,
@@ -5652,6 +5706,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
       if (referenceCostBaseQty != null)
         'reference_cost_base_qty': referenceCostBaseQty,
       if (lowStockBaseQty != null) 'low_stock_base_qty': lowStockBaseQty,
+      if (profitPercentBp != null) 'profit_percent_bp': profitPercentBp,
       if (archivedAt != null) 'archived_at': archivedAt,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
@@ -5670,6 +5725,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     Value<int>? referenceCostCentavos,
     Value<int>? referenceCostBaseQty,
     Value<int?>? lowStockBaseQty,
+    Value<int?>? profitPercentBp,
     Value<DateTime?>? archivedAt,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
@@ -5688,6 +5744,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
           referenceCostCentavos ?? this.referenceCostCentavos,
       referenceCostBaseQty: referenceCostBaseQty ?? this.referenceCostBaseQty,
       lowStockBaseQty: lowStockBaseQty ?? this.lowStockBaseQty,
+      profitPercentBp: profitPercentBp ?? this.profitPercentBp,
       archivedAt: archivedAt ?? this.archivedAt,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -5734,6 +5791,9 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     if (lowStockBaseQty.present) {
       map['low_stock_base_qty'] = Variable<int>(lowStockBaseQty.value);
     }
+    if (profitPercentBp.present) {
+      map['profit_percent_bp'] = Variable<int>(profitPercentBp.value);
+    }
     if (archivedAt.present) {
       map['archived_at'] = Variable<int>(
         $ProductsTable.$converterarchivedAtn.toSql(archivedAt.value),
@@ -5768,6 +5828,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
           ..write('referenceCostCentavos: $referenceCostCentavos, ')
           ..write('referenceCostBaseQty: $referenceCostBaseQty, ')
           ..write('lowStockBaseQty: $lowStockBaseQty, ')
+          ..write('profitPercentBp: $profitPercentBp, ')
           ..write('archivedAt: $archivedAt, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
@@ -18474,6 +18535,7 @@ typedef $$ProductsTableCreateCompanionBuilder = ProductsCompanion Function({
   Value<int> referenceCostCentavos,
   required int referenceCostBaseQty,
   Value<int?> lowStockBaseQty,
+  Value<int?> profitPercentBp,
   Value<DateTime?> archivedAt,
   required DateTime createdAt,
   required DateTime updatedAt,
@@ -18490,6 +18552,7 @@ typedef $$ProductsTableUpdateCompanionBuilder = ProductsCompanion Function({
   Value<int> referenceCostCentavos,
   Value<int> referenceCostBaseQty,
   Value<int?> lowStockBaseQty,
+  Value<int?> profitPercentBp,
   Value<DateTime?> archivedAt,
   Value<DateTime> createdAt,
   Value<DateTime> updatedAt,
@@ -18647,6 +18710,11 @@ class $$ProductsTableFilterComposer
 
   ColumnFilters<int> get lowStockBaseQty => $composableBuilder(
     column: $table.lowStockBaseQty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get profitPercentBp => $composableBuilder(
+    column: $table.profitPercentBp,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -18846,6 +18914,11 @@ class $$ProductsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get profitPercentBp => $composableBuilder(
+    column: $table.profitPercentBp,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get archivedAt => $composableBuilder(
     column: $table.archivedAt,
     builder: (column) => ColumnOrderings(column),
@@ -18928,6 +19001,11 @@ class $$ProductsTableAnnotationComposer
 
   GeneratedColumn<int> get lowStockBaseQty => $composableBuilder(
     column: $table.lowStockBaseQty,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get profitPercentBp => $composableBuilder(
+    column: $table.profitPercentBp,
     builder: (column) => column,
   );
 
@@ -19113,6 +19191,7 @@ class $$ProductsTableTableManager
                 Value<int> referenceCostCentavos = const Value.absent(),
                 Value<int> referenceCostBaseQty = const Value.absent(),
                 Value<int?> lowStockBaseQty = const Value.absent(),
+                Value<int?> profitPercentBp = const Value.absent(),
                 Value<DateTime?> archivedAt = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
@@ -19128,6 +19207,7 @@ class $$ProductsTableTableManager
                 referenceCostCentavos: referenceCostCentavos,
                 referenceCostBaseQty: referenceCostBaseQty,
                 lowStockBaseQty: lowStockBaseQty,
+                profitPercentBp: profitPercentBp,
                 archivedAt: archivedAt,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
@@ -19145,6 +19225,7 @@ class $$ProductsTableTableManager
                 Value<int> referenceCostCentavos = const Value.absent(),
                 required int referenceCostBaseQty,
                 Value<int?> lowStockBaseQty = const Value.absent(),
+                Value<int?> profitPercentBp = const Value.absent(),
                 Value<DateTime?> archivedAt = const Value.absent(),
                 required DateTime createdAt,
                 required DateTime updatedAt,
@@ -19160,6 +19241,7 @@ class $$ProductsTableTableManager
                 referenceCostCentavos: referenceCostCentavos,
                 referenceCostBaseQty: referenceCostBaseQty,
                 lowStockBaseQty: lowStockBaseQty,
+                profitPercentBp: profitPercentBp,
                 archivedAt: archivedAt,
                 createdAt: createdAt,
                 updatedAt: updatedAt,

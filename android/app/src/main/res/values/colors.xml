@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tindify navy (#172554), shared by the adaptive icon and launch screen. -->
+    <color name="ic_launcher_background">#172554</color>
+    <!-- Splash petrol navy (#012D4A), matching the Flutter SplashView so the
+         native launch screen hands off without a colour jump. -->
+    <color name="splash_background">#012D4A</color>
+</resources>

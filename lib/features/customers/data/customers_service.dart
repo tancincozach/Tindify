@@ -5,6 +5,7 @@ import '../../../core/errors/app_exception.dart';
 import '../../../core/ids/id_generator.dart';
 import '../../../core/time/clock.dart';
 import '../../cash/data/cash_service.dart';
+import '../domain/customer_ledger_view.dart';
 
 class CustomersService {
   CustomersService(this.db, this.ids, this.clock, this.cash);
@@ -26,6 +27,70 @@ class CustomersService {
           ..where((t) => t.customerId.equals(customerId))
           ..orderBy([(t) => OrderingTerm.desc(t.occurredAt)]))
         .watch();
+  }
+
+  Stream<Customer?> watchCustomer(String id) {
+    return (db.select(
+      db.customers,
+    )..where((t) => t.id.equals(id))).watchSingleOrNull();
+  }
+
+  /// Ledger entries, newest first, with the receipt and first item names of a
+  /// credit purchase and the method name of a payment. Read-only.
+  Stream<List<LedgerEntryView>> watchLedgerEntries(String customerId) {
+    return db
+        .customSelect(
+          '''
+SELECT l.*, s.receipt_no AS receipt_no, pm.name AS method_name,
+       (SELECT COUNT(*) FROM sale_items si WHERE si.sale_id = l.sale_id)
+         AS item_count,
+       (SELECT GROUP_CONCAT(product_name, '|') FROM (
+          SELECT si.product_name FROM sale_items si
+          WHERE si.sale_id = l.sale_id ORDER BY si.line_no LIMIT 3))
+         AS item_names
+FROM customer_ledger l
+LEFT JOIN sales s ON s.id = l.sale_id
+LEFT JOIN payment_methods pm ON pm.id = l.payment_method_id
+WHERE l.customer_id = ?
+ORDER BY l.occurred_at DESC, l.id DESC
+''',
+          variables: [Variable.withString(customerId)],
+          readsFrom: {
+            db.customerLedger,
+            db.sales,
+            db.saleItems,
+            db.paymentMethods,
+          },
+        )
+        .watch()
+        .map(
+          (rows) => rows.map((row) {
+            final names = row.data['item_names'] as String?;
+            return LedgerEntryView(
+              entry: db.customerLedger.map(row.data),
+              receiptNo: row.data['receipt_no'] as String?,
+              itemCount: row.read<int>('item_count'),
+              itemNames: names == null || names.isEmpty
+                  ? const []
+                  : names.split('|'),
+              paymentMethodName: row.data['method_name'] as String?,
+            );
+          }).toList(),
+        );
+  }
+
+  /// Active payment methods in display order. [forCollection] excludes the
+  /// `credit` kind, which can't settle utang.
+  Future<List<PaymentMethod>> paymentMethods({
+    bool forCollection = false,
+  }) async {
+    final q = db.select(db.paymentMethods)
+      ..where((t) => t.archivedAt.isNull())
+      ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]);
+    final methods = await q.get();
+    return forCollection
+        ? methods.where((m) => m.kind != 'credit').toList()
+        : methods;
   }
 
   Future<String> createCustomer({

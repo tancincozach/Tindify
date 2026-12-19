@@ -2,10 +2,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/localization/generated/app_localizations.dart';
+import '../../../app/theme/tindify_tokens.dart';
+import '../../../core/widgets/brand.dart';
 import '../../../app/providers.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../core/money/money.dart';
 import '../../../core/widgets/ui_helpers.dart';
+import '../../../core/widgets/app_components.dart';
 
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
@@ -63,7 +66,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l.onboardingTitle)),
+      appBar: BrandAppBar(title: Text(l.onboardingTitle)),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
@@ -72,14 +75,21 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                Center(child: TindifyLogo(markSize: 56, tagline: l.tagline)),
+                const SizedBox(height: Spacing.md),
                 Text(
-                  l.tagline,
-                  style: Theme.of(context).textTheme.headlineSmall,
+                  l.setupSubtitle,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodyLarge
+                      ?.copyWith(color: TindifyColors.textSecondary),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: Spacing.lg),
                 TextFormField(
                   controller: _name,
-                  decoration: InputDecoration(labelText: l.storeName),
+                  decoration: InputDecoration(
+                    labelText: l.storeName,
+                    prefixIcon: const Icon(Icons.storefront_outlined),
+                  ),
                   textInputAction: TextInputAction.next,
                   validator: (v) =>
                       (v == null || v.trim().isEmpty) ? l.requiredField : null,
@@ -87,7 +97,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _owner,
-                  decoration: InputDecoration(labelText: l.ownerName),
+                  decoration: InputDecoration(
+                    labelText: l.ownerName,
+                    prefixIcon: const Icon(Icons.person_outline),
+                  ),
                   textInputAction: TextInputAction.next,
                   validator: (v) =>
                       (v == null || v.trim().isEmpty) ? l.requiredField : null,
@@ -95,7 +108,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _address,
-                  decoration: InputDecoration(labelText: l.address),
+                  decoration: InputDecoration(
+                    labelText: l.address,
+                    prefixIcon: const Icon(Icons.place_outlined),
+                  ),
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
@@ -103,6 +119,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   decoration: InputDecoration(
                     labelText: l.openingCash,
                     prefixText: '₱ ',
+                    prefixIcon: const Icon(Icons.payments_outlined),
                   ),
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
@@ -120,7 +137,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _threshold,
-                  decoration: InputDecoration(labelText: l.lowStockThreshold),
+                  decoration: InputDecoration(
+                    labelText: l.lowStockThreshold,
+                    prefixIcon: const Icon(Icons.warning_amber_rounded),
+                  ),
                   keyboardType: TextInputType.number,
                   validator: (v) {
                     if (v == null || v.trim().isEmpty) return l.requiredField;
@@ -130,9 +150,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   },
                 ),
                 const SizedBox(height: 24),
-                FilledButton(
+                PrimaryButton(
+                  icon: Icons.storefront_outlined,
                   onPressed: _busy ? null : _submit,
-                  child: Text(l.startUsingTindify),
+                  label: l.startUsingTindify,
                 ),
               ],
             ),

@@ -8,6 +8,7 @@ import '../../../core/database/app_database.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../core/money/money.dart';
 import '../../../core/time/manila_time.dart';
+import '../../../core/widgets/brand.dart';
 import '../../../core/widgets/money_text.dart';
 import '../../../core/widgets/pin_gate.dart';
 import '../../../core/widgets/ui_helpers.dart';
@@ -171,7 +172,7 @@ class ExpensesScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(
+      appBar: BrandAppBar(
         title: Text(l.expenses),
         actions: [
           IconButton(

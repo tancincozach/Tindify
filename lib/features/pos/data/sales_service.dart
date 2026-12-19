@@ -273,9 +273,10 @@ class SalesService {
               customer.creditLimitCentavos != null &&
               newCustomerBalance > customer.creditLimitCentavos!) {
             if (!request.overrideCreditLimit) {
-              throw BusinessRuleException(
+              throw const BusinessRuleException(
                 'credit-limit',
                 'This sale exceeds the customer\'s credit limit.',
+                requiresConfirmation: true,
               );
             }
             await db
@@ -347,6 +348,7 @@ class SalesService {
               throw BusinessRuleException(
                 'INV-06',
                 'Confirm overselling "${p.name}".',
+                requiresConfirmation: true,
               );
             }
             oversold = true;

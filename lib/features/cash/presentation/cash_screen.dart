@@ -8,6 +8,7 @@ import '../../../core/database/app_database.dart';
 import '../../../core/errors/app_exception.dart';
 import '../../../core/money/money.dart';
 import '../../../core/time/manila_time.dart';
+import '../../../core/widgets/brand.dart';
 import '../../../core/widgets/money_text.dart';
 import '../../../core/widgets/pin_gate.dart';
 import '../../../core/widgets/ui_helpers.dart';
@@ -156,7 +157,7 @@ class CashScreen extends ConsumerWidget {
     final db = ref.watch(databaseProvider);
     final cash = ref.read(cashServiceProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(l.cashDrawer)),
+      appBar: BrandAppBar(title: Text(l.cashDrawer)),
       body: StreamBuilder<CashSession?>(
         stream: cash.watchOpenSession(),
         builder: (context, sessionSnap) {

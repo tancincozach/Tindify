@@ -286,7 +286,7 @@ abstract class AppLocalizations {
   /// No description provided for @editCustomer.
   ///
   /// In en, this message translates to:
-  /// **'Edit customer'**
+  /// **'Edit Customer'**
   String get editCustomer;
 
   /// No description provided for @addCategory.
@@ -508,7 +508,7 @@ abstract class AppLocalizations {
   /// No description provided for @paymentMethod.
   ///
   /// In en, this message translates to:
-  /// **'Payment method'**
+  /// **'Payment Method'**
   String get paymentMethod;
 
   /// No description provided for @supplierRef.
@@ -760,7 +760,7 @@ abstract class AppLocalizations {
   /// No description provided for @addCustomer.
   ///
   /// In en, this message translates to:
-  /// **'Add customer'**
+  /// **'Add Customer'**
   String get addCustomer;
 
   /// No description provided for @customerName.
@@ -778,13 +778,13 @@ abstract class AppLocalizations {
   /// No description provided for @creditLimit.
   ///
   /// In en, this message translates to:
-  /// **'Credit limit (optional)'**
+  /// **'Credit Limit'**
   String get creditLimit;
 
   /// No description provided for @openingBalance.
   ///
   /// In en, this message translates to:
-  /// **'Opening utang balance'**
+  /// **'Opening Utang Balance'**
   String get openingBalance;
 
   /// No description provided for @balance.
@@ -832,7 +832,7 @@ abstract class AppLocalizations {
   /// No description provided for @charge.
   ///
   /// In en, this message translates to:
-  /// **'Charge'**
+  /// **'Credit Purchase'**
   String get charge;
 
   /// No description provided for @ledgerPayment.
@@ -1254,6 +1254,684 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'More'**
   String get more;
+
+  /// No description provided for @navHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get navHome;
+
+  /// No description provided for @navReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports'**
+  String get navReports;
+
+  /// No description provided for @loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get loading;
+
+  /// No description provided for @errorGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get errorGeneric;
+
+  /// No description provided for @skip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get skip;
+
+  /// No description provided for @next.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get next;
+
+  /// No description provided for @getStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Get Started'**
+  String get getStarted;
+
+  /// No description provided for @introTitle1.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage Your Tindahan Easily'**
+  String get introTitle1;
+
+  /// No description provided for @introBody1.
+  ///
+  /// In en, this message translates to:
+  /// **'Handle sales, inventory, utang, and more — all in one app.'**
+  String get introBody1;
+
+  /// No description provided for @introTitle2.
+  ///
+  /// In en, this message translates to:
+  /// **'Track Sales and Inventory'**
+  String get introTitle2;
+
+  /// No description provided for @introBody2.
+  ///
+  /// In en, this message translates to:
+  /// **'Know what\'s selling, what\'s low, and when to restock.'**
+  String get introBody2;
+
+  /// No description provided for @introTitle3.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage Utang with Ease'**
+  String get introTitle3;
+
+  /// No description provided for @introBody3.
+  ///
+  /// In en, this message translates to:
+  /// **'Record credit purchases, accept payments, and keep customer balances up to date.'**
+  String get introBody3;
+
+  /// No description provided for @introPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {current} of {total}'**
+  String introPage(int current, int total);
+
+  /// No description provided for @setupSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A few details and you\'re ready to sell.'**
+  String get setupSubtitle;
+
+  /// No description provided for @featureSellFaster.
+  ///
+  /// In en, this message translates to:
+  /// **'Sell Faster'**
+  String get featureSellFaster;
+
+  /// No description provided for @featureTrackInventory.
+  ///
+  /// In en, this message translates to:
+  /// **'Track Inventory'**
+  String get featureTrackInventory;
+
+  /// No description provided for @featureManageUtang.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage Utang'**
+  String get featureManageUtang;
+
+  /// No description provided for @quickAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick access'**
+  String get quickAccess;
+
+  /// No description provided for @todaysSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get todaysSummary;
+
+  /// No description provided for @lowStockAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock alerts'**
+  String get lowStockAlerts;
+
+  /// No description provided for @utangTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Utang (Customer Credit)'**
+  String get utangTitle;
+
+  /// No description provided for @utangSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage customer credit and payments'**
+  String get utangSubtitle;
+
+  /// No description provided for @searchCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Search customer…'**
+  String get searchCustomer;
+
+  /// No description provided for @filterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All ({count})'**
+  String filterAll(int count);
+
+  /// No description provided for @filterWithBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'With balance ({count})'**
+  String filterWithBalance(int count);
+
+  /// No description provided for @filterSettled.
+  ///
+  /// In en, this message translates to:
+  /// **'Settled ({count})'**
+  String filterSettled(int count);
+
+  /// No description provided for @limitLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Limit: {amount}'**
+  String limitLabel(String amount);
+
+  /// No description provided for @noLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'No credit limit'**
+  String get noLimit;
+
+  /// No description provided for @settled.
+  ///
+  /// In en, this message translates to:
+  /// **'Settled'**
+  String get settled;
+
+  /// No description provided for @outstanding.
+  ///
+  /// In en, this message translates to:
+  /// **'Outstanding'**
+  String get outstanding;
+
+  /// No description provided for @noCustomersMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No customers match your search'**
+  String get noCustomersMatch;
+
+  /// No description provided for @customerAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer Account'**
+  String get customerAccount;
+
+  /// No description provided for @totalPurchases.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Purchases'**
+  String get totalPurchases;
+
+  /// No description provided for @totalPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Payments'**
+  String get totalPayments;
+
+  /// No description provided for @availableCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Available Credit'**
+  String get availableCredit;
+
+  /// No description provided for @recordPurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Record Purchase'**
+  String get recordPurchase;
+
+  /// No description provided for @recordPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Record Payment'**
+  String get recordPayment;
+
+  /// No description provided for @statement.
+  ///
+  /// In en, this message translates to:
+  /// **'Statement'**
+  String get statement;
+
+  /// No description provided for @transactionHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction History'**
+  String get transactionHistory;
+
+  /// No description provided for @currentBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Current Balance'**
+  String get currentBalance;
+
+  /// No description provided for @filterPurchases.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases'**
+  String get filterPurchases;
+
+  /// No description provided for @filterPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments'**
+  String get filterPayments;
+
+  /// No description provided for @itemsSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item} other{{count} items}} ({names})'**
+  String itemsSummary(int count, String names);
+
+  /// No description provided for @phoneNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone Number'**
+  String get phoneNumber;
+
+  /// No description provided for @fullName.
+  ///
+  /// In en, this message translates to:
+  /// **'Full Name'**
+  String get fullName;
+
+  /// No description provided for @notesOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes (Optional)'**
+  String get notesOptional;
+
+  /// No description provided for @recordCreditPurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Record Credit Purchase'**
+  String get recordCreditPurchase;
+
+  /// No description provided for @addItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Items'**
+  String get addItems;
+
+  /// No description provided for @searchProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Search product…'**
+  String get searchProduct;
+
+  /// No description provided for @totalUtang.
+  ///
+  /// In en, this message translates to:
+  /// **'Total (Utang)'**
+  String get totalUtang;
+
+  /// No description provided for @saveCreditPurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Credit Purchase'**
+  String get saveCreditPurchase;
+
+  /// No description provided for @noItemsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Search and tap a product to add it.'**
+  String get noItemsYet;
+
+  /// No description provided for @creditPurchaseSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit purchase {receipt} saved'**
+  String creditPurchaseSaved(String receipt);
+
+  /// No description provided for @remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get remove;
+
+  /// No description provided for @increase.
+  ///
+  /// In en, this message translates to:
+  /// **'Increase'**
+  String get increase;
+
+  /// No description provided for @decrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Decrease'**
+  String get decrease;
+
+  /// No description provided for @noCreditMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Utang payment method is not available.'**
+  String get noCreditMethod;
+
+  /// No description provided for @paymentAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Amount'**
+  String get paymentAmount;
+
+  /// No description provided for @payFullBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay full balance'**
+  String get payFullBalance;
+
+  /// No description provided for @previousBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous Balance'**
+  String get previousBalance;
+
+  /// No description provided for @remainingBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining Balance'**
+  String get remainingBalance;
+
+  /// No description provided for @savePayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Payment'**
+  String get savePayment;
+
+  /// No description provided for @paymentSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment saved'**
+  String get paymentSaved;
+
+  /// No description provided for @amountExceedsBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount is more than the outstanding balance'**
+  String get amountExceedsBalance;
+
+  /// No description provided for @amountMustBePositive.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount greater than zero'**
+  String get amountMustBePositive;
+
+  /// No description provided for @noBalanceToCollect.
+  ///
+  /// In en, this message translates to:
+  /// **'This customer has no outstanding balance.'**
+  String get noBalanceToCollect;
+
+  /// No description provided for @customerStatement.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer Statement'**
+  String get customerStatement;
+
+  /// No description provided for @dateRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Date range'**
+  String get dateRange;
+
+  /// No description provided for @dateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get dateLabel;
+
+  /// No description provided for @shareStatement.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get shareStatement;
+
+  /// No description provided for @noTransactionsInRange.
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions in this period'**
+  String get noTransactionsInRange;
+
+  /// No description provided for @closingBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Closing balance'**
+  String get closingBalance;
+
+  /// No description provided for @changeDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Change (sukli)'**
+  String get changeDue;
+
+  /// No description provided for @amountShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount short'**
+  String get amountShort;
+
+  /// No description provided for @tapToAddHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to add one · long-press to enter quantity'**
+  String get tapToAddHint;
+
+  /// No description provided for @customerSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer saved'**
+  String get customerSaved;
+
+  /// No description provided for @selectedMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected'**
+  String get selectedMethod;
+
+  /// No description provided for @creditLimitLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit Limit'**
+  String get creditLimitLabel;
+
+  /// No description provided for @newBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'New Balance'**
+  String get newBalance;
+
+  /// No description provided for @statementOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening balance'**
+  String get statementOpening;
+
+  /// No description provided for @pricingSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Pricing & Profit Settings'**
+  String get pricingSection;
+
+  /// No description provided for @defaultProfitPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Default Profit Percentage'**
+  String get defaultProfitPercent;
+
+  /// No description provided for @defaultProfitHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This percentage is used to calculate the suggested selling price of your products based on their purchase cost.'**
+  String get defaultProfitHint;
+
+  /// No description provided for @pricingExample.
+  ///
+  /// In en, this message translates to:
+  /// **'Example'**
+  String get pricingExample;
+
+  /// No description provided for @purchaseCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase cost'**
+  String get purchaseCost;
+
+  /// No description provided for @profitPercentage.
+  ///
+  /// In en, this message translates to:
+  /// **'Profit percentage'**
+  String get profitPercentage;
+
+  /// No description provided for @estimatedProfit.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated profit'**
+  String get estimatedProfit;
+
+  /// No description provided for @suggestedSellingPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested selling price'**
+  String get suggestedSellingPrice;
+
+  /// No description provided for @profitSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Default profit percentage saved'**
+  String get profitSaved;
+
+  /// No description provided for @profitErrorEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a percentage'**
+  String get profitErrorEmpty;
+
+  /// No description provided for @profitErrorInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number, like 3 or 2.5'**
+  String get profitErrorInvalid;
+
+  /// No description provided for @profitErrorNegative.
+  ///
+  /// In en, this message translates to:
+  /// **'Percentage cannot be negative'**
+  String get profitErrorNegative;
+
+  /// No description provided for @profitErrorDecimals.
+  ///
+  /// In en, this message translates to:
+  /// **'Use up to 2 decimal places'**
+  String get profitErrorDecimals;
+
+  /// No description provided for @profitErrorTooHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum is 1000%'**
+  String get profitErrorTooHigh;
+
+  /// No description provided for @productProfitPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Profit % (this product)'**
+  String get productProfitPercent;
+
+  /// No description provided for @productProfitHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Blank uses the store default ({percent}%)'**
+  String productProfitHint(String percent);
+
+  /// No description provided for @useSuggestedPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Use suggested'**
+  String get useSuggestedPrice;
+
+  /// No description provided for @suggestedPriceLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested {price} · profit {profit} ({percent}%)'**
+  String suggestedPriceLine(String price, String profit, String percent);
+
+  /// No description provided for @suggestedPriceNeedsCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the purchase cost to get a suggested price'**
+  String get suggestedPriceNeedsCost;
+
+  /// No description provided for @exportPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Export PDF'**
+  String get exportPdf;
+
+  /// No description provided for @date.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get date;
+
+  /// No description provided for @required.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get required;
+
+  /// No description provided for @selected.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected'**
+  String get selected;
+
+  /// No description provided for @availableAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Available: {amount}'**
+  String availableAmount(String amount);
+
+  /// No description provided for @discount.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount'**
+  String get discount;
+
+  /// No description provided for @bannerSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage sales, inventory, utang, and more.'**
+  String get bannerSubtitle;
+
+  /// No description provided for @productsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage products, prices, and stock'**
+  String get productsSubtitle;
+
+  /// No description provided for @noProductsMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No products match'**
+  String get noProductsMatch;
+
+  /// No description provided for @currentOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Current Order'**
+  String get currentOrder;
+
+  /// No description provided for @orderEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No items yet. Tap a product to add it.'**
+  String get orderEmpty;
+
+  /// No description provided for @addDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Add discount'**
+  String get addDiscount;
+
+  /// No description provided for @discountAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount: {amount}'**
+  String discountAmount(String amount);
 }
 
 class _AppLocalizationsDelegate

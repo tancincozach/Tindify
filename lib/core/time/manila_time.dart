@@ -72,3 +72,30 @@ String formatManilaDateTime(DateTime utc) {
   String two(int n) => n.toString().padLeft(2, '0');
   return '${formatManilaDate(utc)} ${two(w.hour)}:${two(w.minute)}';
 }
+
+const _months = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
+
+/// "Dec 18" in Manila time, for compact tables (brand board statement).
+String formatManilaShortDate(DateTime utc) {
+  final w = toManilaWall(utc);
+  return '${_months[w.month - 1]} ${w.day.toString().padLeft(2, '0')}';
+}
+
+/// "Dec 18, 2026" in Manila time, for ledger rows.
+String formatManilaMediumDate(DateTime utc) {
+  final w = toManilaWall(utc);
+  return '${_months[w.month - 1]} ${w.day}, ${w.year}';
+}

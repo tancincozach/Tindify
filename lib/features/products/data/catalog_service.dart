@@ -6,6 +6,7 @@ import '../../../core/ids/id_generator.dart';
 import '../../../core/money/money.dart';
 import '../../../core/time/clock.dart';
 import '../../inventory/domain/cost_pool.dart';
+import '../domain/pricing.dart';
 
 class ProductUnitDraft {
   const ProductUnitDraft({
@@ -37,6 +38,7 @@ class ProductDraft {
     this.lowStockBaseQty,
     this.openingStockBaseQty = 0,
     this.openingStockTotalCostCentavos = 0,
+    this.profitPercentBp,
   });
   final String name;
   final String? categoryId;
@@ -47,6 +49,10 @@ class ProductDraft {
   final List<ProductUnitDraft> units;
   final int openingStockBaseQty;
   final int openingStockTotalCostCentavos;
+
+  /// Optional product-specific profit percentage (basis points); null uses
+  /// the store default. Only drives price suggestions.
+  final int? profitPercentBp;
 }
 
 class CatalogService {
@@ -181,6 +187,7 @@ class CatalogService {
     if (draft.referenceCostCentavos < 0) {
       throw const ValidationException('Reference cost cannot be negative.');
     }
+    _checkProfitBp(draft.profitPercentBp);
     if (draft.referenceCostBaseQty <= 0) {
       throw const ValidationException(
         'Reference cost quantity must be positive.',
@@ -242,6 +249,7 @@ class CatalogService {
                 referenceCostCentavos: Value(refCost),
                 referenceCostBaseQty: refQty,
                 lowStockBaseQty: Value(draft.lowStockBaseQty),
+                profitPercentBp: Value(draft.profitPercentBp),
                 createdAt: now,
                 updatedAt: now,
               ),
@@ -317,6 +325,9 @@ class CatalogService {
     required int referenceCostCentavos,
     required int referenceCostBaseQty,
     int? lowStockBaseQty,
+    // Absent leaves the product's percentage as is; Value(null) clears it
+    // back to the store default.
+    Value<int?> profitPercentBp = const Value.absent(),
   }) async {
     final trimmed = name.trim();
     if (trimmed.isEmpty) {
@@ -325,6 +336,7 @@ class CatalogService {
     if (referenceCostCentavos < 0 || referenceCostBaseQty <= 0) {
       throw const ValidationException('Invalid reference cost.');
     }
+    _checkProfitBp(profitPercentBp.present ? profitPercentBp.value : null);
     final now = clock.now().toUtc();
     try {
       await (db.update(
@@ -337,11 +349,20 @@ class CatalogService {
           referenceCostCentavos: Value(referenceCostCentavos),
           referenceCostBaseQty: Value(referenceCostBaseQty),
           lowStockBaseQty: Value(lowStockBaseQty),
+          profitPercentBp: profitPercentBp,
           updatedAt: Value(now),
         ),
       );
     } catch (e) {
       throw mapSqliteException(e);
+    }
+  }
+
+  static void _checkProfitBp(int? bp) {
+    if (bp != null && !ProfitPercent.isValid(bp)) {
+      throw const ValidationException(
+        'Profit percentage must be between 0% and 1000%.',
+      );
     }
   }
 

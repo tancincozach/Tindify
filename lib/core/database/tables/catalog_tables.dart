@@ -40,6 +40,14 @@ class Products extends Table {
   IntColumn get lowStockBaseQty => integer().nullable().customConstraint(
     'CHECK (low_stock_base_qty >= 0)',
   )();
+
+  /// Product-specific profit percentage in basis points (300 = 3%), used only
+  /// to suggest selling prices. NULL means "use the store default". Added in
+  /// schema v2.
+  IntColumn get profitPercentBp => integer().nullable().customConstraint(
+    'CHECK (profit_percent_bp IS NULL OR '
+    '(profit_percent_bp >= 0 AND profit_percent_bp <= 100000))',
+  )();
   IntColumn get archivedAt =>
       integer().map(const UtcDateTimeConverter()).nullable()();
   IntColumn get createdAt => integer().map(const UtcDateTimeConverter())();
