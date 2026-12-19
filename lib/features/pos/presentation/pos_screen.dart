@@ -41,6 +41,10 @@ class _PosScreenState extends ConsumerState<PosScreen> {
   bool _submitting = false;
   bool _allowOrderDiscount = true;
 
+  /// Whether the order panel shows its lines; collapsed it is one summary
+  /// row so the product grid keeps the screen while the cashier picks items.
+  bool _orderOpen = false;
+
   @override
   void initState() {
     super.initState();
@@ -202,6 +206,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     );
     setState(() {
       _cart.clear();
+      _orderOpen = false;
       _orderDiscount.text = '0';
       _customerId = null;
       _pendingSaleId = null;
@@ -308,123 +313,167 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                   children: [
                     Expanded(
                       child: Semantics(
-                        header: true,
-                        child: Text(
-                          '${l.currentOrder} (${_cart.length})',
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontFamily: 'Poppins',
-                            fontFamilyFallback: const ['Inter'],
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ),
-                    TextButton.icon(
-                      onPressed: () => setState(() {
-                        _cart.clear();
-                        _pendingSaleId = null;
-                      }),
-                      style: TextButton.styleFrom(
-                        foregroundColor: TindifyColors.dangerText,
-                      ),
-                      icon: const Icon(Icons.delete_sweep_outlined, size: 20),
-                      label: Text(l.clearCart),
-                    ),
-                  ],
-                ),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxHeight: 168),
-                  child: ListView.separated(
-                    shrinkWrap: true,
-                    padding: EdgeInsets.zero,
-                    itemCount: _cart.length,
-                    separatorBuilder: (_, _) => const Divider(height: 1),
-                    itemBuilder: (context, i) => _CartLineTile(
-                      entry: _cart[i],
-                      onDecrement: () => _step(i, -1),
-                      onIncrement: () => _step(i, 1),
-                      onDiscount: () => _editLineDiscount(i),
-                      onRemove: () => setState(() {
-                        _cart.removeAt(i);
-                        _pendingSaleId = null;
-                      }),
-                    ),
-                  ),
-                ),
-                const Divider(height: Spacing.md),
-                Row(
-                  children: [
-                    Expanded(
-                      flex: 3,
-                      child: StreamBuilder<List<Customer>>(
-                        stream: _customers,
-                        builder: (context, snap) {
-                          final customers = snap.data ?? [];
-                          return DropdownButtonFormField<String?>(
-                            initialValue: _customerId,
-                            isExpanded: true,
-                            decoration: InputDecoration(
-                              labelText: l.customer,
-                              prefixIcon: const Icon(
-                                Icons.person_outline_rounded,
-                              ),
-                            ),
-                            items: [
-                              DropdownMenuItem(
-                                value: null,
-                                child: Text(l.walkIn),
-                              ),
-                              for (final c in customers)
-                                DropdownMenuItem(
-                                  value: c.id,
+                        button: true,
+                        expanded: _orderOpen,
+                        label: _orderOpen ? l.hideOrder : l.showOrder,
+                        excludeSemantics: false,
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(Radii.input),
+                          onTap: () => setState(() => _orderOpen = !_orderOpen),
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(minHeight: 48),
+                            child: Row(
+                              children: [
+                                Flexible(
                                   child: Text(
-                                    '${c.name} (${Money(c.balanceCentavos).format()})',
+                                    '${l.currentOrder} (${_cart.length})',
                                     overflow: TextOverflow.ellipsis,
+                                    style: theme.textTheme.titleMedium
+                                        ?.copyWith(
+                                          fontFamily: 'Poppins',
+                                          fontFamilyFallback: const ['Inter'],
+                                          fontWeight: FontWeight.w700,
+                                        ),
                                   ),
                                 ),
-                            ],
-                            onChanged: (v) => setState(() => _customerId = v),
-                          );
-                        },
-                      ),
-                    ),
-                    if (_allowOrderDiscount) ...[
-                      const SizedBox(width: Spacing.xs),
-                      Expanded(
-                        flex: 2,
-                        child: TextField(
-                          controller: _orderDiscount,
-                          decoration: InputDecoration(
-                            labelText: l.orderDiscount,
-                            prefixText: '₱ ',
+                                const SizedBox(width: Spacing.xxs),
+                                AnimatedRotation(
+                                  turns: _orderOpen ? 0.5 : 0,
+                                  duration: const Duration(milliseconds: 200),
+                                  child: const Icon(
+                                    Icons.keyboard_arrow_up_rounded,
+                                    color: TindifyColors.tealDark,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                          keyboardType: const TextInputType.numberWithOptions(
-                            decimal: true,
-                          ),
-                          onChanged: (_) =>
-                              setState(() => _pendingSaleId = null),
                         ),
                       ),
-                    ],
+                    ),
+                    if (_orderOpen)
+                      TextButton.icon(
+                        onPressed: () => setState(() {
+                          _cart.clear();
+                          _orderOpen = false;
+                          _pendingSaleId = null;
+                        }),
+                        style: TextButton.styleFrom(
+                          foregroundColor: TindifyColors.dangerText,
+                        ),
+                        icon: const Icon(Icons.delete_sweep_outlined, size: 20),
+                        label: Text(l.clearCart),
+                      ),
                   ],
                 ),
-                if (pricing != null &&
-                    pricing.lineDiscountCentavos +
-                            pricing.orderDiscountCentavos >
-                        0) ...[
-                  const SizedBox(height: Spacing.xs),
-                  _SummaryLine(
-                    icon: Icons.receipt_long_outlined,
-                    label: l.subtotal,
-                    centavos: pricing.grossCentavos,
+                if (!_orderOpen)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: Spacing.xs),
+                    child: Text(
+                      [
+                        for (final e in _cart)
+                          '${e.unit.productName} ×${e.quantityLabel}',
+                      ].join(', '),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall,
+                    ),
                   ),
-                  _SummaryLine(
-                    icon: Icons.sell_outlined,
-                    label: l.discount,
-                    centavos:
-                        -(pricing.lineDiscountCentavos +
-                            pricing.orderDiscountCentavos),
+                if (_orderOpen) ...[
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxHeight: 168),
+                    child: ListView.separated(
+                      shrinkWrap: true,
+                      padding: EdgeInsets.zero,
+                      itemCount: _cart.length,
+                      separatorBuilder: (_, _) => const Divider(height: 1),
+                      itemBuilder: (context, i) => _CartLineTile(
+                        entry: _cart[i],
+                        onDecrement: () => _step(i, -1),
+                        onIncrement: () => _step(i, 1),
+                        onDiscount: () => _editLineDiscount(i),
+                        onRemove: () => setState(() {
+                          _cart.removeAt(i);
+                          _pendingSaleId = null;
+                        }),
+                      ),
+                    ),
                   ),
+                  const Divider(height: Spacing.md),
+                  Row(
+                    children: [
+                      Expanded(
+                        flex: 3,
+                        child: StreamBuilder<List<Customer>>(
+                          stream: _customers,
+                          builder: (context, snap) {
+                            final customers = snap.data ?? [];
+                            return DropdownButtonFormField<String?>(
+                              initialValue: _customerId,
+                              isExpanded: true,
+                              decoration: InputDecoration(
+                                labelText: l.customer,
+                                prefixIcon: const Icon(
+                                  Icons.person_outline_rounded,
+                                ),
+                              ),
+                              items: [
+                                DropdownMenuItem(
+                                  value: null,
+                                  child: Text(l.walkIn),
+                                ),
+                                for (final c in customers)
+                                  DropdownMenuItem(
+                                    value: c.id,
+                                    child: Text(
+                                      '${c.name} (${Money(c.balanceCentavos).format()})',
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                              ],
+                              onChanged: (v) => setState(() => _customerId = v),
+                            );
+                          },
+                        ),
+                      ),
+                      if (_allowOrderDiscount) ...[
+                        const SizedBox(width: Spacing.xs),
+                        Expanded(
+                          flex: 2,
+                          child: TextField(
+                            controller: _orderDiscount,
+                            decoration: InputDecoration(
+                              labelText: l.orderDiscount,
+                              prefixText: '₱ ',
+                            ),
+                            keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true,
+                            ),
+                            onChanged: (_) =>
+                                setState(() => _pendingSaleId = null),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                  if (pricing != null &&
+                      pricing.lineDiscountCentavos +
+                              pricing.orderDiscountCentavos >
+                          0) ...[
+                    const SizedBox(height: Spacing.xs),
+                    _SummaryLine(
+                      icon: Icons.receipt_long_outlined,
+                      label: l.subtotal,
+                      centavos: pricing.grossCentavos,
+                    ),
+                    _SummaryLine(
+                      icon: Icons.sell_outlined,
+                      label: l.discount,
+                      centavos:
+                          -(pricing.lineDiscountCentavos +
+                              pricing.orderDiscountCentavos),
+                    ),
+                  ],
                 ],
                 const SizedBox(height: Spacing.sm),
               ],
@@ -824,13 +873,40 @@ class _PaymentSheetState extends State<_PaymentSheet> {
     }
   }
 
+  bool _split = false;
+
+  void _toggleSplit() => setState(() {
+    if (_split) {
+      while (_rows.length > 1) {
+        final r = _rows.removeLast();
+        disposeControllersLater([r.amount, r.reference]);
+      }
+      _rows.first.amount.text = Money(widget.totalCentavos).formatPlain();
+    }
+    _split = !_split;
+  });
+
+  /// Exact amount plus the usual bills a customer hands over.
+  static List<int> _quickCash(int due) {
+    int up(int step) => ((due + step - 1) ~/ step) * step;
+    final values = <int>{
+      due,
+      up(10000),
+      up(50000),
+      up(100000),
+      for (final bill in const [5000, 10000, 20000, 50000, 100000])
+        if (bill >= due) bill,
+    }.toList()..sort();
+    return values.take(4).toList();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final hasCash = _rows.any(
-      (r) =>
-          widget.methods.firstWhere((m) => m.id == r.methodId).kind == 'cash',
-    );
+    final theme = Theme.of(context);
+    PaymentMethod methodOf(_PaymentRow r) =>
+        widget.methods.firstWhere((m) => m.id == r.methodId);
+    final hasCash = _rows.any((r) => methodOf(r).kind == 'cash');
     int parsed(String text) {
       try {
         return parsePeso(text).centavos;
@@ -841,22 +917,19 @@ class _PaymentSheetState extends State<_PaymentSheet> {
 
     final sum = _rows.fold<int>(0, (a, r) => a + parsed(r.amount.text));
     final cashDue = _rows
-        .where(
-          (r) =>
-              widget.methods.firstWhere((m) => m.id == r.methodId).kind ==
-              'cash',
-        )
+        .where((r) => methodOf(r).kind == 'cash')
         .fold<int>(0, (a, r) => a + parsed(r.amount.text));
     final tendered = _tendered.text.trim().isEmpty
         ? null
         : parsed(_tendered.text);
     final change = tendered == null ? null : tendered - cashDue;
+    final single = _rows.first;
     return Padding(
       padding: EdgeInsets.fromLTRB(
-        16,
-        16,
-        16,
-        MediaQuery.of(context).viewInsets.bottom + 16,
+        Spacing.md,
+        Spacing.xs,
+        Spacing.md,
+        MediaQuery.of(context).viewInsets.bottom + Spacing.md,
       ),
       child: SingleChildScrollView(
         child: Column(
@@ -864,139 +937,194 @@ class _PaymentSheetState extends State<_PaymentSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  l.paymentTitle,
-                  style: Theme.of(context).textTheme.titleLarge,
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      l.paymentTitle,
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
                 ),
-                MoneyText(widget.totalCentavos),
+                MoneyText(
+                  widget.totalCentavos,
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    fontFamily: 'Poppins',
+                    fontFamilyFallback: const ['Inter'],
+                    fontWeight: FontWeight.w700,
+                    color: TindifyColors.tealDark,
+                  ),
+                ),
               ],
             ),
-            const SizedBox(height: 8),
-            for (var i = 0; i < _rows.length; i++) ...[
-              Row(
-                children: [
-                  Expanded(
-                    flex: 3,
-                    child: DropdownButtonFormField<String>(
-                      initialValue: _rows[i].methodId,
-                      items: [
-                        for (final m in widget.methods)
-                          DropdownMenuItem(value: m.id, child: Text(m.name)),
-                      ],
-                      onChanged: (v) {
-                        if (v != null) setState(() => _rows[i].methodId = v);
-                      },
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    flex: 3,
-                    child: TextField(
-                      controller: _rows[i].amount,
-                      decoration: const InputDecoration(prefixText: '₱ '),
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
+            if (!_split) ...[
+              FieldLabel(
+                l.paymentMethod,
+                child: Row(
+                  children: [
+                    for (final (i, m) in widget.methods.indexed) ...[
+                      if (i > 0) const SizedBox(width: Spacing.xs),
+                      Expanded(
+                        child: ChoiceTile(
+                          icon: paymentMethodIcon(m.kind),
+                          iconColor: paymentMethodColor(m.kind),
+                          label: m.name,
+                          selected: single.methodId == m.id,
+                          onTap: () => setState(() => single.methodId = m.id),
+                        ),
                       ),
-                      onChanged: (_) => setState(() {}),
+                    ],
+                  ],
+                ),
+              ),
+              if (methodOf(single).kind != 'cash')
+                FieldLabel(
+                  l.note,
+                  child: TextField(controller: single.reference),
+                ),
+            ] else ...[
+              const SizedBox(height: Spacing.sm),
+              for (var i = 0; i < _rows.length; i++) ...[
+                Row(
+                  children: [
+                    Expanded(
+                      flex: 3,
+                      child: DropdownButtonFormField<String>(
+                        initialValue: _rows[i].methodId,
+                        isExpanded: true,
+                        items: [
+                          for (final m in widget.methods)
+                            DropdownMenuItem(value: m.id, child: Text(m.name)),
+                        ],
+                        onChanged: (v) {
+                          if (v != null) setState(() => _rows[i].methodId = v);
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: Spacing.xs),
+                    Expanded(
+                      flex: 3,
+                      child: TextField(
+                        controller: _rows[i].amount,
+                        decoration: const InputDecoration(prefixText: '₱ '),
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        onChanged: (_) => setState(() {}),
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: l.remove,
+                      icon: const Icon(Icons.remove_circle_outline),
+                      onPressed: _rows.length == 1
+                          ? null
+                          : () => setState(() {
+                              final r = _rows.removeAt(i);
+                              disposeControllersLater([r.amount, r.reference]);
+                            }),
+                    ),
+                  ],
+                ),
+                if (methodOf(_rows[i]).kind != 'cash')
+                  Padding(
+                    padding: const EdgeInsets.only(top: Spacing.xs),
+                    child: TextField(
+                      controller: _rows[i].reference,
+                      decoration: InputDecoration(labelText: l.note),
                     ),
                   ),
-                  IconButton(
-                    icon: const Icon(Icons.remove_circle_outline),
-                    onPressed: _rows.length == 1
-                        ? null
-                        : () => setState(() {
-                            final r = _rows.removeAt(i);
-                            disposeControllersLater([r.amount, r.reference]);
-                          }),
+                const SizedBox(height: Spacing.xs),
+              ],
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: () => setState(() {
+                    _rows.add(
+                      _PaymentRow(
+                        methodId: widget.methods.first.id,
+                        amount: TextEditingController(),
+                      ),
+                    );
+                  }),
+                  icon: const Icon(Icons.add),
+                  label: Text(l.addPayment),
+                ),
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(l.paymentTitle, style: theme.textTheme.titleSmall),
+                  MoneyText(
+                    sum,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: sum == widget.totalCentavos
+                          ? TindifyColors.successText
+                          : TindifyColors.dangerText,
+                    ),
                   ),
                 ],
               ),
-              if (widget.methods
-                      .firstWhere((m) => m.id == _rows[i].methodId)
-                      .kind !=
-                  'cash')
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: TextField(
-                    controller: _rows[i].reference,
-                    decoration: InputDecoration(labelText: l.note),
-                  ),
-                ),
             ],
             Align(
               alignment: Alignment.centerLeft,
               child: TextButton.icon(
-                onPressed: () => setState(() {
-                  _rows.add(
-                    _PaymentRow(
-                      methodId: widget.methods.first.id,
-                      amount: TextEditingController(),
-                    ),
-                  );
-                }),
-                icon: const Icon(Icons.add),
-                label: Text(l.addPayment),
+                onPressed: _toggleSplit,
+                icon: Icon(
+                  _split ? Icons.looks_one_outlined : Icons.call_split_rounded,
+                  size: 20,
+                ),
+                label: Text(_split ? l.singlePayment : l.splitPayment),
               ),
-            ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [Text(l.paymentTitle), MoneyText(sum)],
             ),
             if (hasCash) ...[
-              const SizedBox(height: 8),
-              TextField(
-                controller: _tendered,
-                decoration: InputDecoration(
-                  labelText: l.cashTendered,
-                  prefixText: '₱ ',
-                ),
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                onChanged: (_) => setState(() {}),
-              ),
-              if (change != null) ...[
-                const SizedBox(height: Spacing.xs),
-                Container(
-                  padding: const EdgeInsets.all(Spacing.sm),
-                  decoration: BoxDecoration(
-                    color: change >= 0
-                        ? TindifyColors.successSoft
-                        : TindifyColors.dangerSoft,
-                    borderRadius: BorderRadius.circular(Radii.input),
+              FieldLabel(
+                l.cashTendered,
+                child: TextField(
+                  controller: _tendered,
+                  decoration: const InputDecoration(prefixText: '₱  '),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
                   ),
-                  child: Row(
+                  onChanged: (_) => setState(() {}),
+                ),
+              ),
+              if (cashDue > 0) ...[
+                const SizedBox(height: Spacing.xs),
+                Semantics(
+                  container: true,
+                  label: l.quickCash,
+                  child: Wrap(
+                    spacing: Spacing.xs,
+                    runSpacing: Spacing.xs,
                     children: [
-                      Icon(
-                        change >= 0 ? Icons.check_circle : Icons.error_outline,
-                        color: change >= 0
-                            ? TindifyColors.successText
-                            : TindifyColors.dangerText,
-                      ),
-                      const SizedBox(width: Spacing.xs),
-                      Expanded(
-                        child: Text(
-                          change >= 0 ? l.changeDue : l.amountShort,
-                          style: Theme.of(context).textTheme.titleMedium,
+                      for (final v in _quickCash(cashDue))
+                        ActionChip(
+                          label: Text(Money(v).format()),
+                          onPressed: () => setState(
+                            () => _tendered.text = Money(v).formatPlain(),
+                          ),
                         ),
-                      ),
-                      MoneyText(
-                        change.abs(),
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: change >= 0
-                              ? TindifyColors.successText
-                              : TindifyColors.dangerText,
-                        ),
-                      ),
                     ],
                   ),
                 ),
               ],
+              if (change != null) ...[
+                const SizedBox(height: Spacing.sm),
+                TotalBar(
+                  label: change >= 0 ? l.changeDue : l.amountShort,
+                  centavos: change.abs(),
+                  icon: change >= 0
+                      ? Icons.check_circle_outline
+                      : Icons.error_outline,
+                  tone: change >= 0 ? StatusTone.success : StatusTone.danger,
+                ),
+              ],
             ],
-            const SizedBox(height: 12),
+            const SizedBox(height: Spacing.md),
             PrimaryButton(
               icon: Icons.check_rounded,
               onPressed:

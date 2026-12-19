@@ -1932,6 +1932,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Discount: {amount}'**
   String discountAmount(String amount);
+
+  /// No description provided for @showOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Show order'**
+  String get showOrder;
+
+  /// No description provided for @hideOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide order'**
+  String get hideOrder;
+
+  /// No description provided for @splitPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Split payment'**
+  String get splitPayment;
+
+  /// No description provided for @singlePayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Single payment'**
+  String get singlePayment;
+
+  /// No description provided for @quickCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick cash amounts'**
+  String get quickCash;
 }
 
 class _AppLocalizationsDelegate

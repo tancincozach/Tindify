@@ -973,4 +973,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String discountAmount(String amount) {
     return 'Discount: $amount';
   }
+
+  @override
+  String get showOrder => 'Show order';
+
+  @override
+  String get hideOrder => 'Hide order';
+
+  @override
+  String get splitPayment => 'Split payment';
+
+  @override
+  String get singlePayment => 'Single payment';
+
+  @override
+  String get quickCash => 'Quick cash amounts';
 }

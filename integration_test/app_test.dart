@@ -160,6 +160,9 @@ void main() {
     // Tapping a product adds one unit.
     await tester.tap(find.text('Candy'));
     await tester.pumpAndSettle();
+    // The order panel starts collapsed; open it to pick the customer.
+    await tester.tap(find.text('Current Order (1)'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Walk-in'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Ning (₱0.00)').last);

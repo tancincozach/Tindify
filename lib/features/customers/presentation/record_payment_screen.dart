@@ -187,8 +187,8 @@ class _RecordPaymentScreenState extends ConsumerState<RecordPaymentScreen> {
                             if (i > 0) const SizedBox(width: Spacing.sm),
                             Expanded(
                               child: ChoiceTile(
-                                icon: _methodIcon(m.kind),
-                                iconColor: _methodColor(m.kind),
+                                icon: paymentMethodIcon(m.kind),
+                                iconColor: paymentMethodColor(m.kind),
                                 label: m.name,
                                 selected: _methodId == m.id,
                                 onTap: () => setState(() => _methodId = m.id),
@@ -256,18 +256,6 @@ class _RecordPaymentScreenState extends ConsumerState<RecordPaymentScreen> {
     );
   }
 }
-
-IconData _methodIcon(String kind) => switch (kind) {
-  'cash' => Icons.payments_outlined,
-  'ewallet' => Icons.account_balance_wallet_rounded,
-  _ => Icons.more_horiz_rounded,
-};
-
-Color _methodColor(String kind) => switch (kind) {
-  'cash' => TindifyColors.tealDark,
-  'ewallet' => const Color(0xFF1D64D8),
-  _ => TindifyColors.navy,
-};
 
 class _SummaryRow extends StatelessWidget {
   const _SummaryRow({required this.label, required this.centavos, this.color});

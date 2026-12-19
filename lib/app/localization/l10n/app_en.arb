@@ -404,5 +404,10 @@
   "orderEmpty": "No items yet. Tap a product to add it.",
   "addDiscount": "Add discount",
   "discountAmount": "Discount: {amount}",
-  "@discountAmount": {"placeholders": {"amount": {"type": "String"}}}
+  "@discountAmount": {"placeholders": {"amount": {"type": "String"}}},
+  "showOrder": "Show order",
+  "hideOrder": "Hide order",
+  "splitPayment": "Split payment",
+  "singlePayment": "Single payment",
+  "quickCash": "Quick cash amounts"
 }

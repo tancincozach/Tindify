@@ -881,3 +881,19 @@ class ProductThumb extends StatelessWidget {
     );
   }
 }
+
+/// Icon for a payment method kind (`cash`, `ewallet`, `credit`, …).
+IconData paymentMethodIcon(String kind) => switch (kind) {
+  'cash' => Icons.payments_outlined,
+  'ewallet' => Icons.account_balance_wallet_rounded,
+  'credit' => Icons.menu_book_rounded,
+  _ => Icons.more_horiz_rounded,
+};
+
+/// Accent colour for a payment method kind.
+Color paymentMethodColor(String kind) => switch (kind) {
+  'cash' => TindifyColors.tealDark,
+  'ewallet' => const Color(0xFF1D64D8),
+  'credit' => TindifyColors.warningText,
+  _ => TindifyColors.navy,
+};
