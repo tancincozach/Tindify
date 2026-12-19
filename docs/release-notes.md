@@ -41,6 +41,7 @@ SQLite database; no account, server or internet connection is required.
 - `flutter analyze`
 - `flutter test` (78 tests)
 - `flutter build apk --debug`
+- `flutter build apk --release` (falls back to debug signing until `android/key.properties` is supplied)
 
 ## Release signing setup
 
