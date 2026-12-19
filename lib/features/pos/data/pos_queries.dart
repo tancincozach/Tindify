@@ -10,6 +10,7 @@ class SellableUnitView {
     required this.priceCentavos,
     required this.allowsFraction,
     required this.onHandBaseQty,
+    this.barcode,
   });
 
   final String productUnitId;
@@ -20,6 +21,7 @@ class SellableUnitView {
   final int priceCentavos;
   final bool allowsFraction;
   final int onHandBaseQty;
+  final String? barcode;
 }
 
 Stream<List<SellableUnitView>> watchSellableUnits(AppDatabase db) {
@@ -28,7 +30,7 @@ Stream<List<SellableUnitView>> watchSellableUnits(AppDatabase db) {
         '''
 SELECT pu.id AS product_unit_id, pu.product_id AS product_id,
        p.name AS product_name, u.name AS unit_name, pu.factor AS factor,
-       pu.price_centavos AS price_centavos,
+       pu.price_centavos AS price_centavos, pu.barcode AS barcode,
        pu.allows_fraction AS allows_fraction,
        p.on_hand_base_qty AS on_hand
 FROM product_units pu
@@ -51,6 +53,7 @@ ORDER BY p.name ASC, pu.factor ASC
             priceCentavos: row.read<int>('price_centavos'),
             allowsFraction: row.read<int>('allows_fraction') == 1,
             onHandBaseQty: row.read<int>('on_hand'),
+            barcode: row.data['barcode'] as String?,
           );
         }).toList(),
       );

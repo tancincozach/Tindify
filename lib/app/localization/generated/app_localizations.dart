@@ -331,6 +331,18 @@ abstract class AppLocalizations {
   /// **'Selling price (base unit)'**
   String get basePrice;
 
+  /// No description provided for @barcode.
+  ///
+  /// In en, this message translates to:
+  /// **'Barcode (optional)'**
+  String get barcode;
+
+  /// No description provided for @shareReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Share receipt'**
+  String get shareReceipt;
+
   /// No description provided for @referenceCost.
   ///
   /// In en, this message translates to:

@@ -1,11 +1,13 @@
 import 'package:drift/drift.dart' hide Column;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../../app/localization/generated/app_localizations.dart';
 import '../../../app/providers.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/errors/app_exception.dart';
+import '../../../core/money/money.dart';
 import '../../../core/time/manila_time.dart';
 import '../../../core/widgets/money_text.dart';
 import '../../../core/widgets/ui_helpers.dart';
@@ -201,6 +203,45 @@ class _SaleDetailScreenState extends ConsumerState<SaleDetailScreen> {
     }
   }
 
+  Future<void> _shareReceipt(_SaleDetailData data) async {
+    final l = AppLocalizations.of(context);
+    final store = await ref.read(databaseProvider).currentStore();
+    final sale = data.sale;
+    final buffer = StringBuffer()
+      ..writeln(store?.name ?? l.appTitle)
+      ..writeln('${l.receipt} ${sale.receiptNo}')
+      ..writeln(formatManilaDateTime(sale.occurredAt))
+      ..writeln()
+      ..writeln(l.items);
+    for (final item in data.items) {
+      buffer.writeln(
+        '${item.productName} ${item.unitName} x${item.baseQty}  ${Money(item.netCentavos).format()}',
+      );
+    }
+    buffer
+      ..writeln()
+      ..writeln('${l.total}: ${Money(sale.totalCentavos).format()}');
+    if (sale.cashTenderedCentavos != null) {
+      buffer
+        ..writeln(
+          '${l.cashTendered}: ${Money(sale.cashTenderedCentavos!).format()}',
+        )
+        ..writeln('${l.change}: ${Money(sale.changeCentavos).format()}');
+    }
+    buffer.writeln(l.paymentTitle);
+    for (final p in data.payments) {
+      buffer.writeln(
+        '${data.methodById[p.paymentMethodId] ?? ''}  ${Money(p.amountCentavos).format()}',
+      );
+    }
+    await SharePlus.instance.share(
+      ShareParams(
+        text: buffer.toString(),
+        subject: '${l.receipt} ${sale.receiptNo}',
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -285,6 +326,12 @@ class _SaleDetailScreenState extends ConsumerState<SaleDetailScreen> {
               FilledButton.tonal(
                 onPressed: () => _returnItem(data),
                 child: Text(l.returnSale),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                onPressed: () => _shareReceipt(data),
+                icon: const Icon(Icons.share),
+                label: Text(l.shareReceipt),
               ),
             ],
           );

@@ -15,8 +15,8 @@ Implemented on `develop`:
 - Product edit, category management, customer edit, POS per-line discounts, order-discount
   setting enforcement, closed cash-session history, cache rebuild routines for products and
   customers, supplier management/linking, expense-category management, custom unit management,
-  dashboard best-seller chart, in-app cache rebuild, and rotating release log files are
-  implemented.
+  dashboard best-seller chart, in-app cache rebuild, rotating release log files, receipt
+  sharing, barcode entry/search and a security review are implemented.
 - Phase 1–6 features: money/IDs/Manila time, full v1 Drift schema (seeds, indexes,
   append-only and cash-session triggers), onboarding, products/categories/units, inventory
   (restock, adjust, count, reverse), POS checkout, sales history and returns, customers/utang
@@ -28,7 +28,7 @@ Implemented on `develop`:
   kept out of git), release notes, full-flow service test with restart persistence, and
   performance tests for 2,000 products and 12 months of reports.
 - Verification: `dart format --set-exit-if-changed .`, `flutter analyze`, `flutter test`
-  (84 tests) and on-device `integration_test/app_test.dart` on an Android emulator pass;
+  (85 tests) and on-device `integration_test/app_test.dart` on an Android emulator pass;
   drift schema v1 exported.
 
 Not done yet: final AAB/APK signing with the owner's keystore.

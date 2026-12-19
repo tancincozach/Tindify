@@ -4,6 +4,8 @@ import 'package:tindify/core/database/app_database.dart';
 import 'package:tindify/core/errors/app_exception.dart';
 import 'package:tindify/core/time/manila_time.dart';
 import 'package:tindify/features/inventory/data/inventory_service.dart';
+import 'package:tindify/features/pos/data/pos_queries.dart';
+import 'package:tindify/features/products/data/catalog_service.dart';
 import 'package:tindify/features/pos/data/sales_service.dart';
 import 'package:tindify/features/sales/data/sales_return_service.dart';
 
@@ -722,4 +724,31 @@ void main() {
       throwsA(isA<ValidationException>()),
     );
   });
+
+  test(
+    'POS sellable units expose product barcode for barcode search',
+    () async {
+      final piece = await h.unitId('piece');
+      await h.catalog.createProduct(
+        ProductDraft(
+          name: 'Soap',
+          referenceCostCentavos: 100,
+          referenceCostBaseQty: 1,
+          units: [
+            ProductUnitDraft(
+              unitId: piece,
+              factor: 1,
+              priceCentavos: 500,
+              barcode: '4801234567890',
+              isBase: true,
+              isDefaultSale: true,
+            ),
+          ],
+        ),
+      );
+      final units = await watchSellableUnits(db).first;
+      final soap = units.firstWhere((u) => u.productName == 'Soap');
+      expect(soap.barcode, '4801234567890');
+    },
+  );
 }

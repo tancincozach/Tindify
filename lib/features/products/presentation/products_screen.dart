@@ -194,6 +194,7 @@ class _ProductDialogState extends ConsumerState<_ProductDialog> {
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _sku = TextEditingController();
+  final _barcode = TextEditingController();
   final _price = TextEditingController();
   final _refCost = TextEditingController();
   final _refQty = TextEditingController(text: '1');
@@ -201,6 +202,7 @@ class _ProductDialogState extends ConsumerState<_ProductDialog> {
   final _openingQty = TextEditingController(text: '0');
   final _openingCost = TextEditingController(text: '0');
   final _extraUnitName = TextEditingController();
+  final _extraBarcode = TextEditingController();
   final _extraFactor = TextEditingController();
   final _extraPrice = TextEditingController();
   String? _categoryId;
@@ -220,6 +222,7 @@ class _ProductDialogState extends ConsumerState<_ProductDialog> {
     for (final c in [
       _name,
       _sku,
+      _barcode,
       _price,
       _refCost,
       _refQty,
@@ -227,6 +230,7 @@ class _ProductDialogState extends ConsumerState<_ProductDialog> {
       _openingQty,
       _openingCost,
       _extraUnitName,
+      _extraBarcode,
       _extraFactor,
       _extraPrice,
     ]) {
@@ -252,6 +256,9 @@ class _ProductDialogState extends ConsumerState<_ProductDialog> {
             unitId: _extraUnit!.id,
             factor: int.parse(_extraFactor.text.trim()),
             priceCentavos: parsePeso(_extraPrice.text).centavos,
+            barcode: _extraBarcode.text.trim().isEmpty
+                ? null
+                : _extraBarcode.text.trim(),
             allowsFraction: _extraFraction,
             isDefaultSale: true,
           ),
@@ -322,6 +329,11 @@ class _ProductDialogState extends ConsumerState<_ProductDialog> {
                 TextFormField(
                   controller: _sku,
                   decoration: InputDecoration(labelText: l.sku),
+                ),
+                const SizedBox(height: 8),
+                TextFormField(
+                  controller: _barcode,
+                  decoration: InputDecoration(labelText: l.barcode),
                 ),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
@@ -457,6 +469,11 @@ class _ProductDialogState extends ConsumerState<_ProductDialog> {
                         ),
                       ),
                     ],
+                  ),
+                  const SizedBox(height: 8),
+                  TextFormField(
+                    controller: _extraBarcode,
+                    decoration: InputDecoration(labelText: l.barcode),
                   ),
                   CheckboxListTile(
                     contentPadding: EdgeInsets.zero,

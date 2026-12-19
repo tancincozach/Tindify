@@ -13,7 +13,8 @@ SQLite database; no account, server or internet connection is required.
   and out-of-stock alerts, and movement history.
 - POS (Benta): search, cart, line/order discounts, fractional units, split payments (cash,
   GCash, other methods, utang), cash tendered/change, oversell and credit-limit confirmations.
-- Sales history, receipts and returns with restock or discard, refunds to cash or utang.
+- Sales history, receipts (shareable as text) and returns with restock or discard, refunds to cash or utang.
+- Barcode values on product units searchable in POS.
 - Customers (Utang): balance-forward ledger, credit limits, collections (bayad), adjustments,
   opening balances and archive protection.
 - Expenses (Gastos): record and void with reasons.
@@ -39,7 +40,7 @@ SQLite database; no account, server or internet connection is required.
 
 - `dart format --set-exit-if-changed .`
 - `flutter analyze`
-- `flutter test` (84 tests)
+- `flutter test` (85 tests)
 - `flutter build apk --debug`
 - `flutter build apk --release` and `flutter build appbundle --release` (fall back to debug signing until `android/key.properties` is supplied)
 - `flutter test integration_test/app_test.dart -d <android-device>` (on-device onboarding → product → sale → dashboard flow)

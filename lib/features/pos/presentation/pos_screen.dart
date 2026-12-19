@@ -346,7 +346,8 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                     .where(
                       (u) =>
                           query.isEmpty ||
-                          u.productName.toLowerCase().contains(query),
+                          u.productName.toLowerCase().contains(query) ||
+                          (u.barcode?.toLowerCase().contains(query) ?? false),
                     )
                     .toList();
                 if (units.isEmpty) {

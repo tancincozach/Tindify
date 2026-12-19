@@ -130,6 +130,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get basePrice => 'Selling price (base unit)';
 
   @override
+  String get barcode => 'Barcode (optional)';
+
+  @override
+  String get shareReceipt => 'Share receipt';
+
+  @override
   String get referenceCost => 'Reference cost (puhunan)';
 
   @override

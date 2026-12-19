@@ -40,6 +40,8 @@
   "sku": "SKU (optional)",
   "baseUnit": "Base unit",
   "basePrice": "Selling price (base unit)",
+  "barcode": "Barcode (optional)",
+  "shareReceipt": "Share receipt",
   "referenceCost": "Reference cost (puhunan)",
   "referenceCostQty": "Reference cost base quantity",
   "lowStockForProduct": "Low-stock threshold (optional)",
