@@ -167,6 +167,7 @@ class ProductsScreen extends ConsumerWidget {
         },
       ),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'products-fab',
         onPressed: () async {
           final categories = await catalog.watchCategories().first;
           final units = await catalog.watchUnits().first;

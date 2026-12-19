@@ -218,6 +218,7 @@ class ExpensesScreen extends ConsumerWidget {
         },
       ),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'expenses-fab',
         onPressed: () => _addExpense(context, ref),
         icon: const Icon(Icons.add),
         label: Text(l.addExpense),

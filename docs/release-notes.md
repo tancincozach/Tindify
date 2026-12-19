@@ -43,7 +43,7 @@ SQLite database; no account, server or internet connection is required.
 - `flutter test` (85 tests)
 - `flutter build apk --debug`
 - `flutter build apk --release` and `flutter build appbundle --release` (fall back to debug signing until `android/key.properties` is supplied)
-- `flutter test integration_test/app_test.dart -d <android-device>` (on-device onboarding → product → sale → dashboard flow)
+- `flutter test integration_test/app_test.dart -d <android-device>` (on-device cash-sale and utang/collection flows)
 
 ## Release signing setup
 

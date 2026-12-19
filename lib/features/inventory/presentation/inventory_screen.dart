@@ -154,6 +154,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
           ),
         ),
         floatingActionButton: FloatingActionButton.extended(
+          heroTag: 'inventory-fab',
           onPressed: _restock,
           icon: const Icon(Icons.add_shopping_cart),
           label: Text(l.restock),

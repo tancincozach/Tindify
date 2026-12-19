@@ -129,6 +129,7 @@ class CustomersScreen extends ConsumerWidget {
         },
       ),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'customers-fab',
         onPressed: () => _addCustomer(context, ref),
         icon: const Icon(Icons.person_add),
         label: Text(l.addCustomer),

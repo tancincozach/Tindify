@@ -28,7 +28,8 @@ Implemented on `develop`:
   kept out of git), release notes, full-flow service test with restart persistence, and
   performance tests for 2,000 products and 12 months of reports.
 - Verification: `dart format --set-exit-if-changed .`, `flutter analyze`, `flutter test`
-  (85 tests) and on-device `integration_test/app_test.dart` on an Android emulator pass;
+  (85 tests) and on-device `integration_test/app_test.dart` (cash sale + utang/collection flows) on an
+  Android emulator pass;
   drift schema v1 exported.
 
 Not done yet: final AAB/APK signing with the owner's keystore.
