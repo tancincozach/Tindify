@@ -84,8 +84,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
     );
     final qtyText = qty.text.trim();
     final reasonText = reason.text.trim();
-    qty.dispose();
-    reason.dispose();
+    disposeControllersLater([qty, reason]);
     if (ok != true || !mounted) return;
     try {
       final n = int.parse(qtyText);

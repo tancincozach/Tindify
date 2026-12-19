@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -17,6 +19,47 @@ class DashboardScreen extends ConsumerStatefulWidget {
 
 class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   int _period = 0;
+  late Future<_DashboardData> _future;
+  StreamSubscription<void>? _changes;
+
+  @override
+  void initState() {
+    super.initState();
+    _future = _load();
+    final db = ref.read(databaseProvider);
+    _changes = db
+        .customSelect(
+          'SELECT 1',
+          readsFrom: {
+            db.sales,
+            db.saleItems,
+            db.saleReturns,
+            db.saleReturnItems,
+            db.expenses,
+            db.products,
+            db.customers,
+            db.cashMovements,
+            db.inventoryMovements,
+          },
+        )
+        .watch()
+        .listen((_) {
+          if (!mounted) return;
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) {
+              setState(() {
+                _future = _load();
+              });
+            }
+          });
+        });
+  }
+
+  @override
+  void dispose() {
+    _changes?.cancel();
+    super.dispose();
+  }
 
   (DateTime, DateTime) _bounds() {
     final now = ref.read(clockProvider).now().toUtc();
@@ -49,12 +92,14 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
-            onPressed: () => setState(() {}),
+            onPressed: () => setState(() {
+              _future = _load();
+            }),
           ),
         ],
       ),
       body: FutureBuilder<_DashboardData>(
-        future: _load(),
+        future: _future,
         builder: (context, snapshot) {
           if (!snapshot.hasData) {
             return const Center(child: CircularProgressIndicator());
@@ -62,7 +107,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           final data = snapshot.data!;
           final s = data.summary;
           return RefreshIndicator(
-            onRefresh: () async => setState(() {}),
+            onRefresh: () async {
+              setState(() {
+                _future = _load();
+              });
+            },
             child: ListView(
               padding: const EdgeInsets.all(12),
               children: [
@@ -73,7 +122,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                     ButtonSegment(value: 2, label: Text(l.month)),
                   ],
                   selected: {_period},
-                  onSelectionChanged: (v) => setState(() => _period = v.first),
+                  onSelectionChanged: (v) => setState(() {
+                    _period = v.first;
+                    _future = _load();
+                  }),
                 ),
                 const SizedBox(height: 12),
                 _MetricCard(

@@ -173,8 +173,7 @@ class _SaleDetailScreenState extends ConsumerState<SaleDetailScreen> {
     );
     final qtyText = qty.text.trim();
     final reasonText = reason.text;
-    qty.dispose();
-    reason.dispose();
+    disposeControllersLater([qty, reason]);
     if (ok != true || !mounted) return;
     try {
       final n = int.tryParse(qtyText);

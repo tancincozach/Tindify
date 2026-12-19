@@ -72,6 +72,8 @@ dev_dependencies:
   drift_dev: ^2.36.0
   freezed: ^4.0.3
   riverpod_generator: ^4.0.10
+  integration_test:
+    sdk: flutter
 flutter:
   generate: true
 

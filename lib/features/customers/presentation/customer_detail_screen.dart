@@ -110,8 +110,7 @@ class _CustomerDetailScreenState extends ConsumerState<CustomerDetailScreen> {
         }
       }
     }
-    amount.dispose();
-    note.dispose();
+    disposeControllersLater([amount, note]);
   }
 
   Future<void> _adjustment(Customer customer) async {
@@ -172,8 +171,7 @@ class _CustomerDetailScreenState extends ConsumerState<CustomerDetailScreen> {
         }
       }
     }
-    amount.dispose();
-    note.dispose();
+    disposeControllersLater([amount, note]);
   }
 
   @override

@@ -99,7 +99,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
         ],
       ),
     );
-    qtyController.dispose();
+    disposeControllersLater([qtyController]);
     if (input == null) return;
     final baseQty = parseQuantityToBaseQty(
       input,
@@ -645,8 +645,7 @@ class _PaymentSheetState extends State<_PaymentSheet> {
                         ? null
                         : () => setState(() {
                             final r = _rows.removeAt(i);
-                            r.amount.dispose();
-                            r.reference.dispose();
+                            disposeControllersLater([r.amount, r.reference]);
                           }),
                   ),
                 ],

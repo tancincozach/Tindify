@@ -35,3 +35,12 @@ Future<bool> showConfirmDialog(
   );
   return result ?? false;
 }
+
+/// Disposes dialog controllers after the route's reverse transition finishes.
+void disposeControllersLater(Iterable<TextEditingController> controllers) {
+  Future<void>.delayed(const Duration(milliseconds: 400), () {
+    for (final controller in controllers) {
+      controller.dispose();
+    }
+  });
+}

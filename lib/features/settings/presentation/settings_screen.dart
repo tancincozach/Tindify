@@ -208,8 +208,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
     final pinValue = pin.text;
     final confirmValue = confirm.text;
-    pin.dispose();
-    confirm.dispose();
+    disposeControllersLater([pin, confirm]);
     if (ok != true || !mounted) return;
     if (pinValue != confirmValue) {
       showErrorSnack(context, ValidationException(l.pinMismatch));
@@ -251,7 +250,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ),
     );
     final pin = controller.text;
-    controller.dispose();
+    disposeControllersLater([controller]);
     if (ok != true || !mounted) return;
     try {
       await ref.read(securityServiceProvider).disablePin(pin);

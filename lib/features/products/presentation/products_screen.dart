@@ -38,7 +38,7 @@ class ProductsScreen extends ConsumerWidget {
         ],
       ),
     );
-    controller.dispose();
+    disposeControllersLater([controller]);
     if (name == null || name.trim().isEmpty) return;
     try {
       await ref.read(catalogServiceProvider).createCategory(name);

@@ -122,9 +122,7 @@ class ExpensesScreen extends ConsumerWidget {
         }
       }
     }
-    description.dispose();
-    amount.dispose();
-    note.dispose();
+    disposeControllersLater([description, amount, note]);
   }
 
   Future<void> _voidExpense(
@@ -156,7 +154,7 @@ class ExpensesScreen extends ConsumerWidget {
       ),
     );
     final text = reason.text;
-    reason.dispose();
+    disposeControllersLater([reason]);
     if (ok == true) {
       try {
         await ref

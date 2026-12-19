@@ -98,10 +98,7 @@ class CustomersScreen extends ConsumerWidget {
         showErrorSnack(context, ValidationException(l.invalidAmount));
       }
     } finally {
-      name.dispose();
-      contact.dispose();
-      limit.dispose();
-      opening.dispose();
+      disposeControllersLater([name, contact, limit, opening]);
     }
   }
 

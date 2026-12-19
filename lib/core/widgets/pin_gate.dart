@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/localization/generated/app_localizations.dart';
 import '../../app/providers.dart';
+import 'ui_helpers.dart';
 
 /// Asks for the PIN when one is enabled; returns true when action may proceed.
 Future<bool> requirePinIfEnabled(
@@ -40,7 +41,7 @@ Future<bool> requirePinIfEnabled(
     ),
   );
   final pin = controller.text;
-  controller.dispose();
+  disposeControllersLater([controller]);
   if (ok != true) return false;
   final valid = await security.verifyPin(pin);
   if (!valid && context.mounted) {

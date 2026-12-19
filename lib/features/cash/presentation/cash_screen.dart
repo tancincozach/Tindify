@@ -66,8 +66,7 @@ class CashScreen extends ConsumerWidget {
     );
     if (ok == true && context.mounted) {
       if (requirePin && !await requirePinIfEnabled(context, ref)) {
-        amount.dispose();
-        note.dispose();
+        disposeControllersLater([amount, note]);
         return;
       }
       try {
@@ -81,8 +80,7 @@ class CashScreen extends ConsumerWidget {
         }
       }
     }
-    amount.dispose();
-    note.dispose();
+    disposeControllersLater([amount, note]);
   }
 
   Future<void> _closeDrawer(
@@ -149,8 +147,7 @@ class CashScreen extends ConsumerWidget {
         }
       }
     }
-    counted.dispose();
-    note.dispose();
+    disposeControllersLater([counted, note]);
   }
 
   @override
