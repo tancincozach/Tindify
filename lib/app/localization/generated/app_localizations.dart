@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_en.dart';
+import 'app_localizations_fil.dart';
 
 // ignore_for_file: type=lint
 
@@ -89,7 +90,10 @@ abstract class AppLocalizations {
       ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[Locale('en')];
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('fil'),
+  ];
 
   /// No description provided for @appTitle.
   ///
@@ -106,25 +110,25 @@ abstract class AppLocalizations {
   /// No description provided for @navBenta.
   ///
   /// In en, this message translates to:
-  /// **'Benta'**
+  /// **'Sell'**
   String get navBenta;
 
   /// No description provided for @navProdukto.
   ///
   /// In en, this message translates to:
-  /// **'Produkto'**
+  /// **'Products'**
   String get navProdukto;
 
   /// No description provided for @navUtang.
   ///
   /// In en, this message translates to:
-  /// **'Utang'**
+  /// **'Credit'**
   String get navUtang;
 
   /// No description provided for @navKita.
   ///
   /// In en, this message translates to:
-  /// **'Kita'**
+  /// **'Earnings'**
   String get navKita;
 
   /// No description provided for @navMore.
@@ -160,13 +164,13 @@ abstract class AppLocalizations {
   /// No description provided for @openingCash.
   ///
   /// In en, this message translates to:
-  /// **'Opening cash'**
+  /// **'Cash in the drawer now'**
   String get openingCash;
 
   /// No description provided for @lowStockThreshold.
   ///
   /// In en, this message translates to:
-  /// **'Default low-stock threshold'**
+  /// **'Warn me when a product\'s stock falls to'**
   String get lowStockThreshold;
 
   /// No description provided for @startUsingTindify.
@@ -286,7 +290,7 @@ abstract class AppLocalizations {
   /// No description provided for @editCustomer.
   ///
   /// In en, this message translates to:
-  /// **'Edit Customer'**
+  /// **'Edit customer'**
   String get editCustomer;
 
   /// No description provided for @addCategory.
@@ -328,8 +332,8 @@ abstract class AppLocalizations {
   /// No description provided for @basePrice.
   ///
   /// In en, this message translates to:
-  /// **'Selling price (base unit)'**
-  String get basePrice;
+  /// **'Selling price per {unit}'**
+  String basePrice(String unit);
 
   /// No description provided for @barcode.
   ///
@@ -346,44 +350,44 @@ abstract class AppLocalizations {
   /// No description provided for @referenceCost.
   ///
   /// In en, this message translates to:
-  /// **'Reference cost (puhunan)'**
-  String get referenceCost;
+  /// **'Cost per {unit}'**
+  String referenceCost(String unit);
 
   /// No description provided for @referenceCostQty.
   ///
   /// In en, this message translates to:
-  /// **'Reference cost base quantity'**
-  String get referenceCostQty;
+  /// **'Quantity this cost covers ({unit})'**
+  String referenceCostQty(String unit);
 
   /// No description provided for @lowStockForProduct.
   ///
   /// In en, this message translates to:
-  /// **'Low-stock threshold (optional)'**
+  /// **'Warn me when stock falls to'**
   String get lowStockForProduct;
 
   /// No description provided for @openingStockQty.
   ///
   /// In en, this message translates to:
-  /// **'Opening stock (base units)'**
-  String get openingStockQty;
+  /// **'Stock on hand ({unit})'**
+  String openingStockQty(String unit);
 
   /// No description provided for @openingStockCost.
   ///
   /// In en, this message translates to:
-  /// **'Opening stock total cost'**
+  /// **'Total cost of stock on hand'**
   String get openingStockCost;
 
   /// No description provided for @extraUnit.
   ///
   /// In en, this message translates to:
-  /// **'Extra unit'**
+  /// **'Also sold as (pack, box…)'**
   String get extraUnit;
 
   /// No description provided for @unitFactor.
   ///
   /// In en, this message translates to:
-  /// **'Factor (base units per unit)'**
-  String get unitFactor;
+  /// **'Quantity in one pack ({unit})'**
+  String unitFactor(String unit);
 
   /// No description provided for @unitPrice.
   ///
@@ -412,7 +416,7 @@ abstract class AppLocalizations {
   /// No description provided for @inventory.
   ///
   /// In en, this message translates to:
-  /// **'Imbentaryo'**
+  /// **'Inventory'**
   String get inventory;
 
   /// No description provided for @suppliers.
@@ -448,7 +452,7 @@ abstract class AppLocalizations {
   /// No description provided for @rebuildCachesHint.
   ///
   /// In en, this message translates to:
-  /// **'Recalculate stock, inventory value and utang balances from their ledgers'**
+  /// **'Recalculate stock, inventory value and credit balances from their ledgers'**
   String get rebuildCachesHint;
 
   /// No description provided for @rebuildDone.
@@ -508,7 +512,7 @@ abstract class AppLocalizations {
   /// No description provided for @paymentMethod.
   ///
   /// In en, this message translates to:
-  /// **'Payment Method'**
+  /// **'Payment method'**
   String get paymentMethod;
 
   /// No description provided for @supplierRef.
@@ -550,7 +554,7 @@ abstract class AppLocalizations {
   /// No description provided for @pos.
   ///
   /// In en, this message translates to:
-  /// **'Benta'**
+  /// **'Sell'**
   String get pos;
 
   /// No description provided for @cart.
@@ -646,7 +650,7 @@ abstract class AppLocalizations {
   /// No description provided for @utang.
   ///
   /// In en, this message translates to:
-  /// **'Utang'**
+  /// **'Credit'**
   String get utang;
 
   /// No description provided for @cash.
@@ -760,7 +764,7 @@ abstract class AppLocalizations {
   /// No description provided for @addCustomer.
   ///
   /// In en, this message translates to:
-  /// **'Add Customer'**
+  /// **'Add customer'**
   String get addCustomer;
 
   /// No description provided for @customerName.
@@ -778,13 +782,13 @@ abstract class AppLocalizations {
   /// No description provided for @creditLimit.
   ///
   /// In en, this message translates to:
-  /// **'Credit Limit'**
+  /// **'Credit limit'**
   String get creditLimit;
 
   /// No description provided for @openingBalance.
   ///
   /// In en, this message translates to:
-  /// **'Opening Utang Balance'**
+  /// **'Balance they already owe'**
   String get openingBalance;
 
   /// No description provided for @balance.
@@ -808,7 +812,7 @@ abstract class AppLocalizations {
   /// No description provided for @collectPayment.
   ///
   /// In en, this message translates to:
-  /// **'Collect payment (Bayad)'**
+  /// **'Collect payment'**
   String get collectPayment;
 
   /// No description provided for @adjustment.
@@ -832,7 +836,7 @@ abstract class AppLocalizations {
   /// No description provided for @charge.
   ///
   /// In en, this message translates to:
-  /// **'Credit Purchase'**
+  /// **'Credit purchase'**
   String get charge;
 
   /// No description provided for @ledgerPayment.
@@ -856,7 +860,7 @@ abstract class AppLocalizations {
   /// No description provided for @expenses.
   ///
   /// In en, this message translates to:
-  /// **'Gastos'**
+  /// **'Expenses'**
   String get expenses;
 
   /// No description provided for @addExpense.
@@ -982,7 +986,7 @@ abstract class AppLocalizations {
   /// No description provided for @dashboard.
   ///
   /// In en, this message translates to:
-  /// **'Kita'**
+  /// **'Earnings'**
   String get dashboard;
 
   /// No description provided for @netSales.
@@ -1012,7 +1016,7 @@ abstract class AppLocalizations {
   /// No description provided for @cogs.
   ///
   /// In en, this message translates to:
-  /// **'Cost of goods sold'**
+  /// **'Cost of items sold'**
   String get cogs;
 
   /// No description provided for @grossProfit.
@@ -1054,7 +1058,7 @@ abstract class AppLocalizations {
   /// No description provided for @receivables.
   ///
   /// In en, this message translates to:
-  /// **'Receivables (utang)'**
+  /// **'Owed to you (credit)'**
   String get receivables;
 
   /// No description provided for @inventoryValue.
@@ -1204,7 +1208,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupPrivateWarning.
   ///
   /// In en, this message translates to:
-  /// **'Backups contain customer names and utang balances in plain form. Keep the file private.'**
+  /// **'Backups contain customer names and credit balances in plain form. Keep the file private.'**
   String get backupPrivateWarning;
 
   /// No description provided for @backup.
@@ -1294,25 +1298,25 @@ abstract class AppLocalizations {
   /// No description provided for @getStarted.
   ///
   /// In en, this message translates to:
-  /// **'Get Started'**
+  /// **'Get started'**
   String get getStarted;
 
   /// No description provided for @introTitle1.
   ///
   /// In en, this message translates to:
-  /// **'Manage Your Tindahan Easily'**
+  /// **'Run your store with ease'**
   String get introTitle1;
 
   /// No description provided for @introBody1.
   ///
   /// In en, this message translates to:
-  /// **'Handle sales, inventory, utang, and more — all in one app.'**
+  /// **'Handle sales, stock, credit and more, all in one app.'**
   String get introBody1;
 
   /// No description provided for @introTitle2.
   ///
   /// In en, this message translates to:
-  /// **'Track Sales and Inventory'**
+  /// **'Track sales and stock'**
   String get introTitle2;
 
   /// No description provided for @introBody2.
@@ -1324,13 +1328,13 @@ abstract class AppLocalizations {
   /// No description provided for @introTitle3.
   ///
   /// In en, this message translates to:
-  /// **'Manage Utang with Ease'**
+  /// **'Keep track of credit'**
   String get introTitle3;
 
   /// No description provided for @introBody3.
   ///
   /// In en, this message translates to:
-  /// **'Record credit purchases, accept payments, and keep customer balances up to date.'**
+  /// **'Record what customers buy on credit, take payments, and always know who owes what.'**
   String get introBody3;
 
   /// No description provided for @introPage.
@@ -1348,19 +1352,19 @@ abstract class AppLocalizations {
   /// No description provided for @featureSellFaster.
   ///
   /// In en, this message translates to:
-  /// **'Sell Faster'**
+  /// **'Sell faster'**
   String get featureSellFaster;
 
   /// No description provided for @featureTrackInventory.
   ///
   /// In en, this message translates to:
-  /// **'Track Inventory'**
+  /// **'Track inventory'**
   String get featureTrackInventory;
 
   /// No description provided for @featureManageUtang.
   ///
   /// In en, this message translates to:
-  /// **'Manage Utang'**
+  /// **'Manage credit'**
   String get featureManageUtang;
 
   /// No description provided for @quickAccess.
@@ -1384,13 +1388,13 @@ abstract class AppLocalizations {
   /// No description provided for @utangTitle.
   ///
   /// In en, this message translates to:
-  /// **'Utang (Customer Credit)'**
+  /// **'Credit'**
   String get utangTitle;
 
   /// No description provided for @utangSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Manage customer credit and payments'**
+  /// **'Who owes you, and how much'**
   String get utangSubtitle;
 
   /// No description provided for @searchCustomer.
@@ -1450,37 +1454,37 @@ abstract class AppLocalizations {
   /// No description provided for @customerAccount.
   ///
   /// In en, this message translates to:
-  /// **'Customer Account'**
+  /// **'Customer account'**
   String get customerAccount;
 
   /// No description provided for @totalPurchases.
   ///
   /// In en, this message translates to:
-  /// **'Total Purchases'**
+  /// **'Total purchases'**
   String get totalPurchases;
 
   /// No description provided for @totalPayments.
   ///
   /// In en, this message translates to:
-  /// **'Total Payments'**
+  /// **'Total payments'**
   String get totalPayments;
 
   /// No description provided for @availableCredit.
   ///
   /// In en, this message translates to:
-  /// **'Available Credit'**
+  /// **'Available credit'**
   String get availableCredit;
 
   /// No description provided for @recordPurchase.
   ///
   /// In en, this message translates to:
-  /// **'Record Purchase'**
+  /// **'Record purchase'**
   String get recordPurchase;
 
   /// No description provided for @recordPayment.
   ///
   /// In en, this message translates to:
-  /// **'Record Payment'**
+  /// **'Record payment'**
   String get recordPayment;
 
   /// No description provided for @statement.
@@ -1492,13 +1496,13 @@ abstract class AppLocalizations {
   /// No description provided for @transactionHistory.
   ///
   /// In en, this message translates to:
-  /// **'Transaction History'**
+  /// **'Transaction history'**
   String get transactionHistory;
 
   /// No description provided for @currentBalance.
   ///
   /// In en, this message translates to:
-  /// **'Current Balance'**
+  /// **'Current balance'**
   String get currentBalance;
 
   /// No description provided for @filterPurchases.
@@ -1522,31 +1526,31 @@ abstract class AppLocalizations {
   /// No description provided for @phoneNumber.
   ///
   /// In en, this message translates to:
-  /// **'Phone Number'**
+  /// **'Phone number'**
   String get phoneNumber;
 
   /// No description provided for @fullName.
   ///
   /// In en, this message translates to:
-  /// **'Full Name'**
+  /// **'Full name'**
   String get fullName;
 
   /// No description provided for @notesOptional.
   ///
   /// In en, this message translates to:
-  /// **'Notes (Optional)'**
+  /// **'Notes (optional)'**
   String get notesOptional;
 
   /// No description provided for @recordCreditPurchase.
   ///
   /// In en, this message translates to:
-  /// **'Record Credit Purchase'**
+  /// **'Record credit purchase'**
   String get recordCreditPurchase;
 
   /// No description provided for @addItems.
   ///
   /// In en, this message translates to:
-  /// **'Add Items'**
+  /// **'Add items'**
   String get addItems;
 
   /// No description provided for @searchProduct.
@@ -1558,13 +1562,13 @@ abstract class AppLocalizations {
   /// No description provided for @totalUtang.
   ///
   /// In en, this message translates to:
-  /// **'Total (Utang)'**
+  /// **'Total on credit'**
   String get totalUtang;
 
   /// No description provided for @saveCreditPurchase.
   ///
   /// In en, this message translates to:
-  /// **'Save Credit Purchase'**
+  /// **'Save credit purchase'**
   String get saveCreditPurchase;
 
   /// No description provided for @noItemsYet.
@@ -1600,13 +1604,13 @@ abstract class AppLocalizations {
   /// No description provided for @noCreditMethod.
   ///
   /// In en, this message translates to:
-  /// **'Utang payment method is not available.'**
+  /// **'The credit payment method is not available.'**
   String get noCreditMethod;
 
   /// No description provided for @paymentAmount.
   ///
   /// In en, this message translates to:
-  /// **'Payment Amount'**
+  /// **'Payment amount'**
   String get paymentAmount;
 
   /// No description provided for @payFullBalance.
@@ -1618,19 +1622,19 @@ abstract class AppLocalizations {
   /// No description provided for @previousBalance.
   ///
   /// In en, this message translates to:
-  /// **'Previous Balance'**
+  /// **'Previous balance'**
   String get previousBalance;
 
   /// No description provided for @remainingBalance.
   ///
   /// In en, this message translates to:
-  /// **'Remaining Balance'**
+  /// **'Remaining balance'**
   String get remainingBalance;
 
   /// No description provided for @savePayment.
   ///
   /// In en, this message translates to:
-  /// **'Save Payment'**
+  /// **'Save payment'**
   String get savePayment;
 
   /// No description provided for @paymentSaved.
@@ -1660,7 +1664,7 @@ abstract class AppLocalizations {
   /// No description provided for @customerStatement.
   ///
   /// In en, this message translates to:
-  /// **'Customer Statement'**
+  /// **'Customer statement'**
   String get customerStatement;
 
   /// No description provided for @dateRange.
@@ -1696,7 +1700,7 @@ abstract class AppLocalizations {
   /// No description provided for @changeDue.
   ///
   /// In en, this message translates to:
-  /// **'Change (sukli)'**
+  /// **'Change'**
   String get changeDue;
 
   /// No description provided for @amountShort.
@@ -1726,13 +1730,13 @@ abstract class AppLocalizations {
   /// No description provided for @creditLimitLabel.
   ///
   /// In en, this message translates to:
-  /// **'Credit Limit'**
+  /// **'Credit limit'**
   String get creditLimitLabel;
 
   /// No description provided for @newBalance.
   ///
   /// In en, this message translates to:
-  /// **'New Balance'**
+  /// **'New balance'**
   String get newBalance;
 
   /// No description provided for @statementOpening.
@@ -1744,19 +1748,19 @@ abstract class AppLocalizations {
   /// No description provided for @pricingSection.
   ///
   /// In en, this message translates to:
-  /// **'Pricing & Profit Settings'**
+  /// **'Pricing and profit'**
   String get pricingSection;
 
   /// No description provided for @defaultProfitPercent.
   ///
   /// In en, this message translates to:
-  /// **'Default Profit Percentage'**
+  /// **'Default profit percentage'**
   String get defaultProfitPercent;
 
   /// No description provided for @defaultProfitHint.
   ///
   /// In en, this message translates to:
-  /// **'This percentage is used to calculate the suggested selling price of your products based on their purchase cost.'**
+  /// **'Used to suggest a selling price from each product\'s cost.'**
   String get defaultProfitHint;
 
   /// No description provided for @pricingExample.
@@ -1852,7 +1856,7 @@ abstract class AppLocalizations {
   /// No description provided for @suggestedPriceNeedsCost.
   ///
   /// In en, this message translates to:
-  /// **'Enter the purchase cost to get a suggested price'**
+  /// **'Enter the cost to get a suggested price'**
   String get suggestedPriceNeedsCost;
 
   /// No description provided for @exportPdf.
@@ -1894,7 +1898,7 @@ abstract class AppLocalizations {
   /// No description provided for @bannerSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Manage sales, inventory, utang, and more.'**
+  /// **'Manage sales, stock, credit and more.'**
   String get bannerSubtitle;
 
   /// No description provided for @productsSubtitle.
@@ -1912,7 +1916,7 @@ abstract class AppLocalizations {
   /// No description provided for @currentOrder.
   ///
   /// In en, this message translates to:
-  /// **'Current Order'**
+  /// **'Current order'**
   String get currentOrder;
 
   /// No description provided for @orderEmpty.
@@ -1998,6 +2002,282 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No product with barcode {code}'**
   String noProductForBarcode(String code);
+
+  /// No description provided for @discardChangesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes?'**
+  String get discardChangesTitle;
+
+  /// No description provided for @discardChangesMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'What you entered here will be lost.'**
+  String get discardChangesMessage;
+
+  /// No description provided for @discard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get discard;
+
+  /// No description provided for @keepEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get keepEditing;
+
+  /// No description provided for @moreDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'More details'**
+  String get moreDetails;
+
+  /// No description provided for @moreDetailsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Category, SKU, unit, profit %, stock alert, packs'**
+  String get moreDetailsHint;
+
+  /// No description provided for @referenceCostQtyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Bought as a pack? Enter the pack cost above and the number of pieces here.'**
+  String get referenceCostQtyHint;
+
+  /// No description provided for @openingStockCostHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave blank to use cost × stock'**
+  String get openingStockCostHint;
+
+  /// No description provided for @unitNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sold another way'**
+  String get unitNone;
+
+  /// No description provided for @extraUnitPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get extraUnitPick;
+
+  /// No description provided for @fixFieldsAbove.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the highlighted fields'**
+  String get fixFieldsAbove;
+
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
+
+  /// No description provided for @cartCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Order cleared'**
+  String get cartCleared;
+
+  /// No description provided for @gettingStartedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Get your store ready'**
+  String get gettingStartedTitle;
+
+  /// No description provided for @gettingStartedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Two steps to your first sale.'**
+  String get gettingStartedSubtitle;
+
+  /// No description provided for @stepAddProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your first product'**
+  String get stepAddProduct;
+
+  /// No description provided for @stepAddProductHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Name, cost and price are enough to start selling.'**
+  String get stepAddProductHint;
+
+  /// No description provided for @stepFirstSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Make your first sale'**
+  String get stepFirstSale;
+
+  /// No description provided for @stepFirstSaleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Sell, tap a product, then Checkout.'**
+  String get stepFirstSaleHint;
+
+  /// No description provided for @stepAddCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a customer who buys on credit'**
+  String get stepAddCustomer;
+
+  /// No description provided for @stepAddCustomerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Track who owes you and how much.'**
+  String get stepAddCustomerHint;
+
+  /// No description provided for @stepDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get stepDone;
+
+  /// No description provided for @noProductsToSell.
+  ///
+  /// In en, this message translates to:
+  /// **'Add products first, then they show up here to sell.'**
+  String get noProductsToSell;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get retry;
+
+  /// No description provided for @language.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get language;
+
+  /// No description provided for @languageSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as phone'**
+  String get languageSystem;
+
+  /// No description provided for @languageEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get languageEnglish;
+
+  /// No description provided for @languageFilipino.
+  ///
+  /// In en, this message translates to:
+  /// **'Filipino'**
+  String get languageFilipino;
+
+  /// No description provided for @seeFullReport.
+  ///
+  /// In en, this message translates to:
+  /// **'See full report'**
+  String get seeFullReport;
+
+  /// No description provided for @salesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 sale} other{{count} sales}}'**
+  String salesCount(int count);
+
+  /// No description provided for @grossProfitLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Gross profit {amount}'**
+  String grossProfitLine(String amount);
+
+  /// No description provided for @reportSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales'**
+  String get reportSales;
+
+  /// No description provided for @reportProfit.
+  ///
+  /// In en, this message translates to:
+  /// **'Profit'**
+  String get reportProfit;
+
+  /// No description provided for @reportMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'Money and stock'**
+  String get reportMoney;
+
+  /// No description provided for @saleSavedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale saved'**
+  String get saleSavedTitle;
+
+  /// No description provided for @receiptNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt {receipt}'**
+  String receiptNumber(String receipt);
+
+  /// No description provided for @giveChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Give change'**
+  String get giveChange;
+
+  /// No description provided for @newSale.
+  ///
+  /// In en, this message translates to:
+  /// **'New sale'**
+  String get newSale;
+
+  /// No description provided for @viewReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'View receipt'**
+  String get viewReceipt;
+
+  /// No description provided for @noChangeDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Exact amount, no change'**
+  String get noChangeDue;
+
+  /// No description provided for @product.
+  ///
+  /// In en, this message translates to:
+  /// **'Product'**
+  String get product;
+
+  /// No description provided for @itemCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item} other{{count} items}}'**
+  String itemCount(int count);
+
+  /// No description provided for @appearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get appearance;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
+
+  /// No description provided for @returnDisposition.
+  ///
+  /// In en, this message translates to:
+  /// **'Returned item goes'**
+  String get returnDisposition;
 }
 
 class _AppLocalizationsDelegate
@@ -2011,7 +2291,7 @@ class _AppLocalizationsDelegate
 
   @override
   bool isSupported(Locale locale) =>
-      <String>['en'].contains(locale.languageCode);
+      <String>['en', 'fil'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -2022,6 +2302,8 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   switch (locale.languageCode) {
     case 'en':
       return AppLocalizationsEn();
+    case 'fil':
+      return AppLocalizationsFil();
   }
 
   throw FlutterError(

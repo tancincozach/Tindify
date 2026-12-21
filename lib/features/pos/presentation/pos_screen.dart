@@ -1,3 +1,4 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -91,7 +92,11 @@ class _PosScreenState extends ConsumerState<PosScreen> {
         content: TextField(
           controller: controller,
           autofocus: true,
-          decoration: InputDecoration(labelText: l.amount, prefixText: '₱ '),
+          decoration: InputDecoration(
+            labelText: l.amount,
+            prefixIcon: const PesoPrefix(),
+            prefixIconConstraints: PesoPrefix.constraints,
+          ),
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
         ),
         actions: [
@@ -161,6 +166,53 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     _pendingSaleId = null;
   });
 
+  /// Empties the order but keeps a snapshot for the snackbar's Undo, so a
+  /// mis-tap next to the order lines never costs the cashier the order.
+  /// Pieces in the order, as the cashier counts them: whole units add their
+  /// quantity, a weighed or measured line counts once.
+  int get _itemCount => _cart.fold(
+    0,
+    (n, e) =>
+        n +
+        (e.unit.allowsFraction
+            ? 1
+            : (e.baseQty ~/ e.unit.factor).clamp(1, 1 << 30)),
+  );
+
+  void _clearCartWithUndo() {
+    final l = AppLocalizations.of(context);
+    final saved = List<CartEntry>.of(_cart);
+    final discount = _orderDiscount.text;
+    final customer = _customerId;
+    setState(() {
+      _cart.clear();
+      _orderOpen = false;
+      _pendingSaleId = null;
+    });
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(l.cartCleared),
+          action: SnackBarAction(
+            label: l.undo,
+            textColor: TindifyColors.tealAccent,
+            onPressed: () {
+              if (!mounted) return;
+              setState(() {
+                _cart
+                  ..clear()
+                  ..addAll(saved);
+                _orderDiscount.text = discount;
+                _customerId = customer;
+                _pendingSaleId = null;
+              });
+            },
+          ),
+        ),
+      );
+  }
+
   Future<void> _openPaymentSheet() async {
     final pricing = _pricing();
     if (pricing == null || _submitting) return;
@@ -207,16 +259,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
               ),
     );
     if (result == null || !mounted) return;
-    final l = AppLocalizations.of(context);
-    final change = result.changeCentavos > 0
-        ? ' · ${l.changeDue}: ${Money(result.changeCentavos).format()}'
-        : '';
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('${l.saleComplete(result.receiptNo)}$change'),
-        duration: const Duration(seconds: 6),
-      ),
-    );
+    // Clear first, so the order behind the card is already the next one.
     setState(() {
       _cart.clear();
       _orderOpen = false;
@@ -224,6 +267,12 @@ class _PosScreenState extends ConsumerState<PosScreen> {
       _customerId = null;
       _pendingSaleId = null;
     });
+    await showModalBottomSheet<void>(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      builder: (ctx) => _SaleCompleteSheet(result: result),
+    );
   }
 
   @override
@@ -278,9 +327,19 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                     )
                     .toList();
                 if (units.isEmpty) {
+                  // No products at all is a first-run dead end; offer the way
+                  // out. A search with no match just says so.
+                  final noCatalog = (snapshot.data ?? []).isEmpty;
                   return EmptyState(
                     icon: Icons.inventory_2_outlined,
-                    message: l.noProducts,
+                    message: noCatalog ? l.noProductsToSell : l.noProductsMatch,
+                    action: noCatalog && snapshot.hasData
+                        ? FilledButton.icon(
+                            onPressed: () => context.go('/products'),
+                            icon: const Icon(Icons.add_rounded),
+                            label: Text(l.addProduct),
+                          )
+                        : null,
                   );
                 }
                 return GridView.builder(
@@ -299,6 +358,12 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                   itemCount: units.length,
                   itemBuilder: (context, i) => _ProductTile(
                     unit: units[i],
+                    inCart: _cart
+                        .where(
+                          (e) => e.unit.productUnitId == units[i].productUnitId,
+                        )
+                        .firstOrNull
+                        ?.quantityLabel,
                     onTap: () => _tapUnit(units[i]),
                     onLongPress: () => _promptUnit(units[i]),
                   ),
@@ -306,239 +371,233 @@ class _PosScreenState extends ConsumerState<PosScreen> {
               },
             ),
           ),
-          _OrderPanel(
-            lines: [
-              if (_cart.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: Spacing.sm),
-                  child: Row(
-                    children: [
-                      const Icon(
-                        Icons.shopping_cart_outlined,
+        ],
+      ),
+      bottomNavigationBar: _OrderPanel(
+        lines: [
+          if (_cart.isEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: Spacing.sm),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.shopping_cart_outlined,
+                    color: TindifyColors.textSecondary,
+                  ),
+                  const SizedBox(width: Spacing.xs),
+                  Expanded(
+                    child: Text(
+                      l.orderEmpty,
+                      style: theme.textTheme.bodyMedium?.copyWith(
                         color: TindifyColors.textSecondary,
                       ),
-                      const SizedBox(width: Spacing.xs),
-                      Expanded(
-                        child: Text(
-                          l.orderEmpty,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: TindifyColors.textSecondary,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                )
-              else ...[
-                Row(
-                  children: [
-                    Expanded(
-                      child: Semantics(
-                        button: true,
-                        expanded: _orderOpen,
-                        label: _orderOpen ? l.hideOrder : l.showOrder,
-                        excludeSemantics: false,
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(Radii.input),
-                          onTap: () => setState(() => _orderOpen = !_orderOpen),
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(minHeight: 48),
-                            child: Row(
-                              children: [
-                                Flexible(
-                                  child: Text(
-                                    '${l.currentOrder} (${_cart.length})',
-                                    overflow: TextOverflow.ellipsis,
-                                    style: theme.textTheme.titleMedium
-                                        ?.copyWith(
-                                          fontFamily: 'Poppins',
-                                          fontFamilyFallback: const ['Inter'],
-                                          fontWeight: FontWeight.w700,
-                                        ),
-                                  ),
-                                ),
-                                const SizedBox(width: Spacing.xxs),
-                                AnimatedRotation(
-                                  turns: _orderOpen ? 0.5 : 0,
-                                  duration: const Duration(milliseconds: 200),
-                                  child: const Icon(
-                                    Icons.keyboard_arrow_up_rounded,
-                                    color: TindifyColors.tealDark,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    if (_orderOpen)
-                      TextButton.icon(
-                        onPressed: () => setState(() {
-                          _cart.clear();
-                          _orderOpen = false;
-                          _pendingSaleId = null;
-                        }),
-                        style: TextButton.styleFrom(
-                          foregroundColor: TindifyColors.dangerText,
-                        ),
-                        icon: const Icon(Icons.delete_sweep_outlined, size: 20),
-                        label: Text(l.clearCart),
-                      ),
-                  ],
-                ),
-                if (!_orderOpen)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: Spacing.xs),
-                    child: Text(
-                      [
-                        for (final e in _cart)
-                          '${e.unit.productName} ×${e.quantityLabel}',
-                      ].join(', '),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall,
                     ),
                   ),
-                if (_orderOpen) ...[
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxHeight: 168),
-                    child: ListView.separated(
-                      shrinkWrap: true,
-                      padding: EdgeInsets.zero,
-                      itemCount: _cart.length,
-                      separatorBuilder: (_, _) => const Divider(height: 1),
-                      itemBuilder: (context, i) => _CartLineTile(
-                        entry: _cart[i],
-                        onDecrement: () => _step(i, -1),
-                        onIncrement: () => _step(i, 1),
-                        onDiscount: () => _editLineDiscount(i),
-                        onRemove: () => setState(() {
-                          _cart.removeAt(i);
-                          _pendingSaleId = null;
-                        }),
-                      ),
-                    ),
-                  ),
-                  const Divider(height: Spacing.md),
-                  Row(
-                    children: [
-                      Expanded(
-                        flex: 3,
-                        child: StreamBuilder<List<Customer>>(
-                          stream: _customers,
-                          builder: (context, snap) {
-                            final customers = snap.data ?? [];
-                            return DropdownButtonFormField<String?>(
-                              initialValue: _customerId,
-                              isExpanded: true,
-                              decoration: InputDecoration(
-                                labelText: l.customer,
-                                prefixIcon: const Icon(
-                                  Icons.person_outline_rounded,
-                                ),
-                              ),
-                              items: [
-                                DropdownMenuItem(
-                                  value: null,
-                                  child: Text(l.walkIn),
-                                ),
-                                for (final c in customers)
-                                  DropdownMenuItem(
-                                    value: c.id,
-                                    child: Text(
-                                      '${c.name} (${Money(c.balanceCentavos).format()})',
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                              ],
-                              onChanged: (v) => setState(() => _customerId = v),
-                            );
-                          },
-                        ),
-                      ),
-                      if (_allowOrderDiscount) ...[
-                        const SizedBox(width: Spacing.xs),
-                        Expanded(
-                          flex: 2,
-                          child: TextField(
-                            controller: _orderDiscount,
-                            decoration: InputDecoration(
-                              labelText: l.orderDiscount,
-                              prefixText: '₱ ',
-                            ),
-                            keyboardType: const TextInputType.numberWithOptions(
-                              decimal: true,
-                            ),
-                            onChanged: (_) =>
-                                setState(() => _pendingSaleId = null),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                  if (pricing != null &&
-                      pricing.lineDiscountCentavos +
-                              pricing.orderDiscountCentavos >
-                          0) ...[
-                    const SizedBox(height: Spacing.xs),
-                    _SummaryLine(
-                      icon: Icons.receipt_long_outlined,
-                      label: l.subtotal,
-                      centavos: pricing.grossCentavos,
-                    ),
-                    _SummaryLine(
-                      icon: Icons.sell_outlined,
-                      label: l.discount,
-                      centavos:
-                          -(pricing.lineDiscountCentavos +
-                              pricing.orderDiscountCentavos),
-                    ),
-                  ],
                 ],
-                const SizedBox(height: Spacing.sm),
-              ],
-            ],
-            footer: Row(
+              ),
+            )
+          else ...[
+            Row(
               children: [
                 Expanded(
                   child: Semantics(
-                    container: true,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(l.total, style: theme.textTheme.labelLarge),
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.centerLeft,
-                          child: MoneyText(
-                            pricing?.totalCentavos ?? 0,
-                            style: theme.textTheme.headlineSmall?.copyWith(
-                              fontFamily: 'Poppins',
-                              fontFamilyFallback: const ['Inter'],
-                              fontWeight: FontWeight.w700,
-                              color: TindifyColors.tealDark,
+                    button: true,
+                    expanded: _orderOpen,
+                    label: _orderOpen ? l.hideOrder : l.showOrder,
+                    excludeSemantics: false,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(Radii.input),
+                      onTap: () => setState(() => _orderOpen = !_orderOpen),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 48),
+                        child: Row(
+                          children: [
+                            Flexible(
+                              child: Text(
+                                '${l.currentOrder} · ${l.itemCount(_itemCount)}',
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  fontFamily: 'Poppins',
+                                  fontFamilyFallback: const ['Inter'],
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
                             ),
-                          ),
+                            const SizedBox(width: Spacing.xxs),
+                            AnimatedRotation(
+                              turns: _orderOpen ? 0.5 : 0,
+                              duration: const Duration(milliseconds: 200),
+                              child: Icon(
+                                Icons.keyboard_arrow_up_rounded,
+                                color: TindifyColors.tealDark,
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
-                const SizedBox(width: Spacing.sm),
-                PrimaryButton(
-                  expand: false,
-                  icon: Icons.shopping_cart_checkout_rounded,
-                  onPressed: (_cart.isEmpty || _submitting || pricing == null)
-                      ? null
-                      : _openPaymentSheet,
-                  label: l.checkout,
-                ),
+                if (_orderOpen)
+                  TextButton.icon(
+                    onPressed: _clearCartWithUndo,
+                    style: TextButton.styleFrom(
+                      foregroundColor: TindifyColors.dangerText,
+                    ),
+                    icon: const Icon(Icons.delete_sweep_outlined, size: 20),
+                    label: Text(l.clearCart),
+                  ),
               ],
             ),
-          ),
+            if (!_orderOpen)
+              Padding(
+                padding: const EdgeInsets.only(bottom: Spacing.xs),
+                child: Text(
+                  [
+                    for (final e in _cart)
+                      '${e.unit.productName} ×${e.quantityLabel}',
+                  ].join(', '),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodySmall,
+                ),
+              ),
+            if (_orderOpen) ...[
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxHeight: 168),
+                child: ListView.separated(
+                  shrinkWrap: true,
+                  padding: EdgeInsets.zero,
+                  itemCount: _cart.length,
+                  separatorBuilder: (_, _) => const Divider(height: 1),
+                  itemBuilder: (context, i) => _CartLineTile(
+                    entry: _cart[i],
+                    onDecrement: () => _step(i, -1),
+                    onIncrement: () => _step(i, 1),
+                    onDiscount: () => _editLineDiscount(i),
+                    onRemove: () => setState(() {
+                      _cart.removeAt(i);
+                      _pendingSaleId = null;
+                    }),
+                  ),
+                ),
+              ),
+              const Divider(height: Spacing.md),
+              Row(
+                children: [
+                  Expanded(
+                    flex: 3,
+                    child: StreamBuilder<List<Customer>>(
+                      stream: _customers,
+                      builder: (context, snap) {
+                        final customers = snap.data ?? [];
+                        return DropdownButtonFormField<String?>(
+                          initialValue: _customerId,
+                          isExpanded: true,
+                          decoration: InputDecoration(
+                            labelText: l.customer,
+                            prefixIcon: const Icon(
+                              Icons.person_outline_rounded,
+                            ),
+                          ),
+                          items: [
+                            DropdownMenuItem(
+                              value: null,
+                              child: Text(l.walkIn),
+                            ),
+                            for (final c in customers)
+                              DropdownMenuItem(
+                                value: c.id,
+                                child: Text(
+                                  '${c.name} (${Money(c.balanceCentavos).format()})',
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                          ],
+                          onChanged: (v) => setState(() => _customerId = v),
+                        );
+                      },
+                    ),
+                  ),
+                  if (_allowOrderDiscount) ...[
+                    const SizedBox(width: Spacing.xs),
+                    Expanded(
+                      flex: 2,
+                      child: TextField(
+                        controller: _orderDiscount,
+                        decoration: InputDecoration(
+                          labelText: l.orderDiscount,
+                          prefixIcon: const PesoPrefix(),
+                          prefixIconConstraints: PesoPrefix.constraints,
+                        ),
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        onChanged: (_) => setState(() => _pendingSaleId = null),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+              if (pricing != null &&
+                  pricing.lineDiscountCentavos + pricing.orderDiscountCentavos >
+                      0) ...[
+                const SizedBox(height: Spacing.xs),
+                _SummaryLine(
+                  icon: Icons.receipt_long_outlined,
+                  label: l.subtotal,
+                  centavos: pricing.grossCentavos,
+                ),
+                _SummaryLine(
+                  icon: Icons.sell_outlined,
+                  label: l.discount,
+                  centavos:
+                      -(pricing.lineDiscountCentavos +
+                          pricing.orderDiscountCentavos),
+                ),
+              ],
+            ],
+            const SizedBox(height: Spacing.sm),
+          ],
         ],
+        footer: Row(
+          children: [
+            Expanded(
+              child: Semantics(
+                container: true,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(l.total, style: theme.textTheme.labelLarge),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: MoneyText(
+                        pricing?.totalCentavos ?? 0,
+                        style: theme.textTheme.headlineSmall?.copyWith(
+                          fontFamily: 'Poppins',
+                          fontFamilyFallback: const ['Inter'],
+                          fontWeight: FontWeight.w700,
+                          color: TindifyColors.tealDark,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(width: Spacing.sm),
+            PrimaryButton(
+              expand: false,
+              icon: Icons.shopping_cart_checkout_rounded,
+              onPressed: (_cart.isEmpty || _submitting || pricing == null)
+                  ? null
+                  : _openPaymentSheet,
+              label: l.checkout,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -561,12 +620,12 @@ class _OrderPanel extends StatelessWidget {
     // small phones and with large text.
     final maxHeight = MediaQuery.sizeOf(context).height * 0.5;
     return DecoratedBox(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: TindifyColors.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         boxShadow: [
           BoxShadow(
-            color: Color(0x1A0F172A),
+            color: TindifyColors.shadow,
             blurRadius: 16,
             offset: Offset(0, -4),
           ),
@@ -637,9 +696,14 @@ class _ProductTile extends StatelessWidget {
     required this.unit,
     required this.onTap,
     required this.onLongPress,
+    this.inCart,
   });
 
   final SellableUnitView unit;
+
+  /// Quantity of this unit already in the order, shown on the tile so the
+  /// cashier sees each tap land.
+  final String? inCart;
   final VoidCallback onTap;
   final VoidCallback onLongPress;
 
@@ -652,9 +716,12 @@ class _ProductTile extends StatelessWidget {
     return Semantics(
       button: true,
       hint: l.tapToAddHint,
+      value: inCart == null ? null : '× $inCart',
       child: AppCard(
         onTap: onTap,
         onLongPress: onLongPress,
+        borderColor: inCart == null ? null : TindifyColors.tealDark,
+        color: inCart == null ? null : TindifyColors.tealSoft,
         padding: const EdgeInsets.all(Spacing.sm),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -703,6 +770,25 @@ class _ProductTile extends StatelessWidget {
                     ),
                   ),
                 ),
+                if (inCart != null)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: Spacing.xs,
+                      vertical: 2,
+                    ),
+                    margin: const EdgeInsets.only(right: Spacing.xxs),
+                    decoration: BoxDecoration(
+                      color: TindifyColors.tealFill,
+                      borderRadius: BorderRadius.circular(Radii.pill),
+                    ),
+                    child: Text(
+                      '× $inCart',
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
                 Icon(
                   // Out-of-stock items can still be sold (oversell is
                   // confirmed at checkout), so the add icon stays, muted.
@@ -1036,7 +1122,7 @@ class _PaymentSheetState extends State<_PaymentSheet> {
                         child: ChoiceTile(
                           icon: paymentMethodIcon(m.kind),
                           iconColor: paymentMethodColor(m.kind),
-                          label: m.name,
+                          label: paymentMethodLabel(m, l),
                           selected: single.methodId == m.id,
                           onTap: () => setState(() => single.methodId = m.id),
                         ),
@@ -1062,7 +1148,10 @@ class _PaymentSheetState extends State<_PaymentSheet> {
                         isExpanded: true,
                         items: [
                           for (final m in widget.methods)
-                            DropdownMenuItem(value: m.id, child: Text(m.name)),
+                            DropdownMenuItem(
+                              value: m.id,
+                              child: Text(paymentMethodLabel(m, l)),
+                            ),
                         ],
                         onChanged: (v) {
                           if (v != null) setState(() => _rows[i].methodId = v);
@@ -1074,7 +1163,10 @@ class _PaymentSheetState extends State<_PaymentSheet> {
                       flex: 3,
                       child: TextField(
                         controller: _rows[i].amount,
-                        decoration: const InputDecoration(prefixText: '₱ '),
+                        decoration: const InputDecoration(
+                          prefixIcon: PesoPrefix(),
+                          prefixIconConstraints: PesoPrefix.constraints,
+                        ),
                         keyboardType: const TextInputType.numberWithOptions(
                           decimal: true,
                         ),
@@ -1150,7 +1242,10 @@ class _PaymentSheetState extends State<_PaymentSheet> {
                 l.cashTendered,
                 child: TextField(
                   controller: _tendered,
-                  decoration: const InputDecoration(prefixText: '₱  '),
+                  decoration: const InputDecoration(
+                    prefixIcon: PesoPrefix(),
+                    prefixIconConstraints: PesoPrefix.constraints,
+                  ),
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),
@@ -1197,6 +1292,122 @@ class _PaymentSheetState extends State<_PaymentSheet> {
                   ? _submit
                   : null,
               label: l.completeSale,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The moment a sale lands: the change to hand over is the biggest thing on
+/// screen and stays there until the cashier is done counting, instead of a
+/// snackbar that times out mid-count.
+class _SaleCompleteSheet extends StatelessWidget {
+  const _SaleCompleteSheet({required this.result});
+
+  final CheckoutResult result;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final hasChange = result.changeCentavos > 0;
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          Spacing.lg,
+          0,
+          Spacing.lg,
+          Spacing.lg,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0.6, end: 1),
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : const Duration(milliseconds: 420),
+              curve: Curves.easeOutBack,
+              builder: (context, t, child) =>
+                  Transform.scale(scale: t, child: child),
+              child: Center(
+                child: CircleAvatar(
+                  radius: 32,
+                  backgroundColor: TindifyColors.successSoft,
+                  child: Icon(
+                    Icons.check_rounded,
+                    size: 40,
+                    color: TindifyColors.successText,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: Spacing.sm),
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                l.saleSavedTitle,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.headlineSmall,
+              ),
+            ),
+            Text(
+              '${l.receiptNumber(result.receiptNo)} · '
+              '${l.total} ${Money(result.totalCentavos).format()}',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: TindifyColors.textSecondary,
+              ),
+            ),
+            const SizedBox(height: Spacing.lg),
+            Container(
+              padding: const EdgeInsets.all(Spacing.md),
+              decoration: BoxDecoration(
+                color: hasChange
+                    ? TindifyColors.successSoft
+                    : TindifyColors.surfaceAlt,
+                borderRadius: BorderRadius.circular(Radii.card),
+              ),
+              child: hasChange
+                  ? Column(
+                      children: [
+                        Text(l.giveChange, style: theme.textTheme.titleSmall),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: MoneyText(
+                            result.changeCentavos,
+                            style: theme.textTheme.displaySmall?.copyWith(
+                              fontSize: 44,
+                              color: TindifyColors.successText,
+                            ),
+                          ),
+                        ),
+                      ],
+                    )
+                  : Text(
+                      l.noChangeDue,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.titleSmall,
+                    ),
+            ),
+            const SizedBox(height: Spacing.lg),
+            PrimaryButton(
+              icon: Icons.add_shopping_cart_rounded,
+              label: l.newSale,
+              onPressed: () => Navigator.pop(context),
+            ),
+            const SizedBox(height: Spacing.xs),
+            TextButton.icon(
+              onPressed: () {
+                final router = GoRouter.of(context);
+                Navigator.pop(context);
+                router.push('/sales/${result.saleId}');
+              },
+              icon: const Icon(Icons.receipt_long_outlined),
+              label: Text(l.viewReceipt),
             ),
           ],
         ),

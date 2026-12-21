@@ -41,12 +41,9 @@ void main() {
     final h = await (await TestHarness.create()).onboarded();
     await _pump(tester, h, const SettingsScreen());
 
-    expect(find.text('Pricing & Profit Settings'), findsOneWidget);
+    expect(find.text('Pricing and profit'), findsOneWidget);
     expect(
-      find.text(
-        'This percentage is used to calculate the suggested selling price '
-        'of your products based on their purchase cost.',
-      ),
+      find.text('Used to suggest a selling price from each product\'s cost.'),
       findsOneWidget,
     );
     final field = find.byKey(const ValueKey('default-profit-field'));
@@ -114,27 +111,28 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.text('Enter the purchase cost to get a suggested price'),
+      find.text('Enter the cost to get a suggested price'),
       findsOneWidget,
     );
-    expect(find.text('Blank uses the store default (3%)'), findsOneWidget);
-    await tester.enterText(_field('Reference cost (puhunan)'), '100');
+    final price = _field('Selling price per piece');
+    String priceText() => tester
+        .widget<EditableText>(
+          find.descendant(of: price, matching: find.byType(EditableText)),
+        )
+        .controller
+        .text;
+
+    // The price follows the suggestion while the owner has not typed one.
+    await tester.enterText(_field('Cost per piece'), '100');
     await tester.pump();
     expect(find.text('Suggested ₱103.00 · profit ₱3.00 (3%)'), findsOneWidget);
+    expect(priceText(), '103.00');
 
-    // Accepting the suggestion fills the price; it stays editable.
-    final price = _field('Selling price (base unit)');
-    await tester.tap(find.text('Use suggested'));
-    await tester.pump();
-    expect(
-      tester
-          .widget<EditableText>(
-            find.descendant(of: price, matching: find.byType(EditableText)),
-          )
-          .controller
-          .text,
-      '103.00',
-    );
+    // Profit % lives under More details.
+    await tester.ensureVisible(find.text('More details'));
+    await tester.tap(find.text('More details'));
+    await tester.pumpAndSettle();
+    expect(find.text('Blank uses the store default (3%)'), findsOneWidget);
 
     // A product-specific percentage takes precedence over the default.
     await tester.enterText(
@@ -146,19 +144,17 @@ void main() {
       find.text('Suggested ₱110.00 · profit ₱10.00 (10%)'),
       findsOneWidget,
     );
-    // The typed price is not overwritten until the owner asks.
-    expect(
-      tester
-          .widget<EditableText>(
-            find.descendant(of: price, matching: find.byType(EditableText)),
-          )
-          .controller
-          .text,
-      '103.00',
-    );
+    expect(priceText(), '110.00');
 
-    // Manual override wins: save with a hand-typed price.
+    // A hand-typed price is never overwritten by later changes.
     await tester.enterText(price, '105');
+    await tester.enterText(
+      find.byKey(const ValueKey('product-profit-field')),
+      '12',
+    );
+    await tester.pump();
+    expect(priceText(), '105');
+
     await tester.enterText(find.byType(TextFormField).first, 'Soap');
     await tester.tap(find.widgetWithText(PrimaryButton, 'Save'));
     await tester.pumpAndSettle();
@@ -168,7 +164,7 @@ void main() {
       final u = await h.db.select(h.db.productUnits).getSingle();
       return (p.profitPercentBp, u.priceCentavos);
     });
-    expect(saved, (1000, 10500));
+    expect(saved, (1200, 10500));
 
     await _dispose(tester, h);
   });

@@ -7,6 +7,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
 import '../../../app/localization/generated/app_localizations.dart';
+import '../../../app/localization/locale_preference.dart';
+import '../../../app/theme/theme_preference.dart';
 import '../../../app/providers.dart';
 import '../../../core/database/app_database.dart';
 import '../../../app/theme/tindify_tokens.dart';
@@ -288,6 +290,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       appBar: BrandAppBar(title: Text(l.settings)),
       body: ListView(
         children: [
+          const _LanguageTile(),
+          const _AppearanceTile(),
+          const Divider(),
           const _PricingSection(),
           const Divider(),
           if (_allowNegative != null)
@@ -452,6 +457,107 @@ class _PricingSectionState extends ConsumerState<_PricingSection> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Settings → Language: English, Filipino, or whatever the phone uses.
+class _LanguageTile extends ConsumerWidget {
+  const _LanguageTile();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final current = ref.watch(localeProvider)?.languageCode;
+    String name(String? code) => switch (code) {
+      'en' => l.languageEnglish,
+      'fil' => l.languageFilipino,
+      _ => l.languageSystem,
+    };
+    return ListTile(
+      leading: const Icon(Icons.translate_rounded),
+      title: Text(l.language),
+      subtitle: Text(name(current)),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: () async {
+        final picked = await showDialog<(String?,)>(
+          context: context,
+          builder: (ctx) => SimpleDialog(
+            title: Text(l.language),
+            children: [
+              RadioGroup<String?>(
+                groupValue: current,
+                onChanged: (v) => Navigator.pop(ctx, (v,)),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (final code in const [null, 'en', 'fil'])
+                      RadioListTile<String?>(
+                        value: code,
+                        title: Text(name(code)),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+        if (picked != null) {
+          await ref.read(localeProvider.notifier).set(picked.$1);
+        }
+      },
+    );
+  }
+}
+
+class _AppearanceTile extends ConsumerWidget {
+  const _AppearanceTile();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final current = ref.watch(themeModeProvider);
+    String name(ThemeMode mode) => switch (mode) {
+      ThemeMode.light => l.themeLight,
+      ThemeMode.dark => l.themeDark,
+      ThemeMode.system => l.languageSystem,
+    };
+    return ListTile(
+      leading: const Icon(Icons.contrast_rounded),
+      title: Text(l.appearance),
+      subtitle: Text(name(current)),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: () async {
+        final picked = await showDialog<ThemeMode>(
+          context: context,
+          builder: (ctx) => SimpleDialog(
+            title: Text(l.appearance),
+            children: [
+              RadioGroup<ThemeMode>(
+                groupValue: current,
+                onChanged: (v) => Navigator.pop(ctx, v),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (final mode in const [
+                      ThemeMode.system,
+                      ThemeMode.light,
+                      ThemeMode.dark,
+                    ])
+                      RadioListTile<ThemeMode>(
+                        value: mode,
+                        title: Text(name(mode)),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+        if (picked != null) {
+          await ref.read(themeModeProvider.notifier).set(picked);
+        }
+      },
     );
   }
 }

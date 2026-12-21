@@ -24,9 +24,49 @@ void main() {
     await h.db.close();
   });
 
+  testWidgets('new store sees the getting-started checklist', (tester) async {
+    final h = await TestHarness.create();
+    await h.onboarded();
+    final notifier = AppRouterNotifier(h.db, true);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          databaseProvider.overrideWithValue(h.db),
+          clockProvider.overrideWithValue(h.clock),
+          idGeneratorProvider.overrideWithValue(h.ids),
+        ],
+        child: TindifyApp(router: createRouter(notifier)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Get your store ready'), findsOneWidget);
+    expect(find.text('Add your first product'), findsOneWidget);
+    expect(findLabel('Sales (net)'), findsNothing, reason: 'no zero summary');
+    await h.db.close();
+  });
+
   testWidgets('existing store shows themed dashboard', (tester) async {
     final h = await TestHarness.create();
     await h.onboarded();
+    // A store that has sold something gets the summary, not the checklist.
+    await tester.runAsync(() async {
+      final product = await h.createSimpleProduct();
+      final unit = await h.onlyUnitId(product);
+      final m = await h.methods();
+      await h.sales.checkout(
+        CheckoutRequest(
+          saleId: h.ids.next(),
+          lines: [CheckoutLineRequest(productUnitId: unit, baseQty: 1)],
+          confirmedTotalCentavos: 500,
+          payments: [
+            PaymentAllocationRequest(
+              paymentMethodId: m.cashId,
+              amountCentavos: 500,
+            ),
+          ],
+        ),
+      );
+    });
     final notifier = AppRouterNotifier(h.db, true);
     await tester.pumpWidget(
       ProviderScope(
@@ -48,7 +88,7 @@ void main() {
     expect(findLabel('Cash collected'), findsOneWidget);
     // Redesigned navigation: Home · Benta · Produkto · Utang · Reports.
     expect(find.text('Home'), findsWidgets);
-    expect(find.text('Utang'), findsWidgets);
+    expect(find.text('Credit'), findsWidgets);
     await h.db.close();
   });
 
@@ -84,7 +124,7 @@ void main() {
     await h.db.close();
   });
 
-  testWidgets('dashboard renders best-seller chart after sales', (
+  testWidgets('dashboard lists a lone best seller without a chart', (
     tester,
   ) async {
     final h = await TestHarness.create();
@@ -118,12 +158,13 @@ void main() {
     );
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
-      find.byType(BarChart),
+      find.text('Best sellers'),
       300,
       scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
-    expect(find.byType(BarChart), findsOneWidget);
+    // One bar compares nothing, so the chart waits for three products.
+    expect(find.byType(BarChart), findsNothing);
     expect(find.text('₱5.00'), findsWidgets);
     await h.db.close();
   });

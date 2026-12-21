@@ -203,12 +203,7 @@ class _CustomerStatementScreenState
                                 .scale(1);
                             final identity = Row(
                               children: [
-                                InitialsAvatar(
-                                  name: customer.name,
-                                  size: 48,
-                                  background: const Color(0xFFDCE6FB),
-                                  foreground: const Color(0xFF1D4ED8),
-                                ),
+                                InitialsAvatar(name: customer.name, size: 48),
                                 const SizedBox(width: Spacing.sm),
                                 Expanded(
                                   child: Column(
@@ -360,7 +355,7 @@ class _CustomerStatementScreenState
                                             strokeWidth: 2,
                                           ),
                                         )
-                                      : const Icon(
+                                      : Icon(
                                           Icons.picture_as_pdf_outlined,
                                           color: TindifyColors.tealDark,
                                         ),
@@ -374,7 +369,7 @@ class _CustomerStatementScreenState
                                 height: 56,
                                 child: OutlinedButton.icon(
                                   onPressed: () => _share(customer, statement),
-                                  icon: const Icon(
+                                  icon: Icon(
                                     Icons.share_outlined,
                                     color: TindifyColors.tealDark,
                                   ),
@@ -414,7 +409,7 @@ class _StatTile extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(Spacing.sm),
       decoration: BoxDecoration(
-        color: const Color(0xFFEFFAF8),
+        color: TindifyColors.tealSoft,
         borderRadius: BorderRadius.circular(Radii.input),
       ),
       child: Column(
@@ -498,7 +493,7 @@ class _StatementRow extends StatelessWidget {
     final e = view.entry;
     final isCredit = e.amountCentavos < 0;
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: TindifyColors.border)),
       ),
       padding: const EdgeInsets.symmetric(

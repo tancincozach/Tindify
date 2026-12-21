@@ -37,7 +37,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (!_formKey.currentState!.validate()) {
+      revealFirstFormError(context);
+      return;
+    }
     setState(() => _busy = true);
     try {
       final cash = parsePeso(_openingCash.text);
@@ -86,6 +89,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 const SizedBox(height: Spacing.lg),
                 TextFormField(
                   controller: _name,
+                  autocorrect: false,
+                  textCapitalization: TextCapitalization.words,
                   decoration: InputDecoration(
                     labelText: l.storeName,
                     prefixIcon: const Icon(Icons.storefront_outlined),
@@ -97,6 +102,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _owner,
+                  autocorrect: false,
+                  textCapitalization: TextCapitalization.words,
                   decoration: InputDecoration(
                     labelText: l.ownerName,
                     prefixIcon: const Icon(Icons.person_outline),
@@ -108,6 +115,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _address,
+                  textCapitalization: TextCapitalization.words,
+                  textInputAction: TextInputAction.next,
                   decoration: InputDecoration(
                     labelText: l.address,
                     prefixIcon: const Icon(Icons.place_outlined),
@@ -116,6 +125,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _openingCash,
+                  textInputAction: TextInputAction.next,
                   decoration: InputDecoration(
                     labelText: l.openingCash,
                     prefixText: '₱ ',

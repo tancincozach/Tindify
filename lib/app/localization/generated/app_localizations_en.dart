@@ -16,16 +16,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tagline => 'Your Store. Smarter.';
 
   @override
-  String get navBenta => 'Benta';
+  String get navBenta => 'Sell';
 
   @override
-  String get navProdukto => 'Produkto';
+  String get navProdukto => 'Products';
 
   @override
-  String get navUtang => 'Utang';
+  String get navUtang => 'Credit';
 
   @override
-  String get navKita => 'Kita';
+  String get navKita => 'Earnings';
 
   @override
   String get navMore => 'More';
@@ -43,10 +43,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get address => 'Address (optional)';
 
   @override
-  String get openingCash => 'Opening cash';
+  String get openingCash => 'Cash in the drawer now';
 
   @override
-  String get lowStockThreshold => 'Default low-stock threshold';
+  String get lowStockThreshold => 'Warn me when a product\'s stock falls to';
 
   @override
   String get startUsingTindify => 'Start using Tindify';
@@ -106,7 +106,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editProduct => 'Edit product';
 
   @override
-  String get editCustomer => 'Edit Customer';
+  String get editCustomer => 'Edit customer';
 
   @override
   String get addCategory => 'Add category';
@@ -127,7 +127,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get baseUnit => 'Base unit';
 
   @override
-  String get basePrice => 'Selling price (base unit)';
+  String basePrice(String unit) {
+    return 'Selling price per $unit';
+  }
 
   @override
   String get barcode => 'Barcode (optional)';
@@ -136,25 +138,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shareReceipt => 'Share receipt';
 
   @override
-  String get referenceCost => 'Reference cost (puhunan)';
+  String referenceCost(String unit) {
+    return 'Cost per $unit';
+  }
 
   @override
-  String get referenceCostQty => 'Reference cost base quantity';
+  String referenceCostQty(String unit) {
+    return 'Quantity this cost covers ($unit)';
+  }
 
   @override
-  String get lowStockForProduct => 'Low-stock threshold (optional)';
+  String get lowStockForProduct => 'Warn me when stock falls to';
 
   @override
-  String get openingStockQty => 'Opening stock (base units)';
+  String openingStockQty(String unit) {
+    return 'Stock on hand ($unit)';
+  }
 
   @override
-  String get openingStockCost => 'Opening stock total cost';
+  String get openingStockCost => 'Total cost of stock on hand';
 
   @override
-  String get extraUnit => 'Extra unit';
+  String get extraUnit => 'Also sold as (pack, box…)';
 
   @override
-  String get unitFactor => 'Factor (base units per unit)';
+  String unitFactor(String unit) {
+    return 'Quantity in one pack ($unit)';
+  }
 
   @override
   String get unitPrice => 'Price per unit';
@@ -169,7 +179,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noProducts => 'No products yet';
 
   @override
-  String get inventory => 'Imbentaryo';
+  String get inventory => 'Inventory';
 
   @override
   String get suppliers => 'Suppliers';
@@ -188,7 +198,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rebuildCachesHint =>
-      'Recalculate stock, inventory value and utang balances from their ledgers';
+      'Recalculate stock, inventory value and credit balances from their ledgers';
 
   @override
   String get rebuildDone => 'Caches rebuilt from ledgers';
@@ -218,7 +228,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get totalCost => 'Total cost';
 
   @override
-  String get paymentMethod => 'Payment Method';
+  String get paymentMethod => 'Payment method';
 
   @override
   String get supplierRef => 'Supplier / reference (optional)';
@@ -239,7 +249,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onHand => 'On hand';
 
   @override
-  String get pos => 'Benta';
+  String get pos => 'Sell';
 
   @override
   String get cart => 'Cart';
@@ -287,7 +297,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walkIn => 'Walk-in';
 
   @override
-  String get utang => 'Utang';
+  String get utang => 'Credit';
 
   @override
   String get cash => 'Cash';
@@ -347,7 +357,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get customers => 'Customers';
 
   @override
-  String get addCustomer => 'Add Customer';
+  String get addCustomer => 'Add customer';
 
   @override
   String get customerName => 'Customer name';
@@ -356,10 +366,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get contact => 'Contact (optional)';
 
   @override
-  String get creditLimit => 'Credit Limit';
+  String get creditLimit => 'Credit limit';
 
   @override
-  String get openingBalance => 'Opening Utang Balance';
+  String get openingBalance => 'Balance they already owe';
 
   @override
   String get balance => 'Balance';
@@ -371,7 +381,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ledger => 'Ledger';
 
   @override
-  String get collectPayment => 'Collect payment (Bayad)';
+  String get collectPayment => 'Collect payment';
 
   @override
   String get adjustment => 'Adjustment';
@@ -383,7 +393,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get note => 'Note';
 
   @override
-  String get charge => 'Credit Purchase';
+  String get charge => 'Credit purchase';
 
   @override
   String get ledgerPayment => 'Payment';
@@ -395,7 +405,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get openingBalanceEntry => 'Opening balance';
 
   @override
-  String get expenses => 'Gastos';
+  String get expenses => 'Expenses';
 
   @override
   String get addExpense => 'Add expense';
@@ -458,7 +468,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reports => 'Reports';
 
   @override
-  String get dashboard => 'Kita';
+  String get dashboard => 'Earnings';
 
   @override
   String get netSales => 'Sales (net)';
@@ -473,7 +483,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get returns => 'Returns';
 
   @override
-  String get cogs => 'Cost of goods sold';
+  String get cogs => 'Cost of items sold';
 
   @override
   String get grossProfit => 'Gross profit';
@@ -494,7 +504,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cashCollected => 'Cash collected';
 
   @override
-  String get receivables => 'Receivables (utang)';
+  String get receivables => 'Owed to you (credit)';
 
   @override
   String get inventoryValue => 'Inventory value';
@@ -575,7 +585,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupPrivateWarning =>
-      'Backups contain customer names and utang balances in plain form. Keep the file private.';
+      'Backups contain customer names and credit balances in plain form. Keep the file private.';
 
   @override
   String get backup => 'Backup & restore';
@@ -620,28 +630,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get next => 'Next';
 
   @override
-  String get getStarted => 'Get Started';
+  String get getStarted => 'Get started';
 
   @override
-  String get introTitle1 => 'Manage Your Tindahan Easily';
+  String get introTitle1 => 'Run your store with ease';
 
   @override
   String get introBody1 =>
-      'Handle sales, inventory, utang, and more — all in one app.';
+      'Handle sales, stock, credit and more, all in one app.';
 
   @override
-  String get introTitle2 => 'Track Sales and Inventory';
+  String get introTitle2 => 'Track sales and stock';
 
   @override
   String get introBody2 =>
       'Know what\'s selling, what\'s low, and when to restock.';
 
   @override
-  String get introTitle3 => 'Manage Utang with Ease';
+  String get introTitle3 => 'Keep track of credit';
 
   @override
   String get introBody3 =>
-      'Record credit purchases, accept payments, and keep customer balances up to date.';
+      'Record what customers buy on credit, take payments, and always know who owes what.';
 
   @override
   String introPage(int current, int total) {
@@ -652,13 +662,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setupSubtitle => 'A few details and you\'re ready to sell.';
 
   @override
-  String get featureSellFaster => 'Sell Faster';
+  String get featureSellFaster => 'Sell faster';
 
   @override
-  String get featureTrackInventory => 'Track Inventory';
+  String get featureTrackInventory => 'Track inventory';
 
   @override
-  String get featureManageUtang => 'Manage Utang';
+  String get featureManageUtang => 'Manage credit';
 
   @override
   String get quickAccess => 'Quick access';
@@ -670,10 +680,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lowStockAlerts => 'Stock alerts';
 
   @override
-  String get utangTitle => 'Utang (Customer Credit)';
+  String get utangTitle => 'Credit';
 
   @override
-  String get utangSubtitle => 'Manage customer credit and payments';
+  String get utangSubtitle => 'Who owes you, and how much';
 
   @override
   String get searchCustomer => 'Search customer…';
@@ -711,31 +721,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noCustomersMatch => 'No customers match your search';
 
   @override
-  String get customerAccount => 'Customer Account';
+  String get customerAccount => 'Customer account';
 
   @override
-  String get totalPurchases => 'Total Purchases';
+  String get totalPurchases => 'Total purchases';
 
   @override
-  String get totalPayments => 'Total Payments';
+  String get totalPayments => 'Total payments';
 
   @override
-  String get availableCredit => 'Available Credit';
+  String get availableCredit => 'Available credit';
 
   @override
-  String get recordPurchase => 'Record Purchase';
+  String get recordPurchase => 'Record purchase';
 
   @override
-  String get recordPayment => 'Record Payment';
+  String get recordPayment => 'Record payment';
 
   @override
   String get statement => 'Statement';
 
   @override
-  String get transactionHistory => 'Transaction History';
+  String get transactionHistory => 'Transaction history';
 
   @override
-  String get currentBalance => 'Current Balance';
+  String get currentBalance => 'Current balance';
 
   @override
   String get filterPurchases => 'Purchases';
@@ -755,28 +765,28 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get phoneNumber => 'Phone Number';
+  String get phoneNumber => 'Phone number';
 
   @override
-  String get fullName => 'Full Name';
+  String get fullName => 'Full name';
 
   @override
-  String get notesOptional => 'Notes (Optional)';
+  String get notesOptional => 'Notes (optional)';
 
   @override
-  String get recordCreditPurchase => 'Record Credit Purchase';
+  String get recordCreditPurchase => 'Record credit purchase';
 
   @override
-  String get addItems => 'Add Items';
+  String get addItems => 'Add items';
 
   @override
   String get searchProduct => 'Search product…';
 
   @override
-  String get totalUtang => 'Total (Utang)';
+  String get totalUtang => 'Total on credit';
 
   @override
-  String get saveCreditPurchase => 'Save Credit Purchase';
+  String get saveCreditPurchase => 'Save credit purchase';
 
   @override
   String get noItemsYet => 'Search and tap a product to add it.';
@@ -796,22 +806,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get decrease => 'Decrease';
 
   @override
-  String get noCreditMethod => 'Utang payment method is not available.';
+  String get noCreditMethod => 'The credit payment method is not available.';
 
   @override
-  String get paymentAmount => 'Payment Amount';
+  String get paymentAmount => 'Payment amount';
 
   @override
   String get payFullBalance => 'Pay full balance';
 
   @override
-  String get previousBalance => 'Previous Balance';
+  String get previousBalance => 'Previous balance';
 
   @override
-  String get remainingBalance => 'Remaining Balance';
+  String get remainingBalance => 'Remaining balance';
 
   @override
-  String get savePayment => 'Save Payment';
+  String get savePayment => 'Save payment';
 
   @override
   String get paymentSaved => 'Payment saved';
@@ -827,7 +837,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noBalanceToCollect => 'This customer has no outstanding balance.';
 
   @override
-  String get customerStatement => 'Customer Statement';
+  String get customerStatement => 'Customer statement';
 
   @override
   String get dateRange => 'Date range';
@@ -845,7 +855,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get closingBalance => 'Closing balance';
 
   @override
-  String get changeDue => 'Change (sukli)';
+  String get changeDue => 'Change';
 
   @override
   String get amountShort => 'Amount short';
@@ -860,23 +870,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get selectedMethod => 'Selected';
 
   @override
-  String get creditLimitLabel => 'Credit Limit';
+  String get creditLimitLabel => 'Credit limit';
 
   @override
-  String get newBalance => 'New Balance';
+  String get newBalance => 'New balance';
 
   @override
   String get statementOpening => 'Opening balance';
 
   @override
-  String get pricingSection => 'Pricing & Profit Settings';
+  String get pricingSection => 'Pricing and profit';
 
   @override
-  String get defaultProfitPercent => 'Default Profit Percentage';
+  String get defaultProfitPercent => 'Default profit percentage';
 
   @override
   String get defaultProfitHint =>
-      'This percentage is used to calculate the suggested selling price of your products based on their purchase cost.';
+      'Used to suggest a selling price from each product\'s cost.';
 
   @override
   String get pricingExample => 'Example';
@@ -929,7 +939,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get suggestedPriceNeedsCost =>
-      'Enter the purchase cost to get a suggested price';
+      'Enter the cost to get a suggested price';
 
   @override
   String get exportPdf => 'Export PDF';
@@ -952,7 +962,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get discount => 'Discount';
 
   @override
-  String get bannerSubtitle => 'Manage sales, inventory, utang, and more.';
+  String get bannerSubtitle => 'Manage sales, stock, credit and more.';
 
   @override
   String get productsSubtitle => 'Manage products, prices, and stock';
@@ -961,7 +971,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noProductsMatch => 'No products match';
 
   @override
-  String get currentOrder => 'Current Order';
+  String get currentOrder => 'Current order';
 
   @override
   String get orderEmpty => 'No items yet. Tap a product to add it.';
@@ -1009,4 +1019,167 @@ class AppLocalizationsEn extends AppLocalizations {
   String noProductForBarcode(String code) {
     return 'No product with barcode $code';
   }
+
+  @override
+  String get discardChangesTitle => 'Discard changes?';
+
+  @override
+  String get discardChangesMessage => 'What you entered here will be lost.';
+
+  @override
+  String get discard => 'Discard';
+
+  @override
+  String get keepEditing => 'Keep editing';
+
+  @override
+  String get moreDetails => 'More details';
+
+  @override
+  String get moreDetailsHint =>
+      'Category, SKU, unit, profit %, stock alert, packs';
+
+  @override
+  String get referenceCostQtyHint =>
+      'Bought as a pack? Enter the pack cost above and the number of pieces here.';
+
+  @override
+  String get openingStockCostHint => 'Leave blank to use cost × stock';
+
+  @override
+  String get unitNone => 'Not sold another way';
+
+  @override
+  String get extraUnitPick => 'Unit';
+
+  @override
+  String get fixFieldsAbove => 'Check the highlighted fields';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get cartCleared => 'Order cleared';
+
+  @override
+  String get gettingStartedTitle => 'Get your store ready';
+
+  @override
+  String get gettingStartedSubtitle => 'Two steps to your first sale.';
+
+  @override
+  String get stepAddProduct => 'Add your first product';
+
+  @override
+  String get stepAddProductHint =>
+      'Name, cost and price are enough to start selling.';
+
+  @override
+  String get stepFirstSale => 'Make your first sale';
+
+  @override
+  String get stepFirstSaleHint => 'Open Sell, tap a product, then Checkout.';
+
+  @override
+  String get stepAddCustomer => 'Add a customer who buys on credit';
+
+  @override
+  String get stepAddCustomerHint =>
+      'Optional. Track who owes you and how much.';
+
+  @override
+  String get stepDone => 'Done';
+
+  @override
+  String get noProductsToSell =>
+      'Add products first, then they show up here to sell.';
+
+  @override
+  String get retry => 'Try again';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get languageSystem => 'Same as phone';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languageFilipino => 'Filipino';
+
+  @override
+  String get seeFullReport => 'See full report';
+
+  @override
+  String salesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sales',
+      one: '1 sale',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String grossProfitLine(String amount) {
+    return 'Gross profit $amount';
+  }
+
+  @override
+  String get reportSales => 'Sales';
+
+  @override
+  String get reportProfit => 'Profit';
+
+  @override
+  String get reportMoney => 'Money and stock';
+
+  @override
+  String get saleSavedTitle => 'Sale saved';
+
+  @override
+  String receiptNumber(String receipt) {
+    return 'Receipt $receipt';
+  }
+
+  @override
+  String get giveChange => 'Give change';
+
+  @override
+  String get newSale => 'New sale';
+
+  @override
+  String get viewReceipt => 'View receipt';
+
+  @override
+  String get noChangeDue => 'Exact amount, no change';
+
+  @override
+  String get product => 'Product';
+
+  @override
+  String itemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get appearance => 'Appearance';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get returnDisposition => 'Returned item goes';
 }

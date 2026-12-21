@@ -11,6 +11,7 @@ import '../../../core/time/manila_time.dart';
 import '../../../core/widgets/brand.dart';
 import '../../../core/widgets/money_text.dart';
 import '../../../core/widgets/pin_gate.dart';
+import '../../../core/widgets/app_components.dart';
 import '../../../core/widgets/ui_helpers.dart';
 
 class CashScreen extends ConsumerWidget {
@@ -30,39 +31,43 @@ class CashScreen extends ConsumerWidget {
     final note = TextEditingController();
     final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(title),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: amount,
-              autofocus: true,
-              decoration: InputDecoration(
-                labelText: signed ? '${l.amount} (+/-)' : l.amount,
-                prefixText: '₱ ',
+      builder: (ctx) => ControllersGuard(
+        controllers: [amount, note],
+        child: AlertDialog(
+          title: Text(title),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: amount,
+                autofocus: true,
+                decoration: InputDecoration(
+                  labelText: signed ? '${l.amount} (+/-)' : l.amount,
+                  prefixIcon: const PesoPrefix(),
+                  prefixIconConstraints: PesoPrefix.constraints,
+                ),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
               ),
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
+              const SizedBox(height: 8),
+              TextField(
+                controller: note,
+                decoration: InputDecoration(labelText: l.note),
               ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(l.cancel),
             ),
-            const SizedBox(height: 8),
-            TextField(
-              controller: note,
-              decoration: InputDecoration(labelText: l.note),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(l.save),
             ),
           ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(l.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l.save),
-          ),
-        ],
       ),
     );
     if (ok == true && context.mounted) {
@@ -96,40 +101,44 @@ class CashScreen extends ConsumerWidget {
     final note = TextEditingController();
     final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l.closeDrawer),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text('${l.expectedCash}: ${Money(expected).format()}'),
-            const SizedBox(height: 8),
-            TextField(
-              controller: counted,
-              decoration: InputDecoration(
-                labelText: l.countedCash,
-                prefixText: '₱ ',
+      builder: (ctx) => ControllersGuard(
+        controllers: [counted, note],
+        child: AlertDialog(
+          title: Text(l.closeDrawer),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('${l.expectedCash}: ${Money(expected).format()}'),
+              const SizedBox(height: 8),
+              TextField(
+                controller: counted,
+                decoration: InputDecoration(
+                  labelText: l.countedCash,
+                  prefixIcon: const PesoPrefix(),
+                  prefixIconConstraints: PesoPrefix.constraints,
+                ),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
               ),
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
+              const SizedBox(height: 8),
+              TextField(
+                controller: note,
+                decoration: InputDecoration(labelText: l.note),
               ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(l.cancel),
             ),
-            const SizedBox(height: 8),
-            TextField(
-              controller: note,
-              decoration: InputDecoration(labelText: l.note),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(l.closeSession),
             ),
           ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(l.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l.closeSession),
-          ),
-        ],
       ),
     );
     if (ok == true && context.mounted) {

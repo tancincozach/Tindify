@@ -46,7 +46,11 @@ class _SaleDetailScreenState extends ConsumerState<SaleDetailScreen> {
       db.payments,
     )..where((t) => t.saleId.equals(widget.saleId))).get();
     final methods = await (db.select(db.paymentMethods)).get();
-    final methodById = {for (final m in methods) m.id: m.name};
+    if (!mounted) throw StateError('disposed');
+    final l = AppLocalizations.of(context);
+    final methodById = {
+      for (final m in methods) m.id: paymentMethodLabel(m, l),
+    };
     final returnedByItem = <String, int>{};
     for (final item in items) {
       returnedByItem[item.id] = await ref
@@ -127,7 +131,7 @@ class _SaleDetailScreenState extends ConsumerState<SaleDetailScreen> {
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String>(
                     initialValue: disposition,
-                    decoration: InputDecoration(labelText: l.receipt),
+                    decoration: InputDecoration(labelText: l.returnDisposition),
                     items: [
                       DropdownMenuItem(
                         value: 'RESTOCK',
@@ -148,7 +152,10 @@ class _SaleDetailScreenState extends ConsumerState<SaleDetailScreen> {
                     decoration: InputDecoration(labelText: l.refundMethod),
                     items: [
                       for (final m in methods)
-                        DropdownMenuItem(value: m.id, child: Text(m.name)),
+                        DropdownMenuItem(
+                          value: m.id,
+                          child: Text(paymentMethodLabel(m, l)),
+                        ),
                     ],
                     onChanged: (v) => setState(() => refundMethodId = v),
                   ),

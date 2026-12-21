@@ -7,6 +7,8 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import 'app/app.dart';
+import 'app/localization/locale_preference.dart';
+import 'app/theme/theme_preference.dart';
 import 'app/providers.dart';
 import 'app/router/app_router.dart';
 import 'app/theme/app_theme.dart';
@@ -64,12 +66,16 @@ Future<void> main() async {
     introStore: introStore,
   );
   final router = createRouter(notifier);
+  final localeCode = await LocalePreference.read();
+  final themeCode = await ThemePreference.read();
   await splashHold;
   runApp(
     ProviderScope(
       overrides: [
         databaseProvider.overrideWithValue(db),
         databaseFileProvider.overrideWithValue(file.path),
+        initialLocaleCodeProvider.overrideWithValue(localeCode),
+        initialThemeCodeProvider.overrideWithValue(themeCode),
       ],
       child: TindifyApp(router: router),
     ),

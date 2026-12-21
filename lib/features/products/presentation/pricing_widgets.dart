@@ -132,7 +132,7 @@ class SuggestedPriceHint extends StatelessWidget {
     }
     return Row(
       children: [
-        const Icon(
+        Icon(
           Icons.auto_awesome_outlined,
           size: 16,
           color: TindifyColors.tealDark,

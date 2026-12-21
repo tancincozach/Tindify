@@ -225,7 +225,10 @@ class AppShell extends StatelessWidget {
         if (!didPop) navigationShell.goBranch(0);
       },
       child: Scaffold(
-        body: navigationShell,
+        // Tabs get their own messenger so a snackbar lands in the tab's
+        // Scaffold and rises above its floating button and order panel,
+        // instead of in this shell where it covered them.
+        body: ScaffoldMessenger(child: navigationShell),
         bottomNavigationBar: NavigationBar(
           selectedIndex: navigationShell.currentIndex,
           onDestinationSelected: (index) => navigationShell.goBranch(

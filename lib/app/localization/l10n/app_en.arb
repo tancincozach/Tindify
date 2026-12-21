@@ -2,17 +2,17 @@
   "@@locale": "en",
   "appTitle": "Tindify",
   "tagline": "Your Store. Smarter.",
-  "navBenta": "Benta",
-  "navProdukto": "Produkto",
-  "navUtang": "Utang",
-  "navKita": "Kita",
+  "navBenta": "Sell",
+  "navProdukto": "Products",
+  "navUtang": "Credit",
+  "navKita": "Earnings",
   "navMore": "More",
   "onboardingTitle": "Set up your store",
   "storeName": "Store name",
   "ownerName": "Owner name",
   "address": "Address (optional)",
-  "openingCash": "Opening cash",
-  "lowStockThreshold": "Default low-stock threshold",
+  "openingCash": "Cash in the drawer now",
+  "lowStockThreshold": "Warn me when a product's stock falls to",
   "startUsingTindify": "Start using Tindify",
   "requiredField": "This field is required",
   "invalidAmount": "Enter a valid amount",
@@ -32,34 +32,34 @@
   "addProduct": "Add product",
   "edit": "Edit",
   "editProduct": "Edit product",
-  "editCustomer": "Edit Customer",
+  "editCustomer": "Edit customer",
   "addCategory": "Add category",
   "productName": "Product name",
   "category": "Category",
   "noCategory": "No category",
   "sku": "SKU (optional)",
   "baseUnit": "Base unit",
-  "basePrice": "Selling price (base unit)",
+  "basePrice": "Selling price per {unit}",
   "barcode": "Barcode (optional)",
   "shareReceipt": "Share receipt",
-  "referenceCost": "Reference cost (puhunan)",
-  "referenceCostQty": "Reference cost base quantity",
-  "lowStockForProduct": "Low-stock threshold (optional)",
-  "openingStockQty": "Opening stock (base units)",
-  "openingStockCost": "Opening stock total cost",
-  "extraUnit": "Extra unit",
-  "unitFactor": "Factor (base units per unit)",
+  "referenceCost": "Cost per {unit}",
+  "referenceCostQty": "Quantity this cost covers ({unit})",
+  "lowStockForProduct": "Warn me when stock falls to",
+  "openingStockQty": "Stock on hand ({unit})",
+  "openingStockCost": "Total cost of stock on hand",
+  "extraUnit": "Also sold as (pack, box…)",
+  "unitFactor": "Quantity in one pack ({unit})",
   "unitPrice": "Price per unit",
   "allowsFraction": "Allows fraction",
   "defaultSaleUnit": "Default sale unit",
   "noProducts": "No products yet",
-  "inventory": "Imbentaryo",
+  "inventory": "Inventory",
   "suppliers": "Suppliers",
   "units": "Units",
   "addUnit": "Add unit",
   "unitSymbol": "Symbol",
   "rebuildCaches": "Rebuild caches",
-  "rebuildCachesHint": "Recalculate stock, inventory value and utang balances from their ledgers",
+  "rebuildCachesHint": "Recalculate stock, inventory value and credit balances from their ledgers",
   "rebuildDone": "Caches rebuilt from ledgers",
   "addSupplier": "Add supplier",
   "supplier": "Supplier",
@@ -69,14 +69,14 @@
   "reason": "Reason",
   "quantity": "Quantity",
   "totalCost": "Total cost",
-  "paymentMethod": "Payment Method",
+  "paymentMethod": "Payment method",
   "supplierRef": "Supplier / reference (optional)",
   "movements": "Movements",
   "lowStock": "Low stock",
   "outOfStock": "Out of stock",
   "inStock": "In stock",
   "onHand": "On hand",
-  "pos": "Benta",
+  "pos": "Sell",
   "cart": "Cart",
   "cartEmpty": "Cart is empty",
   "clearCart": "Clear cart",
@@ -92,7 +92,7 @@
   "completeSale": "Complete sale",
   "customer": "Customer",
   "walkIn": "Walk-in",
-  "utang": "Utang",
+  "utang": "Credit",
   "cash": "Cash",
   "saleComplete": "Sale {receipt} saved",
   "@saleComplete": {
@@ -118,23 +118,23 @@
   "confirmReturn": "Confirm return",
   "returnedQty": "Returned quantity",
   "customers": "Customers",
-  "addCustomer": "Add Customer",
+  "addCustomer": "Add customer",
   "customerName": "Customer name",
   "contact": "Contact (optional)",
-  "creditLimit": "Credit Limit",
-  "openingBalance": "Opening Utang Balance",
+  "creditLimit": "Credit limit",
+  "openingBalance": "Balance they already owe",
   "balance": "Balance",
   "noCustomers": "No customers yet",
   "ledger": "Ledger",
-  "collectPayment": "Collect payment (Bayad)",
+  "collectPayment": "Collect payment",
   "adjustment": "Adjustment",
   "amount": "Amount",
   "note": "Note",
-  "charge": "Credit Purchase",
+  "charge": "Credit purchase",
   "ledgerPayment": "Payment",
   "returnEntry": "Return",
   "openingBalanceEntry": "Opening balance",
-  "expenses": "Gastos",
+  "expenses": "Expenses",
   "addExpense": "Add expense",
   "description": "Description",
   "voidExpense": "Void expense",
@@ -155,19 +155,19 @@
   "closedSessions": "Closed sessions",
   "autoOpened": "A new cash session was opened automatically",
   "reports": "Reports",
-  "dashboard": "Kita",
+  "dashboard": "Earnings",
   "netSales": "Sales (net)",
   "grossSales": "Gross sales",
   "discounts": "Discounts",
   "returns": "Returns",
-  "cogs": "Cost of goods sold",
+  "cogs": "Cost of items sold",
   "grossProfit": "Gross profit",
   "operatingExpenses": "Operating expenses",
   "inventoryLosses": "Inventory losses",
   "estimatedNetProfit": "Estimated net profit",
   "transactions": "Transactions",
   "cashCollected": "Cash collected",
-  "receivables": "Receivables (utang)",
+  "receivables": "Owed to you (credit)",
   "inventoryValue": "Inventory value",
   "bestSellers": "Best sellers",
   "day": "Today",
@@ -202,7 +202,7 @@
   "restoreStaged": "Backup accepted. Restart the app to apply the restored data.",
   "exportBackupDone": "Backup exported",
   "restoreInvalid": "Invalid backup file",
-  "backupPrivateWarning": "Backups contain customer names and utang balances in plain form. Keep the file private.",
+  "backupPrivateWarning": "Backups contain customer names and credit balances in plain form. Keep the file private.",
   "backup": "Backup & restore",
   "exportBackup": "Export backup",
   "exportCsv": "Export CSV",
@@ -217,13 +217,13 @@
   "errorGeneric": "Something went wrong. Please try again.",
   "skip": "Skip",
   "next": "Next",
-  "getStarted": "Get Started",
-  "introTitle1": "Manage Your Tindahan Easily",
-  "introBody1": "Handle sales, inventory, utang, and more — all in one app.",
-  "introTitle2": "Track Sales and Inventory",
+  "getStarted": "Get started",
+  "introTitle1": "Run your store with ease",
+  "introBody1": "Handle sales, stock, credit and more, all in one app.",
+  "introTitle2": "Track sales and stock",
   "introBody2": "Know what's selling, what's low, and when to restock.",
-  "introTitle3": "Manage Utang with Ease",
-  "introBody3": "Record credit purchases, accept payments, and keep customer balances up to date.",
+  "introTitle3": "Keep track of credit",
+  "introBody3": "Record what customers buy on credit, take payments, and always know who owes what.",
   "introPage": "Page {current} of {total}",
   "@introPage": {
     "placeholders": {
@@ -236,14 +236,14 @@
     }
   },
   "setupSubtitle": "A few details and you're ready to sell.",
-  "featureSellFaster": "Sell Faster",
-  "featureTrackInventory": "Track Inventory",
-  "featureManageUtang": "Manage Utang",
+  "featureSellFaster": "Sell faster",
+  "featureTrackInventory": "Track inventory",
+  "featureManageUtang": "Manage credit",
   "quickAccess": "Quick access",
   "todaysSummary": "Summary",
   "lowStockAlerts": "Stock alerts",
-  "utangTitle": "Utang (Customer Credit)",
-  "utangSubtitle": "Manage customer credit and payments",
+  "utangTitle": "Credit",
+  "utangSubtitle": "Who owes you, and how much",
   "searchCustomer": "Search customer…",
   "filterAll": "All ({count})",
   "@filterAll": {
@@ -281,15 +281,15 @@
   "settled": "Settled",
   "outstanding": "Outstanding",
   "noCustomersMatch": "No customers match your search",
-  "customerAccount": "Customer Account",
-  "totalPurchases": "Total Purchases",
-  "totalPayments": "Total Payments",
-  "availableCredit": "Available Credit",
-  "recordPurchase": "Record Purchase",
-  "recordPayment": "Record Payment",
+  "customerAccount": "Customer account",
+  "totalPurchases": "Total purchases",
+  "totalPayments": "Total payments",
+  "availableCredit": "Available credit",
+  "recordPurchase": "Record purchase",
+  "recordPayment": "Record payment",
   "statement": "Statement",
-  "transactionHistory": "Transaction History",
-  "currentBalance": "Current Balance",
+  "transactionHistory": "Transaction history",
+  "currentBalance": "Current balance",
   "filterPurchases": "Purchases",
   "filterPayments": "Payments",
   "itemsSummary": "{count, plural, =1{1 item} other{{count} items}} ({names})",
@@ -303,14 +303,14 @@
       }
     }
   },
-  "phoneNumber": "Phone Number",
-  "fullName": "Full Name",
-  "notesOptional": "Notes (Optional)",
-  "recordCreditPurchase": "Record Credit Purchase",
-  "addItems": "Add Items",
+  "phoneNumber": "Phone number",
+  "fullName": "Full name",
+  "notesOptional": "Notes (optional)",
+  "recordCreditPurchase": "Record credit purchase",
+  "addItems": "Add items",
   "searchProduct": "Search product…",
-  "totalUtang": "Total (Utang)",
-  "saveCreditPurchase": "Save Credit Purchase",
+  "totalUtang": "Total on credit",
+  "saveCreditPurchase": "Save credit purchase",
   "noItemsYet": "Search and tap a product to add it.",
   "creditPurchaseSaved": "Credit purchase {receipt} saved",
   "@creditPurchaseSaved": {
@@ -323,33 +323,33 @@
   "remove": "Remove",
   "increase": "Increase",
   "decrease": "Decrease",
-  "noCreditMethod": "Utang payment method is not available.",
-  "paymentAmount": "Payment Amount",
+  "noCreditMethod": "The credit payment method is not available.",
+  "paymentAmount": "Payment amount",
   "payFullBalance": "Pay full balance",
-  "previousBalance": "Previous Balance",
-  "remainingBalance": "Remaining Balance",
-  "savePayment": "Save Payment",
+  "previousBalance": "Previous balance",
+  "remainingBalance": "Remaining balance",
+  "savePayment": "Save payment",
   "paymentSaved": "Payment saved",
   "amountExceedsBalance": "Amount is more than the outstanding balance",
   "amountMustBePositive": "Enter an amount greater than zero",
   "noBalanceToCollect": "This customer has no outstanding balance.",
-  "customerStatement": "Customer Statement",
+  "customerStatement": "Customer statement",
   "dateRange": "Date range",
   "dateLabel": "Date",
   "shareStatement": "Share",
   "noTransactionsInRange": "No transactions in this period",
   "closingBalance": "Closing balance",
-  "changeDue": "Change (sukli)",
+  "changeDue": "Change",
   "amountShort": "Amount short",
   "tapToAddHint": "Tap to add one · long-press to enter quantity",
   "customerSaved": "Customer saved",
   "selectedMethod": "Selected",
-  "creditLimitLabel": "Credit Limit",
-  "newBalance": "New Balance",
+  "creditLimitLabel": "Credit limit",
+  "newBalance": "New balance",
   "statementOpening": "Opening balance",
-  "pricingSection": "Pricing & Profit Settings",
-  "defaultProfitPercent": "Default Profit Percentage",
-  "defaultProfitHint": "This percentage is used to calculate the suggested selling price of your products based on their purchase cost.",
+  "pricingSection": "Pricing and profit",
+  "defaultProfitPercent": "Default profit percentage",
+  "defaultProfitHint": "Used to suggest a selling price from each product's cost.",
   "pricingExample": "Example",
   "purchaseCost": "Purchase cost",
   "profitPercentage": "Profit percentage",
@@ -385,7 +385,7 @@
       }
     }
   },
-  "suggestedPriceNeedsCost": "Enter the purchase cost to get a suggested price",
+  "suggestedPriceNeedsCost": "Enter the cost to get a suggested price",
   "exportPdf": "Export PDF",
   "date": "Date",
   "required": "Required",
@@ -393,18 +393,26 @@
   "availableAmount": "Available: {amount}",
   "@availableAmount": {
     "placeholders": {
-      "amount": {"type": "String"}
+      "amount": {
+        "type": "String"
+      }
     }
   },
   "discount": "Discount",
-  "bannerSubtitle": "Manage sales, inventory, utang, and more.",
+  "bannerSubtitle": "Manage sales, stock, credit and more.",
   "productsSubtitle": "Manage products, prices, and stock",
   "noProductsMatch": "No products match",
-  "currentOrder": "Current Order",
+  "currentOrder": "Current order",
   "orderEmpty": "No items yet. Tap a product to add it.",
   "addDiscount": "Add discount",
   "discountAmount": "Discount: {amount}",
-  "@discountAmount": {"placeholders": {"amount": {"type": "String"}}},
+  "@discountAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "showOrder": "Show order",
   "hideOrder": "Hide order",
   "splitPayment": "Split payment",
@@ -416,5 +424,120 @@
   "cameraPermissionDenied": "Camera access is off. Allow it in Settings to scan barcodes.",
   "cameraUnavailable": "The camera could not start.",
   "noProductForBarcode": "No product with barcode {code}",
-  "@noProductForBarcode": {"placeholders": {"code": {"type": "String"}}}
+  "@noProductForBarcode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "discardChangesTitle": "Discard changes?",
+  "discardChangesMessage": "What you entered here will be lost.",
+  "discard": "Discard",
+  "keepEditing": "Keep editing",
+  "moreDetails": "More details",
+  "moreDetailsHint": "Category, SKU, unit, profit %, stock alert, packs",
+  "referenceCostQtyHint": "Bought as a pack? Enter the pack cost above and the number of pieces here.",
+  "openingStockCostHint": "Leave blank to use cost × stock",
+  "unitNone": "Not sold another way",
+  "extraUnitPick": "Unit",
+  "fixFieldsAbove": "Check the highlighted fields",
+  "@referenceCost": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "@referenceCostQty": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "@basePrice": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "@openingStockQty": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "@unitFactor": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "undo": "Undo",
+  "cartCleared": "Order cleared",
+  "gettingStartedTitle": "Get your store ready",
+  "gettingStartedSubtitle": "Two steps to your first sale.",
+  "stepAddProduct": "Add your first product",
+  "stepAddProductHint": "Name, cost and price are enough to start selling.",
+  "stepFirstSale": "Make your first sale",
+  "stepFirstSaleHint": "Open Sell, tap a product, then Checkout.",
+  "stepAddCustomer": "Add a customer who buys on credit",
+  "stepAddCustomerHint": "Optional. Track who owes you and how much.",
+  "stepDone": "Done",
+  "noProductsToSell": "Add products first, then they show up here to sell.",
+  "retry": "Try again",
+  "language": "Language",
+  "languageSystem": "Same as phone",
+  "languageEnglish": "English",
+  "languageFilipino": "Filipino",
+  "seeFullReport": "See full report",
+  "salesCount": "{count, plural, =1{1 sale} other{{count} sales}}",
+  "grossProfitLine": "Gross profit {amount}",
+  "reportSales": "Sales",
+  "reportProfit": "Profit",
+  "reportMoney": "Money and stock",
+  "@salesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@grossProfitLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "saleSavedTitle": "Sale saved",
+  "receiptNumber": "Receipt {receipt}",
+  "giveChange": "Give change",
+  "newSale": "New sale",
+  "viewReceipt": "View receipt",
+  "noChangeDue": "Exact amount, no change",
+  "@receiptNumber": {
+    "placeholders": {
+      "receipt": {
+        "type": "String"
+      }
+    }
+  },
+  "product": "Product",
+  "itemCount": "{count, plural, =1{1 item} other{{count} items}}",
+  "@itemCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "appearance": "Appearance",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "returnDisposition": "Returned item goes"
 }

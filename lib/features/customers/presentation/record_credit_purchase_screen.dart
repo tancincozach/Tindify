@@ -155,145 +155,148 @@ class _RecordCreditPurchaseScreenState
         final limit = customer?.creditLimitCentavos;
         final newBalance = balance + total;
         final overLimit = limit != null && newBalance > limit;
-        return Scaffold(
-          appBar: BrandAppBar(title: Text(l.recordCreditPurchase)),
-          body: customer == null || !_methodsLoaded
-              ? const Center(child: CircularProgressIndicator())
-              : _creditMethod == null
-              ? EmptyState(icon: Icons.block, message: l.noCreditMethod)
-              : ListView(
-                  padding: const EdgeInsets.all(Spacing.md),
-                  children: [
-                    CustomerBalanceHeader(
-                      name: customer.name,
-                      balanceCentavos: balance,
-                      label: l.outstanding,
-                    ),
-                    FieldLabel(l.addItems),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: AppSearchField(
-                            controller: _search,
-                            hint: l.searchProduct,
-                            onChanged: (_) => setState(() {}),
-                          ),
-                        ),
-                        const SizedBox(width: Spacing.xs),
-                        ScanBarcodeButton(onScanned: _onScanned),
-                      ],
-                    ),
-                    // Suggestions while searching, or to start an empty cart;
-                    // once items are in, the cart takes the space.
-                    // Kept mounted (only hidden) so its product stream is listened to
-                    // once; remounting would re-listen a single-use stream.
-                    Visibility(
-                      visible:
-                          _search.text.trim().isNotEmpty || _entries.isEmpty,
-                      maintainState: true,
-                      child: Padding(
-                        padding: const EdgeInsets.only(top: Spacing.xs),
-                        child: _ProductPicker(
-                          units: _units,
-                          query: _search.text,
-                          onTap: (u) {
-                            if (u.allowsFraction) {
-                              _promptAdd(u);
-                            } else {
-                              _changed(() => addOneUnit(_entries, u));
-                            }
-                            _search.clear();
-                            FocusScope.of(context).unfocus();
-                          },
-                          onLongPress: _promptAdd,
-                        ),
+        return UnsavedChangesGuard(
+          dirty:
+              !_saving && (_entries.isNotEmpty || _note.text.trim().isNotEmpty),
+          child: Scaffold(
+            appBar: BrandAppBar(title: Text(l.recordCreditPurchase)),
+            body: customer == null || !_methodsLoaded
+                ? const Center(child: CircularProgressIndicator())
+                : _creditMethod == null
+                ? EmptyState(icon: Icons.block, message: l.noCreditMethod)
+                : ListView(
+                    padding: const EdgeInsets.all(Spacing.md),
+                    children: [
+                      CustomerBalanceHeader(
+                        name: customer.name,
+                        balanceCentavos: balance,
+                        label: l.outstanding,
                       ),
-                    ),
-                    if (_entries.isNotEmpty) ...[
-                      const SizedBox(height: Spacing.sm),
-                      for (var i = 0; i < _entries.length; i++) ...[
-                        if (i > 0) const Divider(),
-                        _CartLine(
-                          entry: _entries[i],
-                          onDecrement: () =>
-                              _changed(() => stepEntry(_entries, i, -1)),
-                          onIncrement: () =>
-                              _changed(() => stepEntry(_entries, i, 1)),
-                          onRemove: () => _changed(() => _entries.removeAt(i)),
-                        ),
-                      ],
-                    ],
-                    FieldLabel(
-                      l.notesOptional,
-                      child: TextField(
-                        controller: _note,
-                        textCapitalization: TextCapitalization.sentences,
-                      ),
-                    ),
-                    const SizedBox(height: Spacing.lg),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: Spacing.md,
-                        vertical: Spacing.xs,
-                      ),
-                      decoration: BoxDecoration(
-                        color: TindifyColors.surfaceAlt,
-                        borderRadius: BorderRadius.circular(Radii.input),
-                      ),
-                      child: Column(
+                      FieldLabel(l.addItems),
+                      Row(
                         children: [
-                          _Row(
-                            icon: Icons.receipt_outlined,
-                            label: l.subtotal,
-                            centavos: pricing?.grossCentavos ?? 0,
+                          Expanded(
+                            child: AppSearchField(
+                              controller: _search,
+                              hint: l.searchProduct,
+                              onChanged: (_) => setState(() {}),
+                            ),
                           ),
-                          _Row(
-                            icon: Icons.discount_outlined,
-                            label: l.discount,
-                            centavos:
-                                (pricing?.lineDiscountCentavos ?? 0) +
-                                (pricing?.orderDiscountCentavos ?? 0),
+                          const SizedBox(width: Spacing.xs),
+                          ScanBarcodeButton(onScanned: _onScanned),
+                        ],
+                      ),
+                      // Suggestions while searching, or to start an empty cart;
+                      // once items are in, the cart takes the space.
+                      // Kept mounted (only hidden) so its product stream is listened to
+                      // once; remounting would re-listen a single-use stream.
+                      Visibility(
+                        visible:
+                            _search.text.trim().isNotEmpty || _entries.isEmpty,
+                        maintainState: true,
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: Spacing.xs),
+                          child: _ProductPicker(
+                            units: _units,
+                            query: _search.text,
+                            onTap: (u) {
+                              if (u.allowsFraction) {
+                                _promptAdd(u);
+                              } else {
+                                _changed(() => addOneUnit(_entries, u));
+                              }
+                              _search.clear();
+                              FocusScope.of(context).unfocus();
+                            },
+                            onLongPress: _promptAdd,
+                          ),
+                        ),
+                      ),
+                      if (_entries.isNotEmpty) ...[
+                        const SizedBox(height: Spacing.sm),
+                        for (var i = 0; i < _entries.length; i++) ...[
+                          if (i > 0) const Divider(),
+                          _CartLine(
+                            entry: _entries[i],
+                            onDecrement: () =>
+                                _changed(() => stepEntry(_entries, i, -1)),
+                            onIncrement: () =>
+                                _changed(() => stepEntry(_entries, i, 1)),
+                            onRemove: () =>
+                                _changed(() => _entries.removeAt(i)),
+                          ),
+                        ],
+                      ],
+                      FieldLabel(
+                        l.notesOptional,
+                        child: TextField(
+                          controller: _note,
+                          onChanged: (_) => setState(() {}),
+                          textCapitalization: TextCapitalization.sentences,
+                        ),
+                      ),
+                      const SizedBox(height: Spacing.lg),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: Spacing.md,
+                          vertical: Spacing.xs,
+                        ),
+                        decoration: BoxDecoration(
+                          color: TindifyColors.surfaceAlt,
+                          borderRadius: BorderRadius.circular(Radii.input),
+                        ),
+                        child: Column(
+                          children: [
+                            _Row(
+                              icon: Icons.receipt_outlined,
+                              label: l.subtotal,
+                              centavos: pricing?.grossCentavos ?? 0,
+                            ),
+                            _Row(
+                              icon: Icons.discount_outlined,
+                              label: l.discount,
+                              centavos:
+                                  (pricing?.lineDiscountCentavos ?? 0) +
+                                  (pricing?.orderDiscountCentavos ?? 0),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: Spacing.xs),
+                      TotalBar(
+                        label: l.totalUtang,
+                        centavos: total,
+                        tone: StatusTone.info,
+                        valueColor: TindifyColors.dangerText,
+                        large: true,
+                      ),
+                      const SizedBox(height: Spacing.xs),
+                      Row(
+                        children: [
+                          if (overLimit)
+                            Expanded(
+                              child: Align(
+                                alignment: Alignment.centerLeft,
+                                child: StatusBadge(
+                                  label: l.creditLimitConfirm,
+                                  tone: StatusTone.warning,
+                                ),
+                              ),
+                            )
+                          else
+                            const Spacer(),
+                          Text(
+                            '${l.newBalance}: ${Money(newBalance).format()}',
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: TindifyColors.dangerText,
+                            ),
                           ),
                         ],
                       ),
-                    ),
-                    const SizedBox(height: Spacing.xs),
-                    TotalBar(
-                      label: l.totalUtang,
-                      centavos: total,
-                      tone: StatusTone.info,
-                      valueColor: TindifyColors.dangerText,
-                      large: true,
-                    ),
-                    const SizedBox(height: Spacing.xs),
-                    Row(
-                      children: [
-                        if (overLimit)
-                          Expanded(
-                            child: Align(
-                              alignment: Alignment.centerLeft,
-                              child: StatusBadge(
-                                label: l.creditLimitConfirm,
-                                tone: StatusTone.warning,
-                              ),
-                            ),
-                          )
-                        else
-                          const Spacer(),
-                        Text(
-                          '${l.newBalance}: ${Money(newBalance).format()}',
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: TindifyColors.dangerText,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-          bottomNavigationBar: SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(Spacing.md),
+                    ],
+                  ),
+            bottomNavigationBar: BottomActionBar(
               child: PrimaryButton(
                 icon: Icons.shopping_cart_outlined,
                 onPressed:
@@ -364,10 +367,7 @@ class _ProductPicker extends StatelessWidget {
                     children: [
                       MoneyText(u.priceCentavos),
                       const SizedBox(width: Spacing.xs),
-                      const Icon(
-                        Icons.add_circle,
-                        color: TindifyColors.tealDark,
-                      ),
+                      Icon(Icons.add_circle, color: TindifyColors.tealDark),
                     ],
                   ),
                   onTap: () => onTap(u),
@@ -409,7 +409,7 @@ class _CartLine extends StatelessWidget {
               color: TindifyColors.warningSoft,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.inventory_2_outlined,
               color: TindifyColors.warningText,
               size: 22,

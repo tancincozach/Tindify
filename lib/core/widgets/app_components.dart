@@ -100,7 +100,15 @@ extension StatusToneColors on StatusTone {
 /// Small pill with an icon and text, so status is never conveyed by colour
 /// alone.
 class StatusBadge extends StatelessWidget {
-  const StatusBadge({super.key, required this.label, required this.tone});
+  const StatusBadge({
+    super.key,
+    required this.label,
+    required this.tone,
+    this.showIcon = true,
+  });
+
+  /// Off for neutral counts, where a status glyph would imply a warning.
+  final bool showIcon;
 
   final String label;
   final StatusTone tone;
@@ -119,8 +127,10 @@ class StatusBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(tone.icon, size: 14, color: tone.foreground),
-          const SizedBox(width: Spacing.xxs),
+          if (showIcon) ...[
+            Icon(tone.icon, size: 14, color: tone.foreground),
+            const SizedBox(width: Spacing.xxs),
+          ],
           Text(
             label,
             style: Theme.of(context).textTheme.labelMedium
@@ -138,14 +148,14 @@ class InitialsAvatar extends StatelessWidget {
     super.key,
     required this.name,
     this.size = 44,
-    this.background = TindifyColors.tealSoft,
-    this.foreground = TindifyColors.tealDark,
+    this.background,
+    this.foreground,
   });
 
   final String name;
   final double size;
-  final Color background;
-  final Color foreground;
+  final Color? background;
+  final Color? foreground;
 
   static String initialsOf(String name) {
     final parts = name
@@ -168,14 +178,17 @@ class InitialsAvatar extends StatelessWidget {
         width: size,
         height: size,
         alignment: Alignment.center,
-        decoration: BoxDecoration(color: background, shape: BoxShape.circle),
+        decoration: BoxDecoration(
+          color: background ?? TindifyColors.tealSoft,
+          shape: BoxShape.circle,
+        ),
         child: Text(
           initialsOf(name),
           style: TextStyle(
             fontFamily: 'Poppins',
             fontSize: size * 0.36,
             fontWeight: FontWeight.w600,
-            color: foreground,
+            color: foreground ?? TindifyColors.tealDark,
           ),
         ),
       ),
@@ -274,7 +287,7 @@ class FeatureActionCard extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onTap,
-    this.color = TindifyColors.tealDark,
+    this.color,
     this.tinted = false,
     this.iconSize = 28,
   });
@@ -284,7 +297,7 @@ class FeatureActionCard extends StatelessWidget {
   final IconData icon;
   final String label;
   final VoidCallback? onTap;
-  final Color color;
+  final Color? color;
 
   /// Teal-washed tile with a teal border and label (account actions on the
   /// brand board) instead of the plain white card.
@@ -298,8 +311,10 @@ class FeatureActionCard extends StatelessWidget {
       excludeSemantics: true,
       child: AppCard(
         onTap: onTap,
-        color: tinted ? const Color(0xFFF2FBF9) : null,
-        borderColor: tinted ? const Color(0xFFB8E6DF) : null,
+        color: tinted ? TindifyColors.tealSoft : null,
+        borderColor: tinted
+            ? TindifyColors.tealDark.withValues(alpha: 0.35)
+            : null,
         padding: const EdgeInsets.symmetric(
           horizontal: Spacing.xs,
           vertical: Spacing.sm,
@@ -308,7 +323,7 @@ class FeatureActionCard extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, color: color, size: iconSize),
+            Icon(icon, color: color ?? TindifyColors.tealDark, size: iconSize),
             const SizedBox(height: Spacing.xs),
             WordFitText(
               label,
@@ -439,7 +454,7 @@ class EmptyState extends StatelessWidget {
           children: [
             Container(
               padding: const EdgeInsets.all(Spacing.md),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: TindifyColors.tealSoft,
                 shape: BoxShape.circle,
               ),
@@ -487,7 +502,7 @@ class AppSearchField extends StatelessWidget {
         prefixIcon: const Icon(Icons.search),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(Radii.input),
-          borderSide: const BorderSide(color: TindifyColors.border),
+          borderSide: BorderSide(color: TindifyColors.border),
         ),
       ),
     );
@@ -703,7 +718,7 @@ class FieldLabel extends StatelessWidget {
                   text: text,
                   children: [
                     if (requiredMark)
-                      const TextSpan(
+                      TextSpan(
                         text: ' *',
                         style: TextStyle(color: TindifyColors.dangerText),
                       ),
@@ -818,14 +833,14 @@ class ChoiceTile extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
-    this.iconColor = TindifyColors.navy,
+    this.iconColor,
   });
 
   final IconData icon;
   final String label;
   final bool selected;
   final VoidCallback? onTap;
-  final Color iconColor;
+  final Color? iconColor;
 
   @override
   Widget build(BuildContext context) {
@@ -856,7 +871,11 @@ class ChoiceTile extends StatelessWidget {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(icon, size: 28, color: iconColor),
+                    Icon(
+                      icon,
+                      size: 28,
+                      color: iconColor ?? TindifyColors.navy,
+                    ),
                     const SizedBox(height: Spacing.xxs),
                     Text(
                       label,
@@ -880,7 +899,7 @@ class ChoiceTile extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: TindifyColors.success,
                   shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: 2),
+                  border: Border.all(color: TindifyColors.surface, width: 2),
                 ),
                 child: const Icon(Icons.check, size: 13, color: Colors.white),
               ),
@@ -933,3 +952,116 @@ Color paymentMethodColor(String kind) => switch (kind) {
   'credit' => TindifyColors.warningText,
   _ => TindifyColors.navy,
 };
+
+/// Peso sign for money fields. A prefix icon, unlike `prefixText`, stays
+/// visible while the field is empty and unfocused, so a blank amount still
+/// reads as money.
+class PesoPrefix extends StatelessWidget {
+  const PesoPrefix({super.key});
+
+  static const constraints = BoxConstraints(minWidth: 40, minHeight: 48);
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      widthFactor: 1,
+      child: Padding(
+        padding: const EdgeInsets.only(left: Spacing.md, right: Spacing.xxs),
+        child: Text(
+          '₱',
+          style: Theme.of(context).textTheme.bodyLarge
+              ?.copyWith(color: TindifyColors.textSecondary),
+        ),
+      ),
+    );
+  }
+}
+
+/// Header that shows or hides a form's optional fields ("More details"),
+/// with a one-line summary of what is inside so nothing is hidden blindly.
+class MoreDetailsToggle extends StatelessWidget {
+  const MoreDetailsToggle({
+    super.key,
+    required this.open,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final bool open;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Semantics(
+      button: true,
+      expanded: open,
+      child: Material(
+        color: TindifyColors.surfaceAlt,
+        borderRadius: BorderRadius.circular(Radii.input),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(Radii.input),
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 56),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: Spacing.md,
+                vertical: Spacing.sm,
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(title, style: theme.textTheme.titleSmall),
+                        if (!open) ...[
+                          const SizedBox(height: 2),
+                          Text(subtitle, style: theme.textTheme.bodySmall),
+                        ],
+                      ],
+                    ),
+                  ),
+                  AnimatedRotation(
+                    turns: open ? 0.5 : 0,
+                    duration: const Duration(milliseconds: 200),
+                    child: Icon(
+                      Icons.keyboard_arrow_down_rounded,
+                      color: TindifyColors.tealDark,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Action buttons pinned to the bottom of a form screen (Save, Cancel).
+///
+/// A Scaffold leaves `bottomNavigationBar` under the on-screen keyboard, so
+/// this bar adds the keyboard's height below itself and the buttons stay
+/// reachable while typing. Inside a Dialog the keyboard inset is already
+/// removed, so it adds nothing there.
+class BottomActionBar extends StatelessWidget {
+  const BottomActionBar({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: SafeArea(
+        child: Padding(padding: const EdgeInsets.all(Spacing.md), child: child),
+      ),
+    );
+  }
+}

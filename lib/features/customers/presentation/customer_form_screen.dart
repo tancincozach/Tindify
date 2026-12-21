@@ -33,6 +33,7 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
   final _notes = TextEditingController();
   bool _loaded = false;
   bool _saving = false;
+  bool _dirty = false;
 
   bool get _isEdit => widget.customerId != null;
 
@@ -91,7 +92,11 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
 
   Future<void> _save() async {
     final l = AppLocalizations.of(context);
-    if (_saving || !_formKey.currentState!.validate()) return;
+    if (_saving) return;
+    if (!_formKey.currentState!.validate()) {
+      revealFirstFormError(context);
+      return;
+    }
     setState(() => _saving = true);
     final service = ref.read(customersServiceProvider);
     try {
@@ -136,97 +141,111 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     const moneyKeyboard = TextInputType.numberWithOptions(decimal: true);
-    return Scaffold(
-      appBar: BrandAppBar(
-        title: Text(_isEdit ? l.editCustomer : l.addCustomer),
-      ),
-      body: !_loaded
-          ? const Center(child: CircularProgressIndicator())
-          : Form(
-              key: _formKey,
-              child: ListView(
-                padding: const EdgeInsets.all(Spacing.md),
-                children: [
-                  FieldLabel(
-                    l.fullName,
-                    requiredMark: true,
-                    requiredLabel: l.required,
-                    child: TextFormField(
-                      key: const Key('customer-name'),
-                      controller: _name,
-                      autofocus: !_isEdit,
-                      textCapitalization: TextCapitalization.words,
-                      textInputAction: TextInputAction.next,
-                      decoration: const InputDecoration(
-                        hintText: 'Juan Dela Cruz',
-                      ),
-                      validator: (v) => (v == null || v.trim().isEmpty)
-                          ? l.requiredField
-                          : null,
-                    ),
-                  ),
-                  FieldLabel(
-                    l.phoneNumber,
-                    child: TextFormField(
-                      controller: _contact,
-                      keyboardType: TextInputType.phone,
-                      textInputAction: TextInputAction.next,
-                      decoration: const InputDecoration(
-                        hintText: '0917 123 4567',
-                        prefixIcon: Icon(Icons.phone_outlined),
-                      ),
-                    ),
-                  ),
-                  FieldLabel(
-                    l.creditLimit,
-                    child: TextFormField(
-                      controller: _limit,
-                      keyboardType: moneyKeyboard,
-                      textInputAction: TextInputAction.next,
-                      decoration: const InputDecoration(
-                        hintText: '0.00',
-                        prefixText: '₱  ',
-                      ),
-                      validator: (v) => _validateMoney(v, l),
-                    ),
-                  ),
-                  if (!_isEdit) ...[
+    return UnsavedChangesGuard(
+      dirty: _dirty && !_saving,
+      child: Scaffold(
+        appBar: BrandAppBar(
+          title: Text(_isEdit ? l.editCustomer : l.addCustomer),
+          // A create/edit form closes like the product form does.
+          leading: IconButton(
+            tooltip: l.close,
+            icon: const Icon(Icons.close_rounded),
+            onPressed: () => Navigator.maybePop(context),
+          ),
+        ),
+        body: !_loaded
+            ? const Center(child: CircularProgressIndicator())
+            : Form(
+                key: _formKey,
+                onChanged: () {
+                  if (!_dirty) setState(() => _dirty = true);
+                },
+                child: ListView(
+                  padding: const EdgeInsets.all(Spacing.md),
+                  children: [
                     FieldLabel(
-                      l.openingBalance,
+                      l.fullName,
+                      requiredMark: true,
+                      requiredLabel: l.required,
                       child: TextFormField(
-                        controller: _opening,
-                        keyboardType: moneyKeyboard,
+                        key: const Key('customer-name'),
+                        controller: _name,
+                        autofocus: !_isEdit,
+                        autocorrect: false,
+                        textCapitalization: TextCapitalization.words,
                         textInputAction: TextInputAction.next,
                         decoration: const InputDecoration(
-                          hintText: '0.00',
-                          prefixText: '₱  ',
+                          hintText: 'Juan Dela Cruz',
+                        ),
+                        validator: (v) => (v == null || v.trim().isEmpty)
+                            ? l.requiredField
+                            : null,
+                      ),
+                    ),
+                    FieldLabel(
+                      l.phoneNumber,
+                      child: TextFormField(
+                        controller: _contact,
+                        keyboardType: TextInputType.phone,
+                        textInputAction: TextInputAction.next,
+                        decoration: const InputDecoration(
+                          hintText: '0917 123 4567',
+                          prefixIcon: Icon(Icons.phone_outlined),
+                        ),
+                      ),
+                    ),
+                    FieldLabel(
+                      l.creditLimit,
+                      child: TextFormField(
+                        controller: _limit,
+                        keyboardType: moneyKeyboard,
+                        textInputAction: TextInputAction.next,
+                        decoration: InputDecoration(
+                          hintText: l.noLimit,
+                          prefixIcon: const PesoPrefix(),
+                          prefixIconConstraints: PesoPrefix.constraints,
                         ),
                         validator: (v) => _validateMoney(v, l),
                       ),
                     ),
-                  ],
-                  FieldLabel(
-                    l.notesOptional,
-                    child: TextFormField(
-                      controller: _notes,
-                      minLines: 3,
-                      maxLines: 5,
-                      textCapitalization: TextCapitalization.sentences,
+                    if (!_isEdit) ...[
+                      FieldLabel(
+                        l.openingBalance,
+                        child: TextFormField(
+                          controller: _opening,
+                          keyboardType: moneyKeyboard,
+                          textInputAction: TextInputAction.next,
+                          decoration: const InputDecoration(
+                            hintText: '0.00',
+                            prefixIcon: PesoPrefix(),
+                            prefixIconConstraints: PesoPrefix.constraints,
+                          ),
+                          validator: (v) => _validateMoney(v, l),
+                        ),
+                      ),
+                    ],
+                    FieldLabel(
+                      l.notesOptional,
+                      child: TextFormField(
+                        controller: _notes,
+                        minLines: 3,
+                        maxLines: 5,
+                        textCapitalization: TextCapitalization.sentences,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(Spacing.md),
+        bottomNavigationBar: BottomActionBar(
           child: Row(
             children: [
               Expanded(
                 child: SizedBox(
                   height: 56,
                   child: OutlinedButton(
-                    onPressed: _saving ? null : () => context.pop(),
+                    onPressed: _saving
+                        ? null
+                        : () => Navigator.maybePop(context),
                     child: Text(l.cancel),
                   ),
                 ),

@@ -110,6 +110,38 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
     return Scaffold(
+      appBar: BrandAppBar(
+        title: Text(l.products),
+        actions: [
+          PopupMenuButton<String>(
+            tooltip: l.more,
+            onSelected: (v) => showDialog<void>(
+              context: context,
+              builder: (ctx) => v == 'categories'
+                  ? const _CategoriesDialog()
+                  : const _UnitsDialog(),
+            ),
+            itemBuilder: (ctx) => [
+              PopupMenuItem(
+                value: 'categories',
+                child: ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.category_outlined),
+                  title: Text(l.categories),
+                ),
+              ),
+              PopupMenuItem(
+                value: 'units',
+                child: ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.straighten_rounded),
+                  title: Text(l.units),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
       body: StreamBuilder<List<Category>>(
         stream: _categories,
         builder: (context, catSnap) {
@@ -183,60 +215,8 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
     final visible = _filter == _StockFilter.all
         ? searched
         : searched.where((p) => _stockOf(p) == _filter).toList();
-    final white = Colors.white.withValues(alpha: 0.9);
     return CustomScrollView(
       slivers: [
-        SliverToBoxAdapter(
-          child: BrandHeaderPanel(
-            lip: true,
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Semantics(
-                        header: true,
-                        child: Text(
-                          l.products,
-                          style: theme.textTheme.titleLarge?.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: Spacing.xxs),
-                      Text(
-                        l.productsSubtitle,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: Colors.white.withValues(alpha: 0.85),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                IconButton(
-                  tooltip: l.categories,
-                  color: white,
-                  icon: const Icon(Icons.category_outlined),
-                  onPressed: () => showDialog<void>(
-                    context: context,
-                    builder: (ctx) => const _CategoriesDialog(),
-                  ),
-                ),
-                IconButton(
-                  tooltip: l.units,
-                  color: white,
-                  icon: const Icon(Icons.straighten_rounded),
-                  onPressed: () => showDialog<void>(
-                    context: context,
-                    builder: (ctx) => const _UnitsDialog(),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: Spacing.md),
@@ -247,22 +227,6 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                     controller: _search,
                     hint: l.searchProduct,
                     onChanged: (_) => setState(() {}),
-                  ),
-                ),
-                const SizedBox(width: Spacing.xs),
-                SizedBox.square(
-                  dimension: 52,
-                  child: IconButton.filled(
-                    tooltip: l.addProduct,
-                    style: IconButton.styleFrom(
-                      backgroundColor: TindifyColors.tealDark,
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(Radii.input),
-                      ),
-                    ),
-                    onPressed: _addProduct,
-                    icon: const Icon(Icons.add_rounded, size: 28),
                   ),
                 ),
               ],
@@ -291,7 +255,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                       label: Text(label),
                       showCheckmark: false,
                       selected: _filter == f,
-                      selectedColor: TindifyColors.tealDark,
+                      selectedColor: TindifyColors.tealFill,
                       side: BorderSide(
                         color: _filter == f
                             ? TindifyColors.tealDark
@@ -483,6 +447,7 @@ class _ProductDialog extends ConsumerStatefulWidget {
 
 class _ProductDialogState extends ConsumerState<_ProductDialog> {
   final _formKey = GlobalKey<FormState>();
+  final _moreKey = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _sku = TextEditingController();
   final _barcode = TextEditingController();
@@ -491,7 +456,7 @@ class _ProductDialogState extends ConsumerState<_ProductDialog> {
   final _refQty = TextEditingController(text: '1');
   final _lowStock = TextEditingController();
   final _openingQty = TextEditingController(text: '0');
-  final _openingCost = TextEditingController(text: '0');
+  final _openingCost = TextEditingController();
   final _extraUnitName = TextEditingController();
   final _extraBarcode = TextEditingController();
   final _extraFactor = TextEditingController();
@@ -502,6 +467,12 @@ class _ProductDialogState extends ConsumerState<_ProductDialog> {
   Unit? _extraUnit;
   bool _extraFraction = false;
   bool _busy = false;
+  bool _dirty = false;
+
+  /// The price follows the suggestion until the owner types their own;
+  /// clearing the field hands it back to the suggestion.
+  bool _priceEdited = false;
+  bool _moreOpen = false;
 
   @override
   void initState() {
@@ -513,7 +484,16 @@ class _ProductDialogState extends ConsumerState<_ProductDialog> {
     }
   }
 
-  void _onPricingInput() => setState(() {});
+  void _onPricingInput() {
+    if (!_priceEdited) _syncSuggestedPrice();
+    setState(() {});
+  }
+
+  void _syncSuggestedPrice() {
+    final s = _suggest(ref.read(defaultProfitBpProvider).value);
+    final text = s == null ? '' : Money(s.suggestedPriceCentavos).formatPlain();
+    if (_price.text != text) _price.text = text;
+  }
 
   PriceSuggestion? _suggest(int? storeBp, {int factor = 1}) =>
       suggestionFromInputs(
@@ -523,6 +503,9 @@ class _ProductDialogState extends ConsumerState<_ProductDialog> {
         storeBp: storeBp,
         factor: factor,
       );
+
+  String get _baseUnitName =>
+      widget.units.firstWhere((u) => u.id == _baseUnitId).name;
 
   @override
   void dispose() {
@@ -547,8 +530,23 @@ class _ProductDialogState extends ConsumerState<_ProductDialog> {
     super.dispose();
   }
 
+  /// Opening stock value: what the owner typed, or stock × unit cost.
+  int _openingCostCentavos(int openingQty) {
+    final typed = _openingCost.text.trim();
+    if (typed.isNotEmpty) return parsePeso(typed).centavos;
+    final refQty = int.tryParse(_refQty.text.trim()) ?? 1;
+    final cost = parsePeso(_refCost.text).centavos;
+    return (cost * openingQty / (refQty <= 0 ? 1 : refQty)).round();
+  }
+
   Future<void> _save() async {
-    if (!_formKey.currentState!.validate()) return;
+    final mainOk = _formKey.currentState!.validate();
+    final moreOk = _moreKey.currentState!.validate();
+    if (!mainOk || !moreOk) {
+      if (!moreOk && !_moreOpen) setState(() => _moreOpen = true);
+      revealFirstFormError(context);
+      return;
+    }
     setState(() => _busy = true);
     try {
       final units = <ProductUnitDraft>[
@@ -571,8 +569,8 @@ class _ProductDialogState extends ConsumerState<_ProductDialog> {
             isDefaultSale: true,
           ),
       ];
-      final openingQty = int.parse(_openingQty.text.trim());
-      final openingCost = parsePeso(_openingCost.text).centavos;
+      final openingText = _openingQty.text.trim();
+      final openingQty = openingText.isEmpty ? 0 : int.parse(openingText);
       final lowStockText = _lowStock.text.trim();
       await ref
           .read(catalogServiceProvider)
@@ -588,13 +586,13 @@ class _ProductDialogState extends ConsumerState<_ProductDialog> {
                   : int.parse(lowStockText),
               units: units,
               openingStockBaseQty: openingQty,
-              openingStockTotalCostCentavos: openingCost,
+              openingStockTotalCostCentavos: _openingCostCentavos(openingQty),
               profitPercentBp: _profit.text.trim().isEmpty
                   ? null
                   : parseProfitPercent(_profit.text).bp,
             ),
           );
-      if (mounted) Navigator.pop(context);
+      if (mounted) Navigator.pop(context, true);
     } on AppException catch (e) {
       if (mounted) showErrorSnack(context, e);
     } on FormatException {
@@ -606,231 +604,293 @@ class _ProductDialogState extends ConsumerState<_ProductDialog> {
     }
   }
 
+  void _markDirty() {
+    if (!_dirty) setState(() => _dirty = true);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final theme = Theme.of(context);
     final storeBp = ref.watch(defaultProfitBpProvider).value;
     final extraFactor = int.tryParse(_extraFactor.text.trim());
-    return _ProductFormPage(
-      title: l.addProduct,
-      busy: _busy,
-      onSave: _save,
-      child: Form(
-        key: _formKey,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(
-            Spacing.md,
-            0,
-            Spacing.md,
-            Spacing.lg,
+    final unit = _baseUnitName;
+    const moneyKeyboard = TextInputType.numberWithOptions(decimal: true);
+
+    final essentials = Form(
+      key: _formKey,
+      onChanged: _markDirty,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          FieldLabel(
+            l.productName,
+            requiredMark: true,
+            requiredLabel: l.required,
+            child: TextFormField(
+              controller: _name,
+              autofocus: true,
+              textCapitalization: TextCapitalization.words,
+              textInputAction: TextInputAction.next,
+              decoration: const InputDecoration(),
+              validator: (v) =>
+                  (v == null || v.trim().isEmpty) ? l.requiredField : null,
+            ),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              FieldLabel(
-                l.productName,
-                requiredMark: true,
-                requiredLabel: l.required,
-                child: TextFormField(
-                  controller: _name,
-                  decoration: const InputDecoration(),
-                  validator: (v) =>
-                      (v == null || v.trim().isEmpty) ? l.requiredField : null,
-                ),
-              ),
-              FieldLabel(
-                l.category,
-                child: DropdownButtonFormField<String?>(
-                  initialValue: _categoryId,
-                  decoration: const InputDecoration(),
-                  items: [
-                    DropdownMenuItem(value: null, child: Text(l.noCategory)),
-                    for (final c in widget.categories)
-                      DropdownMenuItem(value: c.id, child: Text(c.name)),
-                  ],
-                  onChanged: (v) => setState(() => _categoryId = v),
-                ),
-              ),
-              FieldLabel(
-                l.sku,
-                child: TextFormField(
-                  controller: _sku,
-                  decoration: const InputDecoration(),
-                ),
-              ),
-              FieldLabel(
-                l.barcode,
-                child: TextFormField(
-                  controller: _barcode,
-                  decoration: InputDecoration(
-                    suffixIcon: IconButton(
-                      tooltip: l.scanBarcode,
-                      icon: const Icon(Icons.qr_code_scanner_rounded),
-                      onPressed: () async {
-                        final code = await scanBarcode(context);
-                        if (code != null) _barcode.text = code;
-                      },
-                    ),
-                  ),
-                ),
-              ),
-              FieldLabel(
-                l.baseUnit,
-                child: DropdownButtonFormField<String>(
-                  initialValue: _baseUnitId,
-                  decoration: const InputDecoration(),
-                  items: [
-                    for (final u in widget.units)
-                      DropdownMenuItem(
-                        value: u.id,
-                        child: Text('${u.name} (${u.symbol})'),
-                      ),
-                  ],
-                  onChanged: (v) {
-                    if (v != null) setState(() => _baseUnitId = v);
+          FieldLabel(
+            l.barcode,
+            child: TextFormField(
+              controller: _barcode,
+              textInputAction: TextInputAction.next,
+              decoration: InputDecoration(
+                suffixIcon: IconButton(
+                  tooltip: l.scanBarcode,
+                  icon: const Icon(Icons.qr_code_scanner_rounded),
+                  onPressed: () async {
+                    final code = await scanBarcode(context);
+                    if (code != null) {
+                      _barcode.text = code;
+                      _markDirty();
+                    }
                   },
                 ),
               ),
-              FieldLabel(
-                l.referenceCost,
-                child: TextFormField(
-                  controller: _refCost,
-                  decoration: InputDecoration(prefixText: '₱ '),
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  validator: _amountValidator,
-                ),
-              ),
-              FieldLabel(
-                l.referenceCostQty,
-                child: TextFormField(
-                  controller: _refQty,
-                  decoration: const InputDecoration(),
-                  keyboardType: TextInputType.number,
-                  validator: _positiveIntValidator,
-                ),
-              ),
-              FieldLabel(
-                l.productProfitPercent,
-                child: ProductProfitField(
-                  controller: _profit,
-                  storeBp: storeBp,
-                ),
-              ),
-              FieldLabel(
-                l.basePrice,
-                child: TextFormField(
-                  controller: _price,
-                  decoration: InputDecoration(prefixText: '₱ '),
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  validator: _amountValidator,
-                ),
-              ),
-              SuggestedPriceHint(
-                suggestion: _suggest(storeBp),
-                onApply: (c) => _price.text = Money(c).formatPlain(),
-              ),
-              FieldLabel(
-                l.lowStockForProduct,
-                child: TextFormField(
-                  controller: _lowStock,
-                  decoration: const InputDecoration(),
-                  keyboardType: TextInputType.number,
-                  validator: (v) => _optionalIntValidator(v, l),
-                ),
-              ),
-              FieldLabel(
-                l.openingStockQty,
-                child: TextFormField(
-                  controller: _openingQty,
-                  decoration: const InputDecoration(),
-                  keyboardType: TextInputType.number,
-                  validator: (v) => _optionalIntValidator(v, l),
-                ),
-              ),
-              FieldLabel(
-                l.openingStockCost,
-                child: TextFormField(
-                  controller: _openingCost,
-                  decoration: InputDecoration(prefixText: '₱ '),
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  validator: _amountValidator,
-                ),
-              ),
-              Text(l.extraUnit, style: Theme.of(context).textTheme.titleSmall),
-              FieldLabel(
-                'Unit',
-                child: DropdownButtonFormField<Unit?>(
-                  initialValue: _extraUnit,
-                  decoration: const InputDecoration(),
-                  items: [
-                    const DropdownMenuItem(value: null, child: Text('-')),
-                    for (final u in widget.units)
-                      DropdownMenuItem(value: u, child: Text(u.name)),
-                  ],
-                  onChanged: (v) => setState(() => _extraUnit = v),
-                ),
-              ),
-              if (_extraUnit != null) ...[
-                FieldLabel(
-                  l.unitFactor,
-                  child: TextFormField(
-                    controller: _extraFactor,
-                    decoration: const InputDecoration(),
-                    keyboardType: TextInputType.number,
-                    validator: _positiveIntValidator,
-                  ),
-                ),
-                FieldLabel(
-                  l.unitPrice,
-                  child: TextFormField(
-                    controller: _extraPrice,
-                    decoration: InputDecoration(prefixText: '₱ '),
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    validator: _amountValidator,
-                  ),
-                ),
-                SuggestedPriceHint(
-                  suggestion: extraFactor == null || extraFactor <= 0
-                      ? null
-                      : _suggest(storeBp, factor: extraFactor),
-                  onApply: (c) => _extraPrice.text = Money(c).formatPlain(),
-                ),
-                FieldLabel(
-                  l.barcode,
-                  child: TextFormField(
-                    controller: _extraBarcode,
-                    decoration: InputDecoration(
-                      suffixIcon: IconButton(
-                        tooltip: l.scanBarcode,
-                        icon: const Icon(Icons.qr_code_scanner_rounded),
-                        onPressed: () async {
-                          final code = await scanBarcode(context);
-                          if (code != null) _extraBarcode.text = code;
-                        },
-                      ),
-                    ),
-                  ),
-                ),
-                CheckboxListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(l.allowsFraction),
-                  value: _extraFraction,
-                  onChanged: (v) => setState(() => _extraFraction = v ?? false),
-                ),
-              ],
-            ],
+            ),
           ),
+          FieldLabel(
+            l.referenceCost(unit),
+            child: TextFormField(
+              controller: _refCost,
+              textInputAction: TextInputAction.next,
+              decoration: const InputDecoration(
+                prefixIcon: PesoPrefix(),
+                prefixIconConstraints: PesoPrefix.constraints,
+              ),
+              keyboardType: moneyKeyboard,
+              validator: _amountValidator,
+            ),
+          ),
+          FieldLabel(
+            l.basePrice(unit),
+            child: TextFormField(
+              controller: _price,
+              textInputAction: TextInputAction.next,
+              decoration: const InputDecoration(
+                prefixIcon: PesoPrefix(),
+                prefixIconConstraints: PesoPrefix.constraints,
+              ),
+              keyboardType: moneyKeyboard,
+              validator: _amountValidator,
+              onChanged: (v) => _priceEdited = v.trim().isNotEmpty,
+            ),
+          ),
+          SuggestedPriceHint(
+            suggestion: _suggest(storeBp),
+            onApply: (c) {
+              _price.text = Money(c).formatPlain();
+              _priceEdited = false;
+            },
+          ),
+          FieldLabel(
+            l.openingStockQty(unit),
+            child: TextFormField(
+              controller: _openingQty,
+              textInputAction: TextInputAction.done,
+              decoration: const InputDecoration(),
+              keyboardType: TextInputType.number,
+              validator: (v) => _optionalIntValidator(v, l),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    final more = Form(
+      key: _moreKey,
+      onChanged: _markDirty,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          FieldLabel(
+            l.category,
+            child: DropdownButtonFormField<String?>(
+              initialValue: _categoryId,
+              decoration: const InputDecoration(),
+              items: [
+                DropdownMenuItem(value: null, child: Text(l.noCategory)),
+                for (final c in widget.categories)
+                  DropdownMenuItem(value: c.id, child: Text(c.name)),
+              ],
+              onChanged: (v) => setState(() => _categoryId = v),
+            ),
+          ),
+          FieldLabel(
+            l.sku,
+            child: TextFormField(
+              controller: _sku,
+              decoration: const InputDecoration(),
+            ),
+          ),
+          FieldLabel(
+            l.baseUnit,
+            child: DropdownButtonFormField<String>(
+              initialValue: _baseUnitId,
+              decoration: const InputDecoration(),
+              items: [
+                for (final u in widget.units)
+                  DropdownMenuItem(
+                    value: u.id,
+                    child: Text('${u.name} (${u.symbol})'),
+                  ),
+              ],
+              onChanged: (v) {
+                if (v != null) setState(() => _baseUnitId = v);
+              },
+            ),
+          ),
+          FieldLabel(
+            l.referenceCostQty(unit),
+            child: TextFormField(
+              controller: _refQty,
+              decoration: InputDecoration(
+                helperText: l.referenceCostQtyHint,
+                helperMaxLines: 3,
+              ),
+              keyboardType: TextInputType.number,
+              validator: _positiveIntValidator,
+            ),
+          ),
+          FieldLabel(
+            l.productProfitPercent,
+            child: ProductProfitField(controller: _profit, storeBp: storeBp),
+          ),
+          FieldLabel(
+            l.lowStockForProduct,
+            child: TextFormField(
+              controller: _lowStock,
+              decoration: InputDecoration(suffixText: unit),
+              keyboardType: TextInputType.number,
+              validator: (v) => _optionalIntValidator(v, l),
+            ),
+          ),
+          FieldLabel(
+            l.openingStockCost,
+            child: TextFormField(
+              controller: _openingCost,
+              decoration: InputDecoration(
+                prefixIcon: const PesoPrefix(),
+                prefixIconConstraints: PesoPrefix.constraints,
+                helperText: l.openingStockCostHint,
+              ),
+              keyboardType: moneyKeyboard,
+              validator: _optionalAmountValidator,
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: Spacing.xl),
+            child: Text(l.extraUnit, style: theme.textTheme.titleSmall),
+          ),
+          FieldLabel(
+            l.extraUnitPick,
+            child: DropdownButtonFormField<Unit?>(
+              initialValue: _extraUnit,
+              decoration: const InputDecoration(),
+              items: [
+                DropdownMenuItem(value: null, child: Text(l.unitNone)),
+                for (final u in widget.units)
+                  DropdownMenuItem(value: u, child: Text(u.name)),
+              ],
+              onChanged: (v) => setState(() => _extraUnit = v),
+            ),
+          ),
+          if (_extraUnit != null) ...[
+            FieldLabel(
+              l.unitFactor(unit),
+              child: TextFormField(
+                controller: _extraFactor,
+                decoration: const InputDecoration(),
+                keyboardType: TextInputType.number,
+                validator: _positiveIntValidator,
+              ),
+            ),
+            FieldLabel(
+              l.unitPrice,
+              child: TextFormField(
+                controller: _extraPrice,
+                decoration: const InputDecoration(
+                  prefixIcon: PesoPrefix(),
+                  prefixIconConstraints: PesoPrefix.constraints,
+                ),
+                keyboardType: moneyKeyboard,
+                validator: _amountValidator,
+              ),
+            ),
+            SuggestedPriceHint(
+              suggestion: extraFactor == null || extraFactor <= 0
+                  ? null
+                  : _suggest(storeBp, factor: extraFactor),
+              onApply: (c) => _extraPrice.text = Money(c).formatPlain(),
+            ),
+            FieldLabel(
+              l.barcode,
+              child: TextFormField(
+                controller: _extraBarcode,
+                decoration: InputDecoration(
+                  suffixIcon: IconButton(
+                    tooltip: l.scanBarcode,
+                    icon: const Icon(Icons.qr_code_scanner_rounded),
+                    onPressed: () async {
+                      final code = await scanBarcode(context);
+                      if (code != null) _extraBarcode.text = code;
+                    },
+                  ),
+                ),
+              ),
+            ),
+            CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l.allowsFraction),
+              value: _extraFraction,
+              onChanged: (v) => setState(() => _extraFraction = v ?? false),
+            ),
+          ],
+        ],
+      ),
+    );
+
+    return _ProductFormPage(
+      title: l.addProduct,
+      busy: _busy,
+      dirty: _dirty,
+      onSave: _save,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(
+          Spacing.md,
+          0,
+          Spacing.md,
+          Spacing.lg,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            essentials,
+            const SizedBox(height: Spacing.lg),
+            MoreDetailsToggle(
+              open: _moreOpen,
+              title: l.moreDetails,
+              subtitle: l.moreDetailsHint,
+              onTap: () => setState(() => _moreOpen = !_moreOpen),
+            ),
+            Visibility(visible: _moreOpen, maintainState: true, child: more),
+          ],
         ),
       ),
     );
+  }
+
+  String? _optionalAmountValidator(String? v) {
+    if (v == null || v.trim().isEmpty) return null;
+    return _amountValidator(v);
   }
 
   String? _amountValidator(String? v) {
@@ -1003,6 +1063,7 @@ class _EditProductDialogState extends ConsumerState<_EditProductDialog> {
   List<ProductUnit> _productUnits = [];
   final _priceControllers = <String, TextEditingController>{};
   bool _busy = false;
+  bool _dirty = false;
 
   @override
   void initState() {
@@ -1060,7 +1121,10 @@ class _EditProductDialogState extends ConsumerState<_EditProductDialog> {
   }
 
   Future<void> _save() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (!_formKey.currentState!.validate()) {
+      revealFirstFormError(context);
+      return;
+    }
     setState(() => _busy = true);
     try {
       final catalog = ref.read(catalogServiceProvider);
@@ -1102,12 +1166,19 @@ class _EditProductDialogState extends ConsumerState<_EditProductDialog> {
     final l = AppLocalizations.of(context);
     final unitName = {for (final u in widget.units) u.id: u.name};
     final storeBp = ref.watch(defaultProfitBpProvider).value;
+    final baseUnit =
+        unitName[_productUnits.where((u) => u.isBase).firstOrNull?.unitId] ??
+        '';
     return _ProductFormPage(
       title: l.editProduct,
       busy: _busy,
+      dirty: _dirty,
       onSave: _save,
       child: Form(
         key: _formKey,
+        onChanged: () {
+          if (!_dirty) setState(() => _dirty = true);
+        },
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(
             Spacing.md,
@@ -1150,10 +1221,13 @@ class _EditProductDialogState extends ConsumerState<_EditProductDialog> {
                 ),
               ),
               FieldLabel(
-                l.referenceCost,
+                l.referenceCost(baseUnit),
                 child: TextFormField(
                   controller: _refCost,
-                  decoration: InputDecoration(prefixText: '₱ '),
+                  decoration: InputDecoration(
+                    prefixIcon: const PesoPrefix(),
+                    prefixIconConstraints: PesoPrefix.constraints,
+                  ),
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),
@@ -1173,7 +1247,7 @@ class _EditProductDialogState extends ConsumerState<_EditProductDialog> {
                 ),
               ),
               FieldLabel(
-                l.referenceCostQty,
+                l.referenceCostQty(baseUnit),
                 child: TextFormField(
                   controller: _refQty,
                   decoration: const InputDecoration(),
@@ -1204,7 +1278,10 @@ class _EditProductDialogState extends ConsumerState<_EditProductDialog> {
                   '${l.unitPrice} (${unitName[u.unitId] ?? ''})',
                   child: TextFormField(
                     controller: _priceControllers[u.id],
-                    decoration: InputDecoration(prefixText: '₱ '),
+                    decoration: InputDecoration(
+                      prefixIcon: const PesoPrefix(),
+                      prefixIconConstraints: PesoPrefix.constraints,
+                    ),
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
@@ -1393,6 +1470,7 @@ class _ProductFormPage extends StatelessWidget {
     required this.busy,
     required this.onSave,
     required this.child,
+    this.dirty = false,
   });
 
   final String title;
@@ -1400,46 +1478,54 @@ class _ProductFormPage extends StatelessWidget {
   final VoidCallback onSave;
   final Widget child;
 
+  /// Unsaved input: Back, close and Cancel ask before discarding it.
+  final bool dirty;
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     return Dialog.fullscreen(
-      child: Scaffold(
-        appBar: BrandAppBar(
-          title: Text(title),
-          leading: IconButton(
-            tooltip: l.close,
-            icon: const Icon(Icons.close_rounded),
-            onPressed: busy ? null : () => Navigator.pop(context),
+      child: UnsavedChangesGuard(
+        dirty: dirty && !busy,
+        child: Scaffold(
+          appBar: BrandAppBar(
+            title: Text(title),
+            leading: IconButton(
+              tooltip: l.close,
+              icon: const Icon(Icons.close_rounded),
+              onPressed: busy ? null : () => Navigator.maybePop(context),
+            ),
           ),
-        ),
-        body: child,
-        bottomNavigationBar: SafeArea(
-          minimum: const EdgeInsets.fromLTRB(
-            Spacing.md,
-            Spacing.xs,
-            Spacing.md,
-            Spacing.md,
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: SizedBox(
-                  height: 56,
-                  child: OutlinedButton(
-                    onPressed: busy ? null : () => Navigator.pop(context),
-                    child: Text(l.cancel),
+          body: child,
+          bottomNavigationBar: SafeArea(
+            minimum: const EdgeInsets.fromLTRB(
+              Spacing.md,
+              Spacing.xs,
+              Spacing.md,
+              Spacing.md,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: SizedBox(
+                    height: 56,
+                    child: OutlinedButton(
+                      onPressed: busy
+                          ? null
+                          : () => Navigator.maybePop(context),
+                      child: Text(l.cancel),
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: Spacing.sm),
-              Expanded(
-                child: PrimaryButton(
-                  onPressed: busy ? null : onSave,
-                  label: l.save,
+                const SizedBox(width: Spacing.sm),
+                Expanded(
+                  child: PrimaryButton(
+                    onPressed: busy ? null : onSave,
+                    label: l.save,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

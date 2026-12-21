@@ -21,8 +21,12 @@ class TindifyMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // On a dark theme every surface is dark, so the light-outline mark is
+    // the one that stays visible.
+    final useInverse =
+        inverse || TindifyColors.palette.brightness == Brightness.dark;
     return SvgPicture.asset(
-      inverse ? _markInverseAsset : _markAsset,
+      useInverse ? _markInverseAsset : _markAsset,
       width: size,
       height: size,
       semanticsLabel: 'Tindify',

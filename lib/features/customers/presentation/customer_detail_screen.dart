@@ -53,7 +53,8 @@ class _CustomerDetailScreenState extends ConsumerState<CustomerDetailScreen> {
               autofocus: true,
               decoration: InputDecoration(
                 labelText: '${l.amount} (+/-)',
-                prefixText: '₱ ',
+                prefixIcon: const PesoPrefix(),
+                prefixIconConstraints: PesoPrefix.constraints,
               ),
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
@@ -180,27 +181,6 @@ class _CustomerDetailScreenState extends ConsumerState<CustomerDetailScreen> {
                     onEdit: () => _onMenu(_MenuAction.edit, customer),
                   ),
                 ),
-          bottomNavigationBar: customer == null
-              ? null
-              : SafeArea(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      Spacing.md,
-                      Spacing.xs,
-                      Spacing.md,
-                      Spacing.md,
-                    ),
-                    child: TotalBar(
-                      icon: Icons.balance_rounded,
-                      label: l.currentBalance,
-                      centavos: customer.balanceCentavos,
-                      tone: customer.balanceCentavos > 0
-                          ? StatusTone.danger
-                          : StatusTone.success,
-                      large: true,
-                    ),
-                  ),
-                ),
         );
       },
     );
@@ -250,12 +230,7 @@ class _AccountBody extends StatelessWidget {
       children: [
         Row(
           children: [
-            InitialsAvatar(
-              name: c.name,
-              size: 60,
-              background: const Color(0xFF6F80D8),
-              foreground: Colors.white,
-            ),
+            InitialsAvatar(name: c.name, size: 60),
             const SizedBox(width: Spacing.sm),
             Expanded(
               child: Column(
@@ -285,10 +260,7 @@ class _AccountBody extends StatelessWidget {
             IconButton(
               tooltip: l.editCustomer,
               onPressed: onEdit,
-              icon: const Icon(
-                Icons.edit_outlined,
-                color: TindifyColors.tealDark,
-              ),
+              icon: Icon(Icons.edit_outlined, color: TindifyColors.tealDark),
             ),
           ],
         ),

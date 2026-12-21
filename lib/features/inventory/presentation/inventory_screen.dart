@@ -10,6 +10,7 @@ import '../../../core/money/money.dart';
 import '../../../core/widgets/brand.dart';
 import '../../../core/widgets/money_text.dart';
 import '../../../core/widgets/pin_gate.dart';
+import '../../../core/widgets/app_components.dart';
 import '../../../core/widgets/ui_helpers.dart';
 import '../data/inventory_service.dart';
 
@@ -350,6 +351,9 @@ ORDER BY pu.factor
     });
   }
 
+  String? _qtyError;
+  String? _costError;
+
   @override
   void dispose() {
     _qty.dispose();
@@ -367,10 +371,21 @@ ORDER BY pu.factor
       );
       return;
     }
+    // Errors belong on the field: a snackbar would sit behind this dialog.
+    final qty = int.tryParse(_qty.text.trim());
+    int? cost;
+    try {
+      cost = parsePeso(_cost.text).centavos;
+    } on FormatException {
+      cost = null;
+    }
+    setState(() {
+      _qtyError = qty == null || qty <= 0 ? l.invalidNumber : null;
+      _costError = cost == null || cost < 0 ? l.invalidAmount : null;
+    });
+    if (_qtyError != null || _costError != null) return;
     setState(() => _busy = true);
     try {
-      final qty = int.parse(_qty.text.trim());
-      final cost = parsePeso(_cost.text).centavos;
       await ref
           .read(inventoryServiceProvider)
           .recordPurchase(
@@ -381,8 +396,8 @@ ORDER BY pu.factor
               PurchaseItemDraft(
                 productId: _productId!,
                 productUnitId: _productUnitId!,
-                baseQty: qty,
-                totalCostCentavos: cost,
+                baseQty: qty!,
+                totalCostCentavos: cost!,
               ),
             ],
           );
@@ -401,89 +416,104 @@ ORDER BY pu.factor
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return AlertDialog(
-      title: Text(l.restock),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            DropdownButtonFormField<String>(
-              initialValue: _productId,
-              decoration: InputDecoration(labelText: l.products),
-              items: [
-                for (final p in _products)
-                  DropdownMenuItem(value: p.id, child: Text(p.name)),
-              ],
-              onChanged: (v) {
-                if (v != null) {
-                  setState(() => _productId = v);
-                  _loadUnits(v);
-                }
-              },
-            ),
-            const SizedBox(height: 8),
-            DropdownButtonFormField<String>(
-              initialValue: _productUnitId,
-              decoration: InputDecoration(labelText: l.baseUnit),
-              items: [
-                for (final u in _units)
-                  DropdownMenuItem(value: u.id, child: Text(u.label)),
-              ],
-              onChanged: (v) => setState(() => _productUnitId = v),
-            ),
-            const SizedBox(height: 8),
-            TextField(
-              controller: _qty,
-              decoration: InputDecoration(labelText: l.quantity),
-              keyboardType: TextInputType.number,
-            ),
-            const SizedBox(height: 8),
-            TextField(
-              controller: _cost,
-              decoration: InputDecoration(
-                labelText: l.totalCost,
-                prefixText: '₱ ',
+    return ControllersGuard(
+      controllers: [_qty, _cost],
+      child: AlertDialog(
+        title: Text(l.restock),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              DropdownButtonFormField<String>(
+                initialValue: _productId,
+                decoration: InputDecoration(labelText: l.product),
+                items: [
+                  for (final p in _products)
+                    DropdownMenuItem(value: p.id, child: Text(p.name)),
+                ],
+                onChanged: (v) {
+                  if (v != null) {
+                    setState(() => _productId = v);
+                    _loadUnits(v);
+                  }
+                },
               ),
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
+              const SizedBox(height: 8),
+              DropdownButtonFormField<String>(
+                initialValue: _productUnitId,
+                decoration: InputDecoration(labelText: l.baseUnit),
+                items: [
+                  for (final u in _units)
+                    DropdownMenuItem(value: u.id, child: Text(u.label)),
+                ],
+                onChanged: (v) => setState(() => _productUnitId = v),
               ),
-            ),
-            const SizedBox(height: 8),
-            DropdownButtonFormField<String>(
-              initialValue: _methodId,
-              decoration: InputDecoration(labelText: l.paymentMethod),
-              items: [
-                for (final m in _methods)
-                  DropdownMenuItem(value: m.id, child: Text(m.name)),
-              ],
-              onChanged: (v) => setState(() => _methodId = v),
-            ),
-            const SizedBox(height: 8),
-            DropdownButtonFormField<String?>(
-              initialValue: _supplierId,
-              decoration: InputDecoration(labelText: l.supplier),
-              items: [
-                const DropdownMenuItem(value: null, child: Text('-')),
-                for (final s in _suppliers)
-                  DropdownMenuItem(value: s.id, child: Text(s.name)),
-              ],
-              onChanged: (v) => setState(() => _supplierId = v),
-            ),
-            const SizedBox(height: 8),
-            TextField(
-              controller: _ref,
-              decoration: InputDecoration(labelText: l.supplierRef),
-            ),
-          ],
+              const SizedBox(height: 8),
+              TextField(
+                controller: _qty,
+                decoration: InputDecoration(
+                  labelText: l.quantity,
+                  errorText: _qtyError,
+                ),
+                keyboardType: TextInputType.number,
+                textInputAction: TextInputAction.next,
+                onChanged: (_) {
+                  if (_qtyError != null) setState(() => _qtyError = null);
+                },
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: _cost,
+                decoration: InputDecoration(
+                  labelText: l.totalCost,
+                  errorText: _costError,
+                  prefixIcon: const PesoPrefix(),
+                  prefixIconConstraints: PesoPrefix.constraints,
+                ),
+                onChanged: (_) {
+                  if (_costError != null) setState(() => _costError = null);
+                },
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+              ),
+              const SizedBox(height: 8),
+              DropdownButtonFormField<String>(
+                initialValue: _methodId,
+                decoration: InputDecoration(labelText: l.paymentMethod),
+                items: [
+                  for (final m in _methods)
+                    DropdownMenuItem(value: m.id, child: Text(m.name)),
+                ],
+                onChanged: (v) => setState(() => _methodId = v),
+              ),
+              const SizedBox(height: 8),
+              DropdownButtonFormField<String?>(
+                initialValue: _supplierId,
+                decoration: InputDecoration(labelText: l.supplier),
+                items: [
+                  const DropdownMenuItem(value: null, child: Text('-')),
+                  for (final s in _suppliers)
+                    DropdownMenuItem(value: s.id, child: Text(s.name)),
+                ],
+                onChanged: (v) => setState(() => _supplierId = v),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: _ref,
+                decoration: InputDecoration(labelText: l.supplierRef),
+              ),
+            ],
+          ),
         ),
+        actions: [
+          TextButton(
+            onPressed: _busy ? null : () => Navigator.pop(context),
+            child: Text(l.cancel),
+          ),
+          FilledButton(onPressed: _busy ? null : _save, child: Text(l.save)),
+        ],
       ),
-      actions: [
-        TextButton(
-          onPressed: _busy ? null : () => Navigator.pop(context),
-          child: Text(l.cancel),
-        ),
-        FilledButton(onPressed: _busy ? null : _save, child: Text(l.save)),
-      ],
     );
   }
 }

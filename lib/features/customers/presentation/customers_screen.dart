@@ -38,6 +38,7 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
     return Scaffold(
+      appBar: BrandAppBar(title: Text(l.utangTitle)),
       body: StreamBuilder<List<Customer>>(
         stream: _customers,
         builder: (context, snapshot) {
@@ -49,33 +50,6 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
           final visible = filterCustomers(searched, filter: _filter);
           return CustomScrollView(
             slivers: [
-              SliverToBoxAdapter(
-                child: BrandHeaderPanel(
-                  lip: true,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Semantics(
-                        header: true,
-                        child: Text(
-                          l.utangTitle,
-                          style: theme.textTheme.titleLarge?.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: Spacing.xxs),
-                      Text(
-                        l.utangSubtitle,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: Colors.white.withValues(alpha: 0.85),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(
@@ -91,22 +65,6 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
                           controller: _search,
                           hint: l.searchCustomer,
                           onChanged: (_) => setState(() {}),
-                        ),
-                      ),
-                      const SizedBox(width: Spacing.xs),
-                      SizedBox.square(
-                        dimension: 52,
-                        child: IconButton.filled(
-                          tooltip: l.addCustomer,
-                          style: IconButton.styleFrom(
-                            backgroundColor: TindifyColors.tealDark,
-                            foregroundColor: Colors.white,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(Radii.input),
-                            ),
-                          ),
-                          onPressed: () => context.push('/customers/new'),
-                          icon: const Icon(Icons.add_rounded, size: 28),
                         ),
                       ),
                     ],
@@ -141,7 +99,7 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
                             label: Text(label),
                             showCheckmark: false,
                             selected: _filter == f,
-                            selectedColor: TindifyColors.tealDark,
+                            selectedColor: TindifyColors.tealFill,
                             side: BorderSide(
                               color: _filter == f
                                   ? TindifyColors.tealDark
@@ -281,10 +239,7 @@ class _CustomerRow extends StatelessWidget {
                   ),
                 )
               else
-                const Icon(
-                  Icons.chevron_right,
-                  color: TindifyColors.textPrimary,
-                ),
+                Icon(Icons.chevron_right, color: TindifyColors.textPrimary),
             ],
           ),
         ),

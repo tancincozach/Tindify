@@ -123,127 +123,131 @@ class _RecordPaymentScreenState extends ConsumerState<RecordPaymentScreen> {
             preview.isValid &&
             _methodId != null &&
             !_saving;
-        return Scaffold(
-          appBar: BrandAppBar(title: Text(l.recordPayment)),
-          body: customer == null || methods == null
-              ? const Center(child: CircularProgressIndicator())
-              : ListView(
-                  padding: const EdgeInsets.all(Spacing.md),
-                  children: [
-                    CustomerBalanceHeader(
-                      name: customer.name,
-                      balanceCentavos: balance,
-                      label: l.outstanding,
-                    ),
-                    if (balance <= 0) ...[
-                      const SizedBox(height: Spacing.md),
-                      StatusBadge(
-                        label: l.noBalanceToCollect,
-                        tone: StatusTone.success,
+        return UnsavedChangesGuard(
+          dirty:
+              !_saving &&
+              (_amount.text.trim().isNotEmpty || _note.text.trim().isNotEmpty),
+          child: Scaffold(
+            appBar: BrandAppBar(title: Text(l.recordPayment)),
+            body: customer == null || methods == null
+                ? const Center(child: CircularProgressIndicator())
+                : ListView(
+                    padding: const EdgeInsets.all(Spacing.md),
+                    children: [
+                      CustomerBalanceHeader(
+                        name: customer.name,
+                        balanceCentavos: balance,
+                        label: l.outstanding,
                       ),
-                    ],
-                    FieldLabel(
-                      l.paymentAmount,
-                      trailing: TextButton.icon(
-                        onPressed: balance > 0
-                            ? () => setState(
-                                () =>
-                                    _amount.text = Money(balance)
-                                        .formatPlain()
-                                        .replaceAll(',', ''),
-                              )
-                            : null,
-                        icon: const Icon(Icons.done_all, size: 18),
-                        label: Text(l.payFullBalance),
-                      ),
-                      child: TextField(
-                        controller: _amount,
-                        enabled: balance > 0,
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
+                      if (balance <= 0) ...[
+                        const SizedBox(height: Spacing.md),
+                        StatusBadge(
+                          label: l.noBalanceToCollect,
+                          tone: StatusTone.success,
                         ),
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w600,
+                      ],
+                      FieldLabel(
+                        l.paymentAmount,
+                        trailing: TextButton.icon(
+                          onPressed: balance > 0
+                              ? () => setState(
+                                  () =>
+                                      _amount.text = Money(balance)
+                                          .formatPlain()
+                                          .replaceAll(',', ''),
+                                )
+                              : null,
+                          icon: const Icon(Icons.done_all, size: 18),
+                          label: Text(l.payFullBalance),
                         ),
-                        decoration: InputDecoration(
-                          hintText: '0.00',
-                          prefixText: '₱  ',
-                          prefixStyle: theme.textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.w700,
-                            fontFamily: 'Inter',
+                        child: TextField(
+                          controller: _amount,
+                          enabled: balance > 0,
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
                           ),
-                          errorText: _amountError(l, preview),
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                          decoration: InputDecoration(
+                            hintText: '0.00',
+                            prefixIcon: const PesoPrefix(),
+                            prefixIconConstraints: PesoPrefix.constraints,
+                            prefixStyle: theme.textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.w700,
+                              fontFamily: 'Inter',
+                            ),
+                            errorText: _amountError(l, preview),
+                          ),
+                          onChanged: (_) => setState(() {}),
                         ),
-                        onChanged: (_) => setState(() {}),
                       ),
-                    ),
-                    FieldLabel(l.paymentMethod),
-                    if (methods.isEmpty)
-                      Text(l.noData)
-                    else
-                      Row(
-                        children: [
-                          for (final (i, m) in methods.indexed) ...[
-                            if (i > 0) const SizedBox(width: Spacing.sm),
-                            Expanded(
-                              child: ChoiceTile(
-                                icon: paymentMethodIcon(m.kind),
-                                iconColor: paymentMethodColor(m.kind),
-                                label: m.name,
-                                selected: _methodId == m.id,
-                                onTap: () => setState(() => _methodId = m.id),
+                      FieldLabel(l.paymentMethod),
+                      if (methods.isEmpty)
+                        Text(l.noData)
+                      else
+                        Row(
+                          children: [
+                            for (final (i, m) in methods.indexed) ...[
+                              if (i > 0) const SizedBox(width: Spacing.sm),
+                              Expanded(
+                                child: ChoiceTile(
+                                  icon: paymentMethodIcon(m.kind),
+                                  iconColor: paymentMethodColor(m.kind),
+                                  label: paymentMethodLabel(m, l),
+                                  selected: _methodId == m.id,
+                                  onTap: () => setState(() => _methodId = m.id),
+                                ),
                               ),
+                            ],
+                          ],
+                        ),
+                      FieldLabel(
+                        l.notesOptional,
+                        child: TextField(
+                          controller: _note,
+                          onChanged: (_) => setState(() {}),
+                          minLines: 2,
+                          maxLines: 4,
+                          textCapitalization: TextCapitalization.sentences,
+                        ),
+                      ),
+                      const SizedBox(height: Spacing.lg),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: Spacing.md,
+                          vertical: Spacing.xs,
+                        ),
+                        decoration: BoxDecoration(
+                          color: TindifyColors.surfaceAlt,
+                          borderRadius: BorderRadius.circular(Radii.input),
+                        ),
+                        child: Column(
+                          children: [
+                            _SummaryRow(
+                              label: l.previousBalance,
+                              centavos: preview.previousBalanceCentavos,
+                            ),
+                            _SummaryRow(
+                              label: l.paymentAmount,
+                              centavos: -preview.paymentCentavos,
+                              color: TindifyColors.successText,
                             ),
                           ],
-                        ],
+                        ),
                       ),
-                    FieldLabel(
-                      l.notesOptional,
-                      child: TextField(
-                        controller: _note,
-                        minLines: 2,
-                        maxLines: 4,
-                        textCapitalization: TextCapitalization.sentences,
+                      const SizedBox(height: Spacing.xs),
+                      TotalBar(
+                        icon: Icons.account_balance_wallet_outlined,
+                        label: l.remainingBalance,
+                        centavos: preview.remainingCentavos,
+                        tone: preview.remainingCentavos == 0
+                            ? StatusTone.success
+                            : StatusTone.danger,
                       ),
-                    ),
-                    const SizedBox(height: Spacing.lg),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: Spacing.md,
-                        vertical: Spacing.xs,
-                      ),
-                      decoration: BoxDecoration(
-                        color: TindifyColors.surfaceAlt,
-                        borderRadius: BorderRadius.circular(Radii.input),
-                      ),
-                      child: Column(
-                        children: [
-                          _SummaryRow(
-                            label: l.previousBalance,
-                            centavos: preview.previousBalanceCentavos,
-                          ),
-                          _SummaryRow(
-                            label: l.paymentAmount,
-                            centavos: -preview.paymentCentavos,
-                            color: TindifyColors.successText,
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: Spacing.xs),
-                    TotalBar(
-                      icon: Icons.account_balance_wallet_outlined,
-                      label: l.remainingBalance,
-                      centavos: preview.remainingCentavos,
-                      tone: preview.remainingCentavos == 0
-                          ? StatusTone.success
-                          : StatusTone.danger,
-                    ),
-                  ],
-                ),
-          bottomNavigationBar: SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(Spacing.md),
+                    ],
+                  ),
+            bottomNavigationBar: BottomActionBar(
               child: PrimaryButton(
                 icon: Icons.check_rounded,
                 onPressed: canSave ? () => _save(preview) : null,

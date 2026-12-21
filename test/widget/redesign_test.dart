@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show FontLoader, rootBundle;
+import 'package:tindify/features/customers/presentation/customer_form_screen.dart';
 import 'package:tindify/features/customers/presentation/customer_detail_screen.dart';
 import 'package:tindify/features/customers/presentation/customer_statement_screen.dart';
 import 'package:tindify/features/dashboard/presentation/dashboard_screen.dart';
@@ -129,7 +130,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Manage Your Tindahan Easily'), findsOneWidget);
+      expect(find.text('Run your store with ease'), findsOneWidget);
       await tester.tap(find.text('Skip'));
       await tester.pumpAndSettle();
       expect(store.completed, isTrue);
@@ -157,12 +158,12 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();
-      expect(find.text('Track Sales and Inventory'), findsOneWidget);
+      expect(find.text('Track sales and stock'), findsOneWidget);
       expect(store.completed, isFalse);
       await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();
-      expect(find.text('Manage Utang with Ease'), findsOneWidget);
-      await tester.tap(find.text('Get Started'));
+      expect(find.text('Keep track of credit'), findsOneWidget);
+      await tester.tap(find.text('Get started'));
       await tester.pumpAndSettle();
       expect(store.completed, isTrue);
       expect(find.text('Set up your store'), findsOneWidget);
@@ -228,7 +229,7 @@ void main() {
         find.text('Amount is more than the outstanding balance'),
         findsOneWidget,
       );
-      final save = find.widgetWithText(FilledButton, 'Save Payment');
+      final save = find.widgetWithText(FilledButton, 'Save payment');
       expect(tester.widget<FilledButton>(save).onPressed, isNull);
 
       await tester.enterText(amount, '100');
@@ -271,7 +272,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Increase'));
       await tester.pumpAndSettle();
-      await tester.tap(find.textContaining('Save Credit Purchase'));
+      await tester.tap(find.textContaining('Save credit purchase'));
       await tester.pumpAndSettle();
       expect(find.text('home'), findsOneWidget);
 
@@ -356,5 +357,21 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await h.db.close();
     });
+  });
+
+  testWidgets('form Save stays above the on-screen keyboard', (tester) async {
+    final h = await TestHarness.create();
+    await h.onboarded();
+    // 400 x 800 dp phone with a 300 dp keyboard open.
+    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.devicePixelRatio = 2;
+    tester.view.viewInsets = const FakeViewPadding(bottom: 600);
+    addTearDown(tester.view.reset);
+    await _pumpRoute(tester, h, '/x/new', (_) => const CustomerFormScreen());
+    final save = tester.getRect(find.widgetWithText(PrimaryButton, 'Save'));
+    expect(save.bottom, lessThanOrEqualTo(800 - 300));
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+    await h.db.close();
   });
 }

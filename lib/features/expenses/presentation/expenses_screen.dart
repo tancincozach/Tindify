@@ -11,6 +11,7 @@ import '../../../core/time/manila_time.dart';
 import '../../../core/widgets/brand.dart';
 import '../../../core/widgets/money_text.dart';
 import '../../../core/widgets/pin_gate.dart';
+import '../../../core/widgets/app_components.dart';
 import '../../../core/widgets/ui_helpers.dart';
 
 class ExpensesScreen extends ConsumerWidget {
@@ -38,70 +39,77 @@ class ExpensesScreen extends ConsumerWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setState) => AlertDialog(
-          title: Text(l.addExpense),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(
-                  controller: description,
-                  autofocus: true,
-                  decoration: InputDecoration(labelText: l.description),
-                ),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: amount,
-                  decoration: InputDecoration(
-                    labelText: l.amount,
-                    prefixText: '₱ ',
+        builder: (ctx, setState) => ControllersGuard(
+          controllers: [description, amount, note],
+          child: AlertDialog(
+            title: Text(l.addExpense),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextField(
+                    controller: description,
+                    autofocus: true,
+                    decoration: InputDecoration(labelText: l.description),
                   ),
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: amount,
+                    decoration: InputDecoration(
+                      labelText: l.amount,
+                      prefixIcon: const PesoPrefix(),
+                      prefixIconConstraints: PesoPrefix.constraints,
+                    ),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 8),
-                DropdownButtonFormField<String>(
-                  initialValue: categoryId,
-                  decoration: InputDecoration(labelText: l.category),
-                  items: [
-                    for (final c in categories)
-                      DropdownMenuItem(value: c.id, child: Text(c.name)),
-                  ],
-                  onChanged: (v) {
-                    if (v != null) setState(() => categoryId = v);
-                  },
-                ),
-                const SizedBox(height: 8),
-                DropdownButtonFormField<String>(
-                  initialValue: methodId,
-                  decoration: InputDecoration(labelText: l.paymentMethod),
-                  items: [
-                    for (final m in methods)
-                      DropdownMenuItem(value: m.id, child: Text(m.name)),
-                  ],
-                  onChanged: (v) {
-                    if (v != null) setState(() => methodId = v);
-                  },
-                ),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: note,
-                  decoration: InputDecoration(labelText: l.note),
-                ),
-              ],
+                  const SizedBox(height: 8),
+                  DropdownButtonFormField<String>(
+                    initialValue: categoryId,
+                    decoration: InputDecoration(labelText: l.category),
+                    items: [
+                      for (final c in categories)
+                        DropdownMenuItem(value: c.id, child: Text(c.name)),
+                    ],
+                    onChanged: (v) {
+                      if (v != null) setState(() => categoryId = v);
+                    },
+                  ),
+                  const SizedBox(height: 8),
+                  DropdownButtonFormField<String>(
+                    initialValue: methodId,
+                    decoration: InputDecoration(labelText: l.paymentMethod),
+                    items: [
+                      for (final m in methods)
+                        DropdownMenuItem(
+                          value: m.id,
+                          child: Text(paymentMethodLabel(m, l)),
+                        ),
+                    ],
+                    onChanged: (v) {
+                      if (v != null) setState(() => methodId = v);
+                    },
+                  ),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: note,
+                    decoration: InputDecoration(labelText: l.note),
+                  ),
+                ],
+              ),
             ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text(l.cancel),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: Text(l.save),
+              ),
+            ],
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: Text(l.cancel),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: Text(l.save),
-            ),
-          ],
         ),
       ),
     );

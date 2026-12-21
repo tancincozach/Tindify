@@ -182,7 +182,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                           style: OutlinedButton.styleFrom(
                             backgroundColor: TindifyColors.surface,
                             foregroundColor: TindifyColors.navy,
-                            side: const BorderSide(color: TindifyColors.border),
+                            side: BorderSide(color: TindifyColors.border),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(Radii.input),
                             ),

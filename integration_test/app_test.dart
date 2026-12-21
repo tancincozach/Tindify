@@ -52,20 +52,16 @@ void main() {
       'Nena',
     );
     await tester.enterText(
-      find.widgetWithText(TextFormField, 'Opening cash'),
+      find.widgetWithText(TextFormField, 'Cash in the drawer now'),
       '500',
     );
     await tester.tap(find.text('Start using Tindify'));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      _label('Sales (net)'),
-      300,
-      scrollable: find.byType(Scrollable).first,
-    );
-    expect(_label('Sales (net)'), findsOneWidget);
+    // A new store starts on the getting-started checklist.
+    expect(find.text('Get your store ready'), findsOneWidget);
 
     // Add a product.
-    await tester.tap(_tab('Produkto'));
+    await tester.tap(_tab('Products'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Add product'));
     await tester.pumpAndSettle();
@@ -74,16 +70,15 @@ void main() {
       find.descendant(of: dialog, matching: find.byType(TextFormField)).at(0),
       'Candy',
     );
-    await tester.enterText(_field('Selling price (base unit)'), '5');
-    await tester.enterText(_field('Reference cost (puhunan)'), '2');
-    await tester.enterText(_field('Opening stock (base units)'), '10');
-    await tester.enterText(_field('Opening stock total cost'), '20');
+    await tester.enterText(_field('Selling price per piece'), '5');
+    await tester.enterText(_field('Cost per piece'), '2');
+    await tester.enterText(_field('Stock on hand (piece)'), '10');
     await tester.tap(find.descendant(of: dialog, matching: find.text('Save')));
     await tester.pumpAndSettle();
     expect(find.text('Candy'), findsOneWidget);
 
     // Sell one unit.
-    await tester.tap(_tab('Benta'));
+    await tester.tap(_tab('Sell'));
     await tester.pumpAndSettle();
     // Tapping a product adds one unit.
     await tester.tap(find.text('Candy'));
@@ -92,7 +87,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Complete sale'));
     await tester.pumpAndSettle();
-    expect(find.text('Sale S-000001 saved'), findsOneWidget);
+    expect(find.text('Sale saved'), findsOneWidget);
+    expect(find.textContaining('Receipt S-000001'), findsOneWidget);
+    await tester.tap(find.text('New sale'));
+    await tester.pumpAndSettle();
 
     // Dashboard shows the sale.
     await tester.tap(_tab('Home'));
@@ -136,16 +134,16 @@ void main() {
       'Nena',
     );
     await tester.enterText(
-      find.widgetWithText(TextFormField, 'Opening cash'),
+      find.widgetWithText(TextFormField, 'Cash in the drawer now'),
       '500',
     );
     await tester.tap(find.text('Start using Tindify'));
     await tester.pumpAndSettle();
 
     // Customer.
-    await tester.tap(_tab('Utang'));
+    await tester.tap(_tab('Credit'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Add Customer'));
+    await tester.tap(find.text('Add customer'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('customer-name')), 'Ning');
     await tester.tap(find.text('Save'));
@@ -156,7 +154,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Product.
-    await tester.tap(_tab('Produkto'));
+    await tester.tap(_tab('Products'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Add product'));
     await tester.pumpAndSettle();
@@ -165,21 +163,20 @@ void main() {
       find.descendant(of: dialog, matching: find.byType(TextFormField)).at(0),
       'Candy',
     );
-    await tester.enterText(_field('Selling price (base unit)'), '5');
-    await tester.enterText(_field('Reference cost (puhunan)'), '2');
-    await tester.enterText(_field('Opening stock (base units)'), '10');
-    await tester.enterText(_field('Opening stock total cost'), '20');
+    await tester.enterText(_field('Selling price per piece'), '5');
+    await tester.enterText(_field('Cost per piece'), '2');
+    await tester.enterText(_field('Stock on hand (piece)'), '10');
     await tester.tap(find.descendant(of: dialog, matching: find.text('Save')));
     await tester.pumpAndSettle();
 
     // Utang sale.
-    await tester.tap(_tab('Benta'));
+    await tester.tap(_tab('Sell'));
     await tester.pumpAndSettle();
     // Tapping a product adds one unit.
     await tester.tap(find.text('Candy'));
     await tester.pumpAndSettle();
     // The order panel starts collapsed; open it to pick the customer.
-    await tester.tap(find.text('Current Order (1)'));
+    await tester.tap(find.textContaining('Current order'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Walk-in'));
     await tester.pumpAndSettle();
@@ -190,24 +187,27 @@ void main() {
     await tester.tap(find.text('Cash').last);
     await tester.pumpAndSettle();
     // The method menu opens above the tab bar, so its item is the last match.
-    await tester.tap(find.text('Utang').last);
+    await tester.tap(find.text('Credit').last);
     await tester.pumpAndSettle();
     expect(find.text('Complete sale'), findsOneWidget);
     await tester.tap(find.text('Complete sale'));
     await tester.pumpAndSettle();
-    expect(find.text('Sale S-000001 saved'), findsOneWidget);
+    expect(find.text('Sale saved'), findsOneWidget);
+    expect(find.textContaining('Receipt S-000001'), findsOneWidget);
+    await tester.tap(find.text('New sale'));
+    await tester.pumpAndSettle();
 
     // Collect payment.
-    await tester.tap(_tab('Utang'));
+    await tester.tap(_tab('Credit'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Ning'));
     await tester.pumpAndSettle();
     expect(find.text('₱5.00'), findsWidgets);
-    await tester.tap(_label('Record Payment'));
+    await tester.tap(_label('Record payment'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Pay full balance'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Save Payment'));
+    await tester.tap(find.text('Save payment'));
     await tester.pumpAndSettle();
     expect(find.text('₱0.00'), findsWidgets);
     // Unmount first so live drift streams are cancelled before closing.

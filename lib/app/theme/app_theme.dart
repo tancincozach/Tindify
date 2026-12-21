@@ -14,38 +14,42 @@ class AppTheme {
   static const displayFamily = 'Poppins';
   static const _displayFallback = ['Inter'];
 
-  static ThemeData light() {
-    const scheme = ColorScheme(
-      brightness: Brightness.light,
-      primary: TindifyColors.tealDark,
-      onPrimary: Colors.white,
-      primaryContainer: TindifyColors.tealSoft,
-      onPrimaryContainer: TindifyColors.tealDark,
-      secondary: TindifyColors.navy,
-      onSecondary: Colors.white,
-      secondaryContainer: TindifyColors.navySoft,
-      onSecondaryContainer: TindifyColors.navy,
+  static ThemeData light() => _build(TindifyPalette.light);
+
+  static ThemeData dark() => _build(TindifyPalette.dark);
+
+  static ThemeData _build(TindifyPalette p) {
+    final scheme = ColorScheme(
+      brightness: p.brightness,
+      primary: p.tealDark,
+      onPrimary: p.onTeal,
+      primaryContainer: p.tealSoft,
+      onPrimaryContainer: p.tealDark,
+      secondary: p.ink,
+      onSecondary: p.surface,
+      secondaryContainer: p.navySoft,
+      onSecondaryContainer: p.ink,
       tertiary: TindifyColors.teal,
-      onTertiary: TindifyColors.navy,
-      error: TindifyColors.dangerText,
+      onTertiary: TindifyColors.navyBrand,
+      error: p.dangerText,
       onError: Colors.white,
-      errorContainer: TindifyColors.dangerSoft,
-      onErrorContainer: TindifyColors.dangerText,
-      surface: TindifyColors.surface,
-      onSurface: TindifyColors.textPrimary,
-      onSurfaceVariant: TindifyColors.textSecondary,
-      surfaceContainerLowest: TindifyColors.surface,
-      surfaceContainerLow: TindifyColors.background,
-      surfaceContainer: TindifyColors.surfaceAlt,
-      surfaceContainerHigh: TindifyColors.surfaceAlt,
-      surfaceContainerHighest: TindifyColors.border,
-      outline: Color(0xFFCBD5E1),
-      outlineVariant: TindifyColors.border,
-      inverseSurface: TindifyColors.navy,
+      errorContainer: p.dangerSoft,
+      onErrorContainer: p.dangerText,
+      surface: p.surface,
+      onSurface: p.textPrimary,
+      onSurfaceVariant: p.textSecondary,
+      surfaceContainerLowest: p.surface,
+      surfaceContainerLow: p.background,
+      surfaceContainer: p.surfaceAlt,
+      surfaceContainerHigh: p.surfaceAlt,
+      surfaceContainerHighest: p.border,
+      outline: p.outline,
+      outlineVariant: p.border,
+      inverseSurface: TindifyColors.navyBrand,
       onInverseSurface: Colors.white,
     );
 
-    final textTheme = _textTheme();
+    final textTheme = _textTheme(p);
     final inputRadius = BorderRadius.circular(Radii.input);
     final buttonShape = RoundedRectangleBorder(borderRadius: inputRadius);
 
@@ -54,16 +58,12 @@ class AppTheme {
       colorScheme: scheme,
       fontFamily: fontFamily,
       textTheme: textTheme,
-      scaffoldBackgroundColor: TindifyColors.background,
+      scaffoldBackgroundColor: p.background,
       visualDensity: VisualDensity.standard,
       materialTapTargetSize: MaterialTapTargetSize.padded,
-      dividerTheme: const DividerThemeData(
-        color: TindifyColors.border,
-        thickness: 1,
-        space: 1,
-      ),
+      dividerTheme: DividerThemeData(color: p.border, thickness: 1, space: 1),
       appBarTheme: AppBarTheme(
-        backgroundColor: const Color(0xFF02284A),
+        backgroundColor: Color(0xFF02284A),
         foregroundColor: Colors.white,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
@@ -73,63 +73,56 @@ class AppTheme {
           color: Colors.white,
           fontSize: 19,
         ),
-        iconTheme: const IconThemeData(color: Colors.white),
-        actionsIconTheme: const IconThemeData(color: Colors.white),
+        iconTheme: IconThemeData(color: Colors.white),
+        actionsIconTheme: IconThemeData(color: Colors.white),
       ),
       cardTheme: CardThemeData(
-        color: TindifyColors.surface,
+        color: p.surface,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        margin: const EdgeInsets.symmetric(vertical: Spacing.xxs),
+        margin: EdgeInsets.symmetric(vertical: Spacing.xxs),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(Radii.card),
-          side: const BorderSide(color: TindifyColors.border),
+          side: BorderSide(color: p.border),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: TindifyColors.surface,
-        contentPadding: const EdgeInsets.symmetric(
+        fillColor: p.surface,
+        contentPadding: EdgeInsets.symmetric(
           horizontal: Spacing.md,
           vertical: Spacing.sm,
         ),
-        labelStyle: textTheme.bodyMedium?.copyWith(
-          color: TindifyColors.textSecondary,
-        ),
-        hintStyle: textTheme.bodyMedium?.copyWith(
-          color: TindifyColors.textSecondary,
-        ),
+        labelStyle: textTheme.bodyMedium?.copyWith(color: p.textSecondary),
+        hintStyle: textTheme.bodyMedium?.copyWith(color: p.textSecondary),
         border: OutlineInputBorder(
           borderRadius: inputRadius,
-          borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
+          borderSide: BorderSide(color: p.outline),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: inputRadius,
-          borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
+          borderSide: BorderSide(color: p.outline),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: inputRadius,
-          borderSide: const BorderSide(color: TindifyColors.tealDark, width: 2),
+          borderSide: BorderSide(color: p.tealDark, width: 2),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: inputRadius,
-          borderSide: const BorderSide(color: TindifyColors.dangerText),
+          borderSide: BorderSide(color: p.dangerText),
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: inputRadius,
-          borderSide: const BorderSide(
-            color: TindifyColors.dangerText,
-            width: 2,
-          ),
+          borderSide: BorderSide(color: p.dangerText, width: 2),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: TindifyColors.tealDark,
+          backgroundColor: TindifyColors.tealFill,
           foregroundColor: Colors.white,
-          disabledBackgroundColor: TindifyColors.border,
-          disabledForegroundColor: TindifyColors.textSecondary,
-          minimumSize: const Size(64, 52),
+          disabledBackgroundColor: p.border,
+          disabledForegroundColor: p.textSecondary,
+          minimumSize: Size(64, 52),
           shape: buttonShape,
           textStyle: textTheme.labelLarge?.copyWith(
             fontSize: 16,
@@ -139,19 +132,19 @@ class AppTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: TindifyColors.tealDark,
+          backgroundColor: TindifyColors.tealFill,
           foregroundColor: Colors.white,
           elevation: 0,
-          minimumSize: const Size(64, 52),
+          minimumSize: Size(64, 52),
           shape: buttonShape,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: TindifyColors.navy,
-          backgroundColor: TindifyColors.surface,
-          minimumSize: const Size(64, 52),
-          side: const BorderSide(color: TindifyColors.border),
+          foregroundColor: p.ink,
+          backgroundColor: p.surface,
+          minimumSize: Size(64, 52),
+          side: BorderSide(color: p.border),
           shape: buttonShape,
           textStyle: textTheme.labelLarge?.copyWith(
             fontSize: 16,
@@ -161,18 +154,18 @@ class AppTheme {
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: TindifyColors.tealDark,
-          minimumSize: const Size(48, 48),
+          foregroundColor: p.tealDark,
+          minimumSize: Size(48, 48),
           textStyle: textTheme.labelLarge?.copyWith(
             fontWeight: FontWeight.w600,
           ),
         ),
       ),
       iconButtonTheme: IconButtonThemeData(
-        style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
+        style: IconButton.styleFrom(minimumSize: Size(48, 48)),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
-        backgroundColor: TindifyColors.tealDark,
+        backgroundColor: TindifyColors.tealFill,
         foregroundColor: Colors.white,
         elevation: 2,
         shape: RoundedRectangleBorder(
@@ -184,9 +177,9 @@ class AppTheme {
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: TindifyColors.surface,
+        backgroundColor: p.surface,
         surfaceTintColor: Colors.transparent,
-        indicatorColor: TindifyColors.tealSoft,
+        indicatorColor: p.tealSoft,
         elevation: 0,
         height: 72,
         labelTextStyle: WidgetStateProperty.resolveWith(
@@ -195,51 +188,49 @@ class AppTheme {
                 ? FontWeight.w700
                 : FontWeight.w500,
             color: states.contains(WidgetState.selected)
-                ? TindifyColors.tealDark
-                : TindifyColors.textSecondary,
+                ? p.tealDark
+                : p.textSecondary,
           ),
         ),
         iconTheme: WidgetStateProperty.resolveWith(
           (states) => IconThemeData(
             size: 24,
             color: states.contains(WidgetState.selected)
-                ? TindifyColors.tealDark
-                : TindifyColors.textSecondary,
+                ? p.tealDark
+                : p.textSecondary,
           ),
         ),
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: TindifyColors.surface,
-        selectedColor: TindifyColors.tealSoft,
-        side: const BorderSide(color: TindifyColors.border),
-        labelStyle: textTheme.labelLarge?.copyWith(
-          color: TindifyColors.textPrimary,
-        ),
-        shape: const StadiumBorder(),
-        checkmarkColor: TindifyColors.tealDark,
+        backgroundColor: p.surface,
+        selectedColor: p.tealSoft,
+        side: BorderSide(color: p.border),
+        labelStyle: textTheme.labelLarge?.copyWith(color: p.textPrimary),
+        shape: StadiumBorder(),
+        checkmarkColor: p.tealDark,
       ),
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: SegmentedButton.styleFrom(
-          selectedBackgroundColor: TindifyColors.tealSoft,
-          selectedForegroundColor: TindifyColors.tealDark,
-          foregroundColor: TindifyColors.textPrimary,
-          side: const BorderSide(color: TindifyColors.border),
+          selectedBackgroundColor: p.tealSoft,
+          selectedForegroundColor: p.tealDark,
+          foregroundColor: p.textPrimary,
+          side: BorderSide(color: p.border),
         ),
       ),
-      listTileTheme: const ListTileThemeData(
-        iconColor: TindifyColors.navy,
+      listTileTheme: ListTileThemeData(
+        iconColor: p.ink,
         contentPadding: EdgeInsets.symmetric(horizontal: Spacing.md),
       ),
       dialogTheme: DialogThemeData(
-        backgroundColor: TindifyColors.surface,
+        backgroundColor: p.surface,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(Radii.card),
         ),
         titleTextStyle: textTheme.titleLarge,
       ),
-      bottomSheetTheme: const BottomSheetThemeData(
-        backgroundColor: TindifyColors.surface,
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: p.surface,
         surfaceTintColor: Colors.transparent,
         showDragHandle: true,
         shape: RoundedRectangleBorder(
@@ -249,25 +240,25 @@ class AppTheme {
         ),
       ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: TindifyColors.navy,
+        backgroundColor: p.brightness == Brightness.dark
+            ? Color(0xFF26324A)
+            : TindifyColors.navyBrand,
         contentTextStyle: textTheme.bodyMedium?.copyWith(color: Colors.white),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(Radii.input),
         ),
       ),
-      progressIndicatorTheme: const ProgressIndicatorThemeData(
-        color: TindifyColors.tealDark,
-      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(color: p.tealDark),
     );
   }
 
   /// Six-step type scale from `design-tokens/typography.json`:
   /// display 32, headline 24, title 20, body 16, label 14, caption 12.
-  static TextTheme _textTheme() {
-    const primary = TindifyColors.textPrimary;
-    const secondary = TindifyColors.textSecondary;
-    return const TextTheme(
+  static TextTheme _textTheme(TindifyPalette p) {
+    final primary = p.textPrimary;
+    final secondary = p.textSecondary;
+    return TextTheme(
       displaySmall: TextStyle(
         fontFamily: displayFamily,
         fontFamilyFallback: _displayFallback,

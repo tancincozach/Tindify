@@ -21,7 +21,6 @@ class MoreScreen extends ConsumerWidget {
       (Icons.receipt_long_outlined, l.salesHistory, '/sales'),
       (Icons.receipt_outlined, l.expenses, '/expenses'),
       (Icons.account_balance_wallet_outlined, l.cashDrawer, '/cash'),
-      (Icons.bar_chart, l.reports, '/reports'),
       (Icons.settings_outlined, l.settings, '/settings'),
     ];
     return Scaffold(

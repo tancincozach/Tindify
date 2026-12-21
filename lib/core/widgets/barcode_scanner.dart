@@ -30,7 +30,7 @@ class ScanBarcodeButton extends StatelessWidget {
         tooltip: l.scanBarcode,
         style: IconButton.styleFrom(
           foregroundColor: TindifyColors.tealDark,
-          side: const BorderSide(color: TindifyColors.border),
+          side: BorderSide(color: TindifyColors.border),
           backgroundColor: TindifyColors.surface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(Radii.input),
