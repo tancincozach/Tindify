@@ -33,7 +33,7 @@ void main() {
     final migrations = await db.select(db.schemaMigrations).get();
     // A fresh install is created directly at the current schema version.
     expect(migrations.single.version, db.schemaVersion);
-    expect(db.schemaVersion, 2);
+    expect(db.schemaVersion, 3);
   });
 
   test('foreign keys are enforced', () async {

@@ -151,7 +151,7 @@ class InventoryService {
               purchaseNo: purchaseNo,
               supplierId: Value(supplierId),
               referenceNo: Value(referenceNo),
-              paymentMethodId: paymentMethodId,
+              paymentMethodId: Value(paymentMethodId),
               totalCostCentavos: total,
               occurredAt: now,
               note: Value(note),
@@ -171,10 +171,10 @@ class InventoryService {
               StockPurchaseItemsCompanion.insert(
                 id: itemId,
                 stockPurchaseId: purchaseId,
-                productId: item.productId,
-                productUnitId: item.productUnitId,
+                productId: Value(item.productId),
+                productUnitId: Value(item.productUnitId),
                 baseQty: item.baseQty,
-                totalCostCentavos: item.totalCostCentavos,
+                totalCostCentavos: Value(item.totalCostCentavos),
                 createdAt: now,
               ),
             );

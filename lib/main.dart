@@ -33,7 +33,11 @@ Future<void> main() async {
   final dir = await getApplicationDocumentsDirectory();
   setupLogging(logDirectory: p.join(dir.path, 'logs'));
   final file = File(p.join(dir.path, 'tindify.sqlite'));
-  final restored = BackupService.applyPendingRestore(file.path);
+  final receiptImageRoot = p.join(dir.path, 'receipt_images');
+  final restored = BackupService.applyPendingRestore(
+    file.path,
+    receiptImageRootPath: receiptImageRoot,
+  );
   final db = AppDatabase(NativeDatabase(file), debugChecks: true);
   if (restored) {
     final now = DateTime.now().toUtc();
@@ -74,6 +78,7 @@ Future<void> main() async {
       overrides: [
         databaseProvider.overrideWithValue(db),
         databaseFileProvider.overrideWithValue(file.path),
+        receiptImageRootProvider.overrideWithValue(Directory(receiptImageRoot)),
         initialLocaleCodeProvider.overrideWithValue(localeCode),
         initialThemeCodeProvider.overrideWithValue(themeCode),
       ],

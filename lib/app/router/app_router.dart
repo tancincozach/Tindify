@@ -19,6 +19,13 @@ import '../../features/onboarding/presentation/onboarding_screen.dart';
 import '../../features/onboarding/presentation/welcome_screen.dart';
 import '../../features/pos/presentation/pos_screen.dart';
 import '../../features/products/presentation/products_screen.dart';
+import '../../features/receipt_scanning/presentation/receipt_capture_screen.dart';
+import '../../features/receipt_scanning/presentation/receipt_preview_screen.dart';
+import '../../features/receipt_scanning/presentation/receipt_processing_screen.dart';
+import '../../features/receipt_scanning/presentation/receipt_review_screen.dart';
+import '../../features/receipt_scanning/presentation/receipt_line_editor_screen.dart';
+import '../../features/receipt_scanning/presentation/receipt_confirm_screen.dart';
+import '../../features/receipt_scanning/presentation/receipt_scan_routes.dart';
 import '../../features/reports/presentation/reports_screen.dart';
 import '../../features/sales/presentation/sale_detail_screen.dart';
 import '../../features/sales/presentation/sales_screen.dart';
@@ -190,6 +197,44 @@ GoRouter createRouter(AppRouterNotifier notifier) {
       GoRoute(
         path: '/inventory',
         builder: (context, state) => const InventoryScreen(),
+      ),
+      GoRoute(
+        path: ReceiptScanRoutes.capture,
+        builder: (context, state) => const ReceiptCaptureScreen(),
+      ),
+      GoRoute(
+        path: ReceiptScanRoutes.previewPattern,
+        builder: (context, state) =>
+            ReceiptPreviewScreen(draftId: state.pathParameters['draftId']!),
+      ),
+      GoRoute(
+        path: ReceiptScanRoutes.processingPattern,
+        builder: (context, state) =>
+            ReceiptProcessingScreen(draftId: state.pathParameters['draftId']!),
+      ),
+      GoRoute(
+        path: ReceiptScanRoutes.reviewPattern,
+        builder: (context, state) =>
+            ReceiptReviewScreen(draftId: state.pathParameters['draftId']!),
+      ),
+      GoRoute(
+        path: ReceiptScanRoutes.linePattern,
+        builder: (context, state) => ReceiptLineEditorScreen(
+          draftId: state.pathParameters['draftId']!,
+          lineId: state.pathParameters['lineId']!,
+        ),
+      ),
+      GoRoute(
+        path: ReceiptScanRoutes.confirmPattern,
+        builder: (context, state) =>
+            ReceiptConfirmScreen(draftId: state.pathParameters['draftId']!),
+      ),
+      GoRoute(
+        path: ReceiptScanRoutes.purchasePattern,
+        builder: (context, state) => ReceiptPurchaseSavedScreen(
+          purchaseId: state.pathParameters['purchaseId']!,
+          alreadySaved: state.uri.queryParameters['existing'] == '1',
+        ),
       ),
       GoRoute(path: '/sales', builder: (context, state) => const SalesScreen()),
       GoRoute(

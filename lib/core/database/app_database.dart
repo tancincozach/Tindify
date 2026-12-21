@@ -6,6 +6,7 @@ import 'converters/utc_date_time_converter.dart';
 import 'tables/foundation_tables.dart';
 import 'tables/catalog_tables.dart';
 import 'tables/sales_tables.dart';
+import 'tables/receipt_scanning_tables.dart';
 
 part 'app_database.g.dart';
 
@@ -28,6 +29,8 @@ part 'app_database.g.dart';
     Suppliers,
     StockPurchases,
     StockPurchaseItems,
+    ReceiptDrafts,
+    SupplierProductAliases,
     Customers,
     Sales,
     SaleItems,
@@ -44,7 +47,7 @@ class AppDatabase extends _$AppDatabase {
   final bool debugChecks;
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -69,6 +72,50 @@ class AppDatabase extends _$AppDatabase {
           await into(schemaMigrations).insert(
             SchemaMigrationsCompanion.insert(
               version: const Value(2),
+              appliedAt: now,
+              appVersion: '1.0.0',
+            ),
+            mode: InsertMode.insertOrIgnore,
+          );
+        });
+      }
+      if (from < 3) {
+        await transaction(() async {
+          await m.alterTable(
+            TableMigration(
+              stockPurchases,
+              newColumns: [
+                stockPurchases.scanSessionId,
+                stockPurchases.supplierName,
+                stockPurchases.receiptDate,
+                stockPurchases.printedSubtotalCentavos,
+                stockPurchases.printedDiscountCentavos,
+                stockPurchases.printedTaxCentavos,
+                stockPurchases.printedTotalCentavos,
+                stockPurchases.imagePath,
+              ],
+            ),
+          );
+          await m.alterTable(
+            TableMigration(
+              stockPurchaseItems,
+              newColumns: [
+                stockPurchaseItems.description,
+                stockPurchaseItems.receiptQuantity,
+                stockPurchaseItems.packSize,
+                stockPurchaseItems.allocatedAdjustmentCentavos,
+                stockPurchaseItems.netLineCostCentavos,
+                stockPurchaseItems.purchaseUnitCostCentavos,
+                stockPurchaseItems.skipped,
+              ],
+            ),
+          );
+          await m.createTable(receiptDrafts);
+          await m.createTable(supplierProductAliases);
+          final now = DateTime.now().toUtc();
+          await into(schemaMigrations).insert(
+            SchemaMigrationsCompanion.insert(
+              version: const Value(3),
               appliedAt: now,
               appVersion: '1.0.0',
             ),
@@ -249,6 +296,10 @@ class AppDatabase extends _$AppDatabase {
       'CREATE INDEX IF NOT EXISTS sale_return_items_return ON sale_return_items(sale_return_id)',
       'CREATE INDEX IF NOT EXISTS sale_return_items_sale_item ON sale_return_items(sale_item_id)',
       'CREATE INDEX IF NOT EXISTS stock_purchase_items_purchase ON stock_purchase_items(stock_purchase_id)',
+      'CREATE UNIQUE INDEX IF NOT EXISTS stock_purchases_scan_session_unique ON stock_purchases(scan_session_id) WHERE scan_session_id IS NOT NULL',
+      'CREATE UNIQUE INDEX IF NOT EXISTS supplier_product_aliases_unique ON supplier_product_aliases(supplier_name_normalized, description_normalized)',
+      'CREATE INDEX IF NOT EXISTS supplier_product_aliases_product ON supplier_product_aliases(product_id)',
+      'CREATE INDEX IF NOT EXISTS receipt_drafts_status ON receipt_drafts(status, updated_at)',
       'CREATE INDEX IF NOT EXISTS audit_events_time ON audit_events(occurred_at)',
       'CREATE INDEX IF NOT EXISTS customers_name ON customers(name)',
       'CREATE UNIQUE INDEX IF NOT EXISTS expense_categories_name_active ON expense_categories(name) WHERE archived_at IS NULL',

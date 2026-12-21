@@ -57,3 +57,23 @@ tindify.sqlite
 - Backups contain customer names and utang balances **in plain form**. The export screen warns the
   owner to keep the file private.
 - The last few automatic pre-restore and pre-migration backups are kept in app storage and pruned.
+
+## Amendment: format version 2 (2026-12-21)
+
+Receipt scanning stores one kept photo per confirmed purchase outside SQLite, so a database-only backup lost them. Format version 2 adds those photos:
+
+```
+manifest.json
+tindify.sqlite
+receipt_images/purchases/<scan id>.jpg   (one per purchase that has a photo)
+```
+
+- `manifest.json` gains `"images": [{"path": "purchases/<id>.jpg", "sha256": "…"}]`.
+- Only paths referenced by `stock_purchases.image_path` in the snapshot are included. A referenced file that is missing on disk is skipped, and that purchase simply has no photo. Working photos of unfinished scans are not backed up.
+- **Restore** verifies each image's SHA-256 and rejects any path that is not `purchases/<id>.jpg`, which prevents writing outside the image folder.
+  - Images are staged in `receipt_images.pending-restore/` *before* the database is staged.
+  - On the next start, the staged folder replaces `receipt_images/`. The old folder is kept once as `receipt_images.pre-restore/`. Then the database is swapped.
+  - A crash between the two steps is completed on the following start.
+- **Version 1 backups are still accepted.** Restoring one leaves the current images untouched.
+- **Limitation:** photos are held in memory while the ZIP is built, like the database snapshot. Each is at most about 2000 px JPEG q85.
+- **CSV export** now also writes `purchases.csv` and `purchase_items.csv`.

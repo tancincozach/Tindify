@@ -12,6 +12,7 @@ import 'package:tindify/features/backup/data/csv_export_service.dart';
 import 'package:csv/csv.dart';
 import 'package:tindify/features/settings/data/security_service.dart';
 import 'package:tindify/features/pos/data/sales_service.dart';
+import 'package:tindify/features/purchases/domain/purchase_draft.dart';
 
 import '../helpers/test_helpers.dart';
 
@@ -117,7 +118,7 @@ void main() {
         final bytes = await backup.exportBackupBytes();
         final validated = await backup.validateBackupBytes(bytes);
         expect(validated.manifest.format, 'tindify-backup');
-        expect(validated.manifest.formatVersion, 1);
+        expect(validated.manifest.formatVersion, 2);
         expect(validated.manifest.schemaVersion, h.db.schemaVersion);
         expect(validated.manifest.storeName, 'Sample Store');
         expect(validated.manifest.dbSha256.length, 64);
@@ -270,6 +271,8 @@ void main() {
         final service = CsvExportService(h.db);
         final files = await service.exportFiles();
         expect(files.keys.toSet(), {
+          'purchases.csv',
+          'purchase_items.csv',
           'sales.csv',
           'sale_items.csv',
           'products.csv',
@@ -294,5 +297,223 @@ void main() {
         await h.db.close();
       },
     );
+  });
+
+  group('Backup format v2: receipt images', () {
+    late Directory dir;
+    late File file;
+    late Directory images;
+    late TestHarness h;
+    late BackupService backup;
+    late String productId;
+
+    setUp(() async {
+      dir = await Directory.systemTemp.createTemp('tindify_backup_img_');
+      file = File('${dir.path}/store.sqlite');
+      images = Directory('${dir.path}/receipt_images');
+      final db = AppDatabase(NativeDatabase(file), debugChecks: true);
+      h = await TestHarness.create(db: db);
+      await h.onboarded();
+      productId = await h.createSimpleProduct(name: 'Coke', openingQty: 0);
+      backup = BackupService(
+        db,
+        file.path,
+        appVersion: '1.0.0',
+        receiptImageRoot: images,
+      );
+    });
+
+    tearDown(() async {
+      await h.db.close();
+      if (dir.existsSync()) await dir.delete(recursive: true);
+    });
+
+    /// A confirmed receipt purchase whose kept image is [bytes].
+    Future<String> scannedPurchase(String sessionId, List<int> bytes) async {
+      final now = h.clock.now().toUtc();
+      await h.db
+          .into(h.db.receiptDrafts)
+          .insert(
+            ReceiptDraftsCompanion.insert(
+              id: sessionId,
+              createdAt: now,
+              updatedAt: now,
+            ),
+          );
+      final path = 'purchases/$sessionId.jpg';
+      final image = File('${images.path}/$path');
+      await image.parent.create(recursive: true);
+      await image.writeAsBytes(bytes);
+      await h.purchaseConfirm.confirm(
+        PurchaseDraft(
+          scanSessionId: sessionId,
+          supplierName: 'ACME',
+          imagePath: path,
+          lines: [
+            PurchaseDraftLine(
+              description: 'COKE',
+              productId: productId,
+              receiptQuantity: 1,
+              packSize: 1,
+              lineTotalCentavos: 1000,
+            ),
+          ],
+        ),
+      );
+      return path;
+    }
+
+    test('purchase images are backed up, verified and restored', () async {
+      final path = await scannedPurchase('session-a', [1, 2, 3]);
+      final bytes = await backup.exportBackupBytes();
+      final validated = await backup.validateBackupBytes(bytes);
+      expect(validated.manifest.images.single.path, path);
+      expect(validated.images[path], [1, 2, 3]);
+
+      // Lose the image, then restore the backup.
+      await images.delete(recursive: true);
+      await backup.stageRestore(validated, appBackupDir: '${dir.path}/backups');
+      await h.db.close();
+      expect(
+        BackupService.applyPendingRestore(
+          file.path,
+          receiptImageRootPath: images.path,
+        ),
+        isTrue,
+      );
+      expect(await File('${images.path}/$path').readAsBytes(), [1, 2, 3]);
+      expect(Directory('${images.path}.pending-restore').existsSync(), isFalse);
+      h = await TestHarness.create(
+        db: AppDatabase(NativeDatabase(file), debugChecks: true),
+      );
+    });
+
+    test('a tampered or misplaced image is rejected', () async {
+      await scannedPurchase('session-b', [9, 9, 9]);
+      final archive = ZipDecoder().decodeBytes(
+        await backup.exportBackupBytes(),
+      );
+      Archive rebuilt({
+        Map<String, dynamic> Function(Map<String, dynamic>)? manifest,
+        List<int>? image,
+      }) {
+        final out = Archive();
+        for (final f in archive.files) {
+          var content = f.content as List<int>;
+          if (f.name == 'manifest.json' && manifest != null) {
+            content = utf8.encode(
+              jsonEncode(
+                manifest(
+                  jsonDecode(utf8.decode(content)) as Map<String, dynamic>,
+                ),
+              ),
+            );
+          }
+          if (f.name.startsWith('receipt_images/') && image != null) {
+            content = image;
+          }
+          out.addFile(ArchiveFile.bytes(f.name, content));
+        }
+        return out;
+      }
+
+      Future<void> rejects(Archive a) => expectLater(
+        backup.validateBackupBytes(Uint8List.fromList(ZipEncoder().encode(a))),
+        throwsA(isA<ValidationException>()),
+      );
+
+      await rejects(rebuilt(image: [0, 0, 0]));
+      await rejects(
+        rebuilt(
+          manifest: (m) => m
+            ..['images'] = [
+              {'path': '../../tindify.sqlite', 'sha256': 'x'},
+            ],
+        ),
+      );
+    });
+
+    test('a v1 backup restores the database and leaves images alone', () async {
+      final path = await scannedPurchase('session-c', [4, 5, 6]);
+      final archive = ZipDecoder().decodeBytes(
+        await backup.exportBackupBytes(),
+      );
+      final v1 = Archive();
+      for (final f in archive.files) {
+        if (f.name.startsWith('receipt_images/')) continue;
+        var content = f.content as List<int>;
+        if (f.name == 'manifest.json') {
+          final m = jsonDecode(utf8.decode(content)) as Map<String, dynamic>
+            ..['format_version'] = 1
+            ..remove('images');
+          content = utf8.encode(jsonEncode(m));
+        }
+        v1.addFile(ArchiveFile.bytes(f.name, content));
+      }
+      final validated = await backup.validateBackupBytes(
+        Uint8List.fromList(ZipEncoder().encode(v1)),
+      );
+      expect(validated.images, isEmpty);
+      await backup.stageRestore(validated, appBackupDir: '${dir.path}/backups');
+      await h.db.close();
+      BackupService.applyPendingRestore(
+        file.path,
+        receiptImageRootPath: images.path,
+      );
+      expect(await File('${images.path}/$path').readAsBytes(), [4, 5, 6]);
+      h = await TestHarness.create(
+        db: AppDatabase(NativeDatabase(file), debugChecks: true),
+      );
+    });
+  });
+
+  test('CSV export lists receipt purchases and their lines', () async {
+    final h = await TestHarness.create();
+    await h.onboarded();
+    final productId = await h.createSimpleProduct(name: 'Coke', openingQty: 0);
+    final now = h.clock.now().toUtc();
+    await h.db
+        .into(h.db.receiptDrafts)
+        .insert(
+          ReceiptDraftsCompanion.insert(
+            id: 'session-csv',
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+    await h.purchaseConfirm.confirm(
+      PurchaseDraft(
+        scanSessionId: 'session-csv',
+        supplierName: 'ACME',
+        receiptNumber: 'OR-7',
+        lines: [
+          PurchaseDraftLine(
+            description: 'COKE CASE',
+            productId: productId,
+            receiptQuantity: 1,
+            packSize: 12,
+            lineTotalCentavos: 12000,
+          ),
+          const PurchaseDraftLine(
+            description: 'PLASTIC BAG',
+            receiptQuantity: 1,
+            packSize: 1,
+            lineTotalCentavos: 200,
+            skipped: true,
+          ),
+        ],
+      ),
+    );
+    final files = await CsvExportService(h.db).exportFiles();
+    final purchases = Csv().decode(files['purchases.csv']!);
+    expect(purchases[1][2], 'ACME');
+    expect(purchases[1][3], 'OR-7');
+    expect(purchases[1][11], 'yes');
+    final items = Csv().decode(files['purchase_items.csv']!);
+    expect(items, hasLength(3));
+    expect(items[1][1], 'Coke');
+    expect(items[1][5], '12');
+    expect(items[2][10], 'yes');
+    await h.db.close();
   });
 }

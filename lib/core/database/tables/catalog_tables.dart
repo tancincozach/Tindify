@@ -128,15 +128,48 @@ class Suppliers extends Table {
 class StockPurchases extends Table {
   TextColumn get id => text()();
   TextColumn get purchaseNo => text().unique()();
+
+  /// Receipt scanning idempotency ID (unique when present). Manual restocks
+  /// leave this null.
+  TextColumn get scanSessionId => text().nullable()();
   TextColumn get supplierId => text().nullable().references(
     Suppliers,
     #id,
     onDelete: KeyAction.restrict,
   )();
+
+  /// Supplier name text as printed on the receipt. Existing manual restocks
+  /// may leave this null.
+  TextColumn get supplierName => text().nullable()();
+
+  /// Existing field reused as the supplier's receipt/invoice number.
   TextColumn get referenceNo => text().nullable()();
-  TextColumn get paymentMethodId =>
-      text().references(PaymentMethods, #id, onDelete: KeyAction.restrict)();
+  TextColumn get receiptDate => text().nullable()();
+
+  /// Nullable for receipt-scanned purchases where payment method is not known.
+  TextColumn get paymentMethodId => text().nullable().references(
+    PaymentMethods,
+    #id,
+    onDelete: KeyAction.restrict,
+  )();
+  IntColumn get printedSubtotalCentavos =>
+      integer().nullable().customConstraint(
+        'CHECK (printed_subtotal_centavos IS NULL OR printed_subtotal_centavos >= 0)',
+      )();
+  IntColumn get printedDiscountCentavos =>
+      integer().nullable().customConstraint(
+        'CHECK (printed_discount_centavos IS NULL OR printed_discount_centavos >= 0)',
+      )();
+  IntColumn get printedTaxCentavos => integer().nullable().customConstraint(
+    'CHECK (printed_tax_centavos IS NULL OR printed_tax_centavos >= 0)',
+  )();
+  IntColumn get printedTotalCentavos => integer().nullable().customConstraint(
+    'CHECK (printed_total_centavos IS NULL OR printed_total_centavos >= 0)',
+  )();
+
+  /// Computed purchase total (sum of saved line totals).
   IntColumn get totalCostCentavos => integer()();
+  TextColumn get imagePath => text().nullable()();
   IntColumn get occurredAt => integer().map(const UtcDateTimeConverter())();
   TextColumn get note => text().nullable()();
   IntColumn get createdAt => integer().map(const UtcDateTimeConverter())();
@@ -150,14 +183,47 @@ class StockPurchaseItems extends Table {
   TextColumn get id => text()();
   TextColumn get stockPurchaseId =>
       text().references(StockPurchases, #id, onDelete: KeyAction.restrict)();
-  TextColumn get productId =>
-      text().references(Products, #id, onDelete: KeyAction.restrict)();
-  TextColumn get productUnitId =>
-      text().references(ProductUnits, #id, onDelete: KeyAction.restrict)();
+
+  /// Nullable so skipped receipt lines and legacy rows stay valid.
+  TextColumn get productId => text().nullable().references(
+    Products,
+    #id,
+    onDelete: KeyAction.restrict,
+  )();
+  TextColumn get productUnitId => text().nullable().references(
+    ProductUnits,
+    #id,
+    onDelete: KeyAction.restrict,
+  )();
+
+  /// Stock quantity in base units (receipt quantity × pack size). Zero is
+  /// allowed for skipped receipt lines (no stock movement).
   IntColumn get baseQty =>
-      integer().customConstraint('NOT NULL CHECK (base_qty > 0)')();
-  IntColumn get totalCostCentavos =>
-      integer().customConstraint('NOT NULL CHECK (total_cost_centavos >= 0)')();
+      integer().customConstraint('NOT NULL CHECK (base_qty >= 0)')();
+
+  /// Printed/confirmed line total. Nullable for skipped lines without a
+  /// readable total; existing manual rows have values.
+  IntColumn get totalCostCentavos => integer().nullable().customConstraint(
+    'CHECK (total_cost_centavos IS NULL OR total_cost_centavos >= 0)',
+  )();
+  TextColumn get description => text().nullable()();
+  IntColumn get receiptQuantity => integer().nullable().customConstraint(
+    'CHECK (receipt_quantity IS NULL OR receipt_quantity >= 0)',
+  )();
+  IntColumn get packSize => integer()
+      .withDefault(const Constant(1))
+      .customConstraint('NOT NULL DEFAULT 1 CHECK (pack_size >= 1)')();
+  IntColumn get allocatedAdjustmentCentavos =>
+      integer().withDefault(const Constant(0))();
+  IntColumn get netLineCostCentavos => integer().nullable().customConstraint(
+    'CHECK (net_line_cost_centavos IS NULL OR net_line_cost_centavos >= 0)',
+  )();
+  IntColumn get purchaseUnitCostCentavos =>
+      integer().nullable().customConstraint(
+        'CHECK (purchase_unit_cost_centavos IS NULL OR '
+        'purchase_unit_cost_centavos >= 0)',
+      )();
+  BoolColumn get skipped => boolean().withDefault(const Constant(false))();
   IntColumn get createdAt => integer().map(const UtcDateTimeConverter())();
 
   @override

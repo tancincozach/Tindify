@@ -1994,7 +1994,7 @@ abstract class AppLocalizations {
   /// No description provided for @cameraUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'The camera could not start.'**
+  /// **'Could not open the camera. Check permission or try the gallery.'**
   String get cameraUnavailable;
 
   /// No description provided for @noProductForBarcode.
@@ -2278,6 +2278,954 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Returned item goes'**
   String get returnDisposition;
+
+  /// No description provided for @scanReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan Supplier Receipt'**
+  String get scanReceipt;
+
+  /// No description provided for @receiptTipsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tips for a clear receipt photo'**
+  String get receiptTipsTitle;
+
+  /// No description provided for @receiptTipFlat.
+  ///
+  /// In en, this message translates to:
+  /// **'Place the receipt on a flat, dark surface.'**
+  String get receiptTipFlat;
+
+  /// No description provided for @receiptTipLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Use bright, even light and avoid shadows.'**
+  String get receiptTipLight;
+
+  /// No description provided for @receiptTipFrame.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the whole receipt in the frame.'**
+  String get receiptTipFrame;
+
+  /// No description provided for @receiptTipFill.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill the frame with the receipt.'**
+  String get receiptTipFill;
+
+  /// No description provided for @takeReceiptPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get takeReceiptPhoto;
+
+  /// No description provided for @chooseReceiptPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from gallery'**
+  String get chooseReceiptPhoto;
+
+  /// No description provided for @unfinishedScans.
+  ///
+  /// In en, this message translates to:
+  /// **'Unfinished scans'**
+  String get unfinishedScans;
+
+  /// No description provided for @resumeScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get resumeScan;
+
+  /// No description provided for @discardScanConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard this scan?'**
+  String get discardScanConfirmTitle;
+
+  /// No description provided for @discardScanConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo and draft data will be deleted.'**
+  String get discardScanConfirmMessage;
+
+  /// No description provided for @retake.
+  ///
+  /// In en, this message translates to:
+  /// **'Retake'**
+  String get retake;
+
+  /// No description provided for @continueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get continueLabel;
+
+  /// No description provided for @receiptPreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview receipt'**
+  String get receiptPreviewTitle;
+
+  /// No description provided for @receiptImageMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt image is missing. Retake the photo.'**
+  String get receiptImageMissing;
+
+  /// No description provided for @receiptImageLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the receipt photo. Retake it.'**
+  String get receiptImageLoadFailed;
+
+  /// No description provided for @cropReceiptFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not edit the photo. Try again.'**
+  String get cropReceiptFailed;
+
+  /// No description provided for @receiptCaptureFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not capture the receipt. Try again.'**
+  String get receiptCaptureFailed;
+
+  /// No description provided for @receiptProcessingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading receipt'**
+  String get receiptProcessingTitle;
+
+  /// No description provided for @readingReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading receipt…'**
+  String get readingReceipt;
+
+  /// No description provided for @receiptReadSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt text captured'**
+  String get receiptReadSuccess;
+
+  /// No description provided for @receiptTextSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{blocks} blocks, {lines} lines, {elements} elements'**
+  String receiptTextSummary(int blocks, int lines, int elements);
+
+  /// No description provided for @receiptUnreadableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo unreadable'**
+  String get receiptUnreadableTitle;
+
+  /// No description provided for @receiptUnreadableMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough text or amounts were found. Retake the receipt on a flat surface in good light.'**
+  String get receiptUnreadableMessage;
+
+  /// No description provided for @receiptOcrFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read the receipt'**
+  String get receiptOcrFailedTitle;
+
+  /// No description provided for @receiptOcrFailedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong while reading the photo. Try again or retake it.'**
+  String get receiptOcrFailedMessage;
+
+  /// No description provided for @saveOcrDump.
+  ///
+  /// In en, this message translates to:
+  /// **'Save OCR dump'**
+  String get saveOcrDump;
+
+  /// No description provided for @ocrDumpSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'OCR dump saved: {path}'**
+  String ocrDumpSaved(String path);
+
+  /// No description provided for @ocrDumpFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the OCR dump.'**
+  String get ocrDumpFailed;
+
+  /// No description provided for @cameraPermissionNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera permission is needed to photograph receipts.'**
+  String get cameraPermissionNeeded;
+
+  /// No description provided for @openSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get openSettings;
+
+  /// No description provided for @receiptReviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review receipt'**
+  String get receiptReviewTitle;
+
+  /// No description provided for @receiptReviewItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Review items'**
+  String get receiptReviewItems;
+
+  /// No description provided for @receiptSupplierName.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier name'**
+  String get receiptSupplierName;
+
+  /// No description provided for @receiptSavedSupplier.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved supplier'**
+  String get receiptSavedSupplier;
+
+  /// No description provided for @receiptNoSavedSupplier.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get receiptNoSavedSupplier;
+
+  /// No description provided for @receiptNumberLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt or invoice no.'**
+  String get receiptNumberLabel;
+
+  /// No description provided for @receiptDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt date'**
+  String get receiptDateLabel;
+
+  /// No description provided for @receiptDateInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the format YYYY-MM-DD'**
+  String get receiptDateInvalid;
+
+  /// No description provided for @receiptPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt photo'**
+  String get receiptPhoto;
+
+  /// No description provided for @receiptTapToEnlarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to enlarge'**
+  String get receiptTapToEnlarge;
+
+  /// No description provided for @receiptItemsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Items'**
+  String get receiptItemsTitle;
+
+  /// No description provided for @receiptNoLines.
+  ///
+  /// In en, this message translates to:
+  /// **'No item lines were found. Add them by hand or retake the photo.'**
+  String get receiptNoLines;
+
+  /// No description provided for @receiptAddLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Add line'**
+  String get receiptAddLine;
+
+  /// No description provided for @receiptTotalsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Totals'**
+  String get receiptTotalsTitle;
+
+  /// No description provided for @receiptPrintedSubtotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Printed subtotal'**
+  String get receiptPrintedSubtotal;
+
+  /// No description provided for @receiptPrintedDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount'**
+  String get receiptPrintedDiscount;
+
+  /// No description provided for @receiptPrintedTax.
+  ///
+  /// In en, this message translates to:
+  /// **'VAT / tax'**
+  String get receiptPrintedTax;
+
+  /// No description provided for @receiptPrintedTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Printed total'**
+  String get receiptPrintedTotal;
+
+  /// No description provided for @receiptComputedTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Lines added up'**
+  String get receiptComputedTotal;
+
+  /// No description provided for @receiptPurchaseAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase amount'**
+  String get receiptPurchaseAmount;
+
+  /// No description provided for @receiptVatOnTop.
+  ///
+  /// In en, this message translates to:
+  /// **'VAT was added on top of prices'**
+  String get receiptVatOnTop;
+
+  /// No description provided for @receiptVatOnTopHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on only if the total is the item prices plus VAT. The VAT is then added to item costs.'**
+  String get receiptVatOnTopHint;
+
+  /// No description provided for @receiptReviewAndConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Review and confirm'**
+  String get receiptReviewAndConfirm;
+
+  /// No description provided for @receiptValueMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing'**
+  String get receiptValueMissing;
+
+  /// No description provided for @receiptValueComputed.
+  ///
+  /// In en, this message translates to:
+  /// **'computed'**
+  String get receiptValueComputed;
+
+  /// No description provided for @receiptValueEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit {field}'**
+  String receiptValueEdit(String field);
+
+  /// No description provided for @receiptDraftUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'This scan\'s saved data could not be read. Discard it and scan again.'**
+  String get receiptDraftUnreadable;
+
+  /// No description provided for @receiptScanClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'This scan is already finished.'**
+  String get receiptScanClosed;
+
+  /// No description provided for @lineStatusMatched.
+  ///
+  /// In en, this message translates to:
+  /// **'Matched'**
+  String get lineStatusMatched;
+
+  /// No description provided for @lineStatusNeedsReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs review'**
+  String get lineStatusNeedsReview;
+
+  /// No description provided for @lineStatusUnmatched.
+  ///
+  /// In en, this message translates to:
+  /// **'Unmatched'**
+  String get lineStatusUnmatched;
+
+  /// No description provided for @lineStatusManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Manually corrected'**
+  String get lineStatusManual;
+
+  /// No description provided for @lineStatusSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get lineStatusSkipped;
+
+  /// No description provided for @lineNoProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'No product yet'**
+  String get lineNoProduct;
+
+  /// No description provided for @lineNewProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'New product: {name}'**
+  String lineNewProduct(String name);
+
+  /// No description provided for @lineSuggestedProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested: {name}'**
+  String lineSuggestedProduct(String name);
+
+  /// No description provided for @lineStock.
+  ///
+  /// In en, this message translates to:
+  /// **'{qty} × {pack} = {stock} stock units'**
+  String lineStock(String qty, int pack, String stock);
+
+  /// No description provided for @lineCostPerUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} per stock unit'**
+  String lineCostPerUnit(String amount);
+
+  /// No description provided for @lineNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Line {number}'**
+  String lineNumber(int number);
+
+  /// No description provided for @lineEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit line'**
+  String get lineEdit;
+
+  /// No description provided for @lineChooseProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose product'**
+  String get lineChooseProduct;
+
+  /// No description provided for @lineConfirmSuggestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Use suggested product'**
+  String get lineConfirmSuggestion;
+
+  /// No description provided for @lineCreateProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Create product'**
+  String get lineCreateProduct;
+
+  /// No description provided for @lineSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip (not inventory)'**
+  String get lineSkip;
+
+  /// No description provided for @lineUnskip.
+  ///
+  /// In en, this message translates to:
+  /// **'Count as inventory'**
+  String get lineUnskip;
+
+  /// No description provided for @lineRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove (OCR mistake)'**
+  String get lineRemove;
+
+  /// No description provided for @lineRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Line removed'**
+  String get lineRemoved;
+
+  /// No description provided for @lineReasonsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Why this line needs a look'**
+  String get lineReasonsTitle;
+
+  /// No description provided for @lineReasonsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to check on this line.'**
+  String get lineReasonsNone;
+
+  /// No description provided for @reasonArithmeticMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity × price does not equal the line total.'**
+  String get reasonArithmeticMismatch;
+
+  /// No description provided for @reasonDerivedValue.
+  ///
+  /// In en, this message translates to:
+  /// **'A value was computed from the other numbers, not read from the receipt.'**
+  String get reasonDerivedValue;
+
+  /// No description provided for @reasonMissingQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'The quantity could not be read.'**
+  String get reasonMissingQuantity;
+
+  /// No description provided for @reasonMissingUnitPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'The price per unit could not be read.'**
+  String get reasonMissingUnitPrice;
+
+  /// No description provided for @reasonMissingLineTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'The line total could not be read.'**
+  String get reasonMissingLineTotal;
+
+  /// No description provided for @reasonLowOcrConfidence.
+  ///
+  /// In en, this message translates to:
+  /// **'The text was hard to read. Compare it with the photo.'**
+  String get reasonLowOcrConfidence;
+
+  /// No description provided for @reasonNormalizedDigits.
+  ///
+  /// In en, this message translates to:
+  /// **'Letters that look like numbers were read as numbers (for example O as 0).'**
+  String get reasonNormalizedDigits;
+
+  /// No description provided for @reasonFuzzyMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The product is a guess from a similar name. Confirm or change it.'**
+  String get reasonFuzzyMatch;
+
+  /// No description provided for @reasonMultipleCandidates.
+  ///
+  /// In en, this message translates to:
+  /// **'Several products look alike. Pick the right one.'**
+  String get reasonMultipleCandidates;
+
+  /// No description provided for @reasonUnmatched.
+  ///
+  /// In en, this message translates to:
+  /// **'No product matches this line. Choose or create one, or skip the line.'**
+  String get reasonUnmatched;
+
+  /// No description provided for @reasonZeroPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'The line total is zero (free goods).'**
+  String get reasonZeroPrice;
+
+  /// No description provided for @reasonAmbiguousDate.
+  ///
+  /// In en, this message translates to:
+  /// **'The date can be read two ways. It was read month first.'**
+  String get reasonAmbiguousDate;
+
+  /// No description provided for @reasonFutureDate.
+  ///
+  /// In en, this message translates to:
+  /// **'The receipt date is in the future.'**
+  String get reasonFutureDate;
+
+  /// No description provided for @reasonMissingDate.
+  ///
+  /// In en, this message translates to:
+  /// **'The receipt date could not be read.'**
+  String get reasonMissingDate;
+
+  /// No description provided for @reasonTotalMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The lines do not add up to the printed total.'**
+  String get reasonTotalMismatch;
+
+  /// No description provided for @reasonPossibleDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'This receipt may already be saved.'**
+  String get reasonPossibleDuplicate;
+
+  /// No description provided for @reasonVatAddedOnTop.
+  ///
+  /// In en, this message translates to:
+  /// **'VAT was added on top of the prices.'**
+  String get reasonVatAddedOnTop;
+
+  /// No description provided for @reasonAliasProductArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'This line used to match a product that is now archived.'**
+  String get reasonAliasProductArchived;
+
+  /// No description provided for @lineEditorAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add line'**
+  String get lineEditorAddTitle;
+
+  /// No description provided for @lineDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description on receipt'**
+  String get lineDescription;
+
+  /// No description provided for @linePackSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Pack size'**
+  String get linePackSize;
+
+  /// No description provided for @linePackSizeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock units in one purchased unit, e.g. 72 for a case of 72.'**
+  String get linePackSizeHint;
+
+  /// No description provided for @linePackSizeFromAlias.
+  ///
+  /// In en, this message translates to:
+  /// **'Remembered from your last purchase of this item.'**
+  String get linePackSizeFromAlias;
+
+  /// No description provided for @lineTotalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Line total'**
+  String get lineTotalLabel;
+
+  /// No description provided for @lineArithmetic.
+  ///
+  /// In en, this message translates to:
+  /// **'{qty} × {price} = {result}'**
+  String lineArithmetic(String qty, String price, String result);
+
+  /// No description provided for @lineArithmeticOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Matches the line total.'**
+  String get lineArithmeticOk;
+
+  /// No description provided for @lineArithmeticMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The line total says {total}. Which value is right?'**
+  String lineArithmeticMismatch(String total);
+
+  /// No description provided for @lineUseComputedTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Line total is {amount}'**
+  String lineUseComputedTotal(String amount);
+
+  /// No description provided for @lineUseComputedUnitPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Price per unit is {amount}'**
+  String lineUseComputedUnitPrice(String amount);
+
+  /// No description provided for @lineWholeNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number greater than 0'**
+  String get lineWholeNumber;
+
+  /// No description provided for @lineProductRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a product, create one, or skip this line.'**
+  String get lineProductRequired;
+
+  /// No description provided for @productPickerSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search products'**
+  String get productPickerSearch;
+
+  /// No description provided for @productPickerSuggestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestions'**
+  String get productPickerSuggestions;
+
+  /// No description provided for @productPickerPending.
+  ///
+  /// In en, this message translates to:
+  /// **'New products on this receipt'**
+  String get productPickerPending;
+
+  /// No description provided for @productPickerAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All products'**
+  String get productPickerAll;
+
+  /// No description provided for @productPickerEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No products found.'**
+  String get productPickerEmpty;
+
+  /// No description provided for @productPickerCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create new product'**
+  String get productPickerCreate;
+
+  /// No description provided for @nearMatchesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Is it one of these?'**
+  String get nearMatchesTitle;
+
+  /// No description provided for @nearMatchesMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'These products look similar. Using one avoids a duplicate product.'**
+  String get nearMatchesMessage;
+
+  /// No description provided for @nearMatchesCreateAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Create new anyway'**
+  String get nearMatchesCreateAnyway;
+
+  /// No description provided for @confirmPurchaseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm purchase'**
+  String get confirmPurchaseTitle;
+
+  /// No description provided for @confirmLines.
+  ///
+  /// In en, this message translates to:
+  /// **'Lines'**
+  String get confirmLines;
+
+  /// No description provided for @confirmStockUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock units added'**
+  String get confirmStockUnits;
+
+  /// No description provided for @confirmExistingProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Existing products'**
+  String get confirmExistingProducts;
+
+  /// No description provided for @confirmNewProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'New products'**
+  String get confirmNewProducts;
+
+  /// No description provided for @confirmSkippedLines.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped lines'**
+  String get confirmSkippedLines;
+
+  /// No description provided for @confirmWarningsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check before confirming'**
+  String get confirmWarningsTitle;
+
+  /// No description provided for @confirmNoWarnings.
+  ///
+  /// In en, this message translates to:
+  /// **'No warnings. The receipt adds up.'**
+  String get confirmNoWarnings;
+
+  /// No description provided for @confirmBlockingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix these first'**
+  String get confirmBlockingTitle;
+
+  /// No description provided for @confirmPurchaseAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Purchase and Update Inventory'**
+  String get confirmPurchaseAction;
+
+  /// No description provided for @confirmFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The purchase was not saved and your inventory did not change. Try again.'**
+  String get confirmFailed;
+
+  /// No description provided for @warningArithmetic.
+  ///
+  /// In en, this message translates to:
+  /// **'Line {line}: quantity × price is {computed}, but the line total is {printed}. The line total is used.'**
+  String warningArithmetic(int line, String computed, String printed);
+
+  /// No description provided for @warningZeroPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Line {line} costs nothing (free goods).'**
+  String warningZeroPrice(int line);
+
+  /// No description provided for @warningSubtotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Lines add up to {computed}, but the printed subtotal is {printed}.'**
+  String warningSubtotal(String computed, String printed);
+
+  /// No description provided for @warningTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'The purchase comes to {computed}, but the printed total is {printed}.'**
+  String warningTotal(String computed, String printed);
+
+  /// No description provided for @warningVatOnTop.
+  ///
+  /// In en, this message translates to:
+  /// **'VAT is added on top of the item prices and spread across their costs.'**
+  String get warningVatOnTop;
+
+  /// No description provided for @warningMissingDate.
+  ///
+  /// In en, this message translates to:
+  /// **'The receipt has no date.'**
+  String get warningMissingDate;
+
+  /// No description provided for @warningFutureDate.
+  ///
+  /// In en, this message translates to:
+  /// **'The receipt date is in the future.'**
+  String get warningFutureDate;
+
+  /// No description provided for @warningAmbiguousDate.
+  ///
+  /// In en, this message translates to:
+  /// **'The date could be read two ways. Check it.'**
+  String get warningAmbiguousDate;
+
+  /// No description provided for @warningDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'This may be the same receipt as purchase {numbers}.'**
+  String warningDuplicate(String numbers);
+
+  /// No description provided for @blockNoItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep at least one item line that is not skipped.'**
+  String get blockNoItems;
+
+  /// No description provided for @blockNoProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Line {line}: choose or confirm a product.'**
+  String blockNoProduct(int line);
+
+  /// No description provided for @blockQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Line {line}: enter a quantity greater than 0.'**
+  String blockQuantity(int line);
+
+  /// No description provided for @blockLineTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Line {line}: enter the line total.'**
+  String blockLineTotal(int line);
+
+  /// No description provided for @blockPackSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Line {line}: pack size must be at least 1.'**
+  String blockPackSize(int line);
+
+  /// No description provided for @blockDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'The discount is bigger than the item lines.'**
+  String get blockDiscount;
+
+  /// No description provided for @purchaseSavedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase saved'**
+  String get purchaseSavedTitle;
+
+  /// No description provided for @purchaseSavedNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'{number} · Inventory updated'**
+  String purchaseSavedNumber(String number);
+
+  /// No description provided for @purchaseAlreadySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'This receipt was already saved. Stock was not added again.'**
+  String get purchaseAlreadySaved;
+
+  /// No description provided for @purchaseSavedLines.
+  ///
+  /// In en, this message translates to:
+  /// **'What was recorded'**
+  String get purchaseSavedLines;
+
+  /// No description provided for @receiptDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get receiptDone;
+
+  /// No description provided for @confirmErrorProductMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Line {line}: this product no longer exists. Choose another product.'**
+  String confirmErrorProductMissing(int line);
+
+  /// No description provided for @confirmErrorProductArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Line {line}: {name} is archived. Choose another product.'**
+  String confirmErrorProductArchived(int line, String name);
+
+  /// No description provided for @confirmErrorUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Line {line}: the unit is not one of {name}\'s units. Choose the product again.'**
+  String confirmErrorUnit(int line, String name);
+
+  /// No description provided for @confirmErrorNoBaseUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has no base unit. Fix the product in Products first.'**
+  String confirmErrorNoBaseUnit(String name);
+
+  /// No description provided for @confirmErrorNotRead.
+  ///
+  /// In en, this message translates to:
+  /// **'This receipt has not been read yet. Go back and review the items.'**
+  String get confirmErrorNotRead;
+
+  /// No description provided for @lineEditorGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This line is no longer on the receipt. Go back to see the current lines.'**
+  String get lineEditorGone;
 }
 
 class _AppLocalizationsDelegate

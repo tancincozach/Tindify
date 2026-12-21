@@ -1,4 +1,8 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../core/database/app_database.dart';
 import '../core/ids/id_generator.dart';
@@ -12,6 +16,18 @@ import '../features/inventory/data/inventory_service.dart';
 import '../features/onboarding/data/onboarding_service.dart';
 import '../features/pos/data/sales_service.dart';
 import '../features/products/data/catalog_service.dart';
+import '../features/purchases/data/purchase_confirm_service.dart';
+import '../features/receipt_scanning/data/receipt_camera_permission.dart';
+import '../features/receipt_scanning/data/receipt_capture_services.dart';
+import '../features/receipt_scanning/data/receipt_draft_store.dart';
+import '../features/receipt_scanning/data/receipt_image_store.dart';
+import '../features/receipt_scanning/data/receipt_ocr_dump_service.dart';
+import '../features/receipt_scanning/data/receipt_ocr_service.dart';
+import '../features/receipt_scanning/data/product_matching_service.dart';
+import '../features/receipt_scanning/data/receipt_purchase_importer.dart';
+import '../features/receipt_scanning/domain/ocr_result.dart';
+import '../features/receipt_scanning/domain/parsed_receipt.dart';
+import '../features/receipt_scanning/domain/receipt_parser_service.dart';
 import '../features/reports/data/reports_service.dart';
 import '../features/sales/data/sales_return_service.dart';
 import '../features/settings/data/pricing_settings_service.dart';
@@ -43,6 +59,7 @@ final backupServiceProvider = Provider<BackupService>(
     ref.watch(databaseProvider),
     ref.watch(databaseFileProvider),
     appVersion: '1.0.0',
+    receiptImageRoot: ref.watch(receiptImageRootProvider),
   ),
 );
 
@@ -145,3 +162,78 @@ final pricingSettingsServiceProvider = Provider<PricingSettingsService>(
 final defaultProfitBpProvider = StreamProvider<int>(
   (ref) => ref.watch(pricingSettingsServiceProvider).watchDefaultProfitBp(),
 );
+
+final purchaseConfirmServiceProvider = Provider<PurchaseConfirmService>(
+  (ref) => PurchaseConfirmService(
+    ref.watch(databaseProvider),
+    ref.watch(idGeneratorProvider),
+    ref.watch(clockProvider),
+    ref.watch(catalogServiceProvider),
+  ),
+);
+
+final receiptImageRootProvider = Provider<Directory>(
+  (ref) =>
+      throw UnimplementedError('receiptImageRootProvider must be overridden'),
+);
+
+final receiptImageStoreProvider = Provider<ReceiptImageStore>(
+  (ref) => ReceiptImageStore(ref.watch(receiptImageRootProvider)),
+);
+
+final receiptImagePickerProvider = Provider<ReceiptImagePicker>(
+  (ref) => ImagePickerReceiptPicker(),
+);
+
+final receiptCameraPermissionProvider = Provider<ReceiptCameraPermission>(
+  (ref) => const PlatformReceiptCameraPermission(),
+);
+
+final receiptImageCropperProvider = Provider<ReceiptImageCropper>(
+  (ref) => const ImageCropperReceiptCropper(),
+);
+
+final receiptOcrServiceProvider = Provider<ReceiptOcrService>(
+  (ref) => const MlKitReceiptOcrService(),
+);
+
+final receiptDraftStoreProvider = Provider<ReceiptDraftStore>(
+  (ref) => ReceiptDraftStore(
+    ref.watch(databaseProvider),
+    ref.watch(idGeneratorProvider),
+    ref.watch(clockProvider),
+    ref.watch(receiptImageStoreProvider),
+  ),
+);
+
+final receiptOcrDumpServiceProvider = Provider<ReceiptOcrDumpService>(
+  (ref) => ReceiptOcrDumpService(getExternalStorageDirectory),
+);
+
+final productMatchingServiceProvider = Provider<ProductMatchingService>(
+  (ref) => ProductMatchingService(ref.watch(databaseProvider)),
+);
+
+final receiptPurchaseImporterProvider = Provider<ReceiptPurchaseImporter>(
+  (ref) => ReceiptPurchaseImporter(
+    ref.watch(databaseProvider),
+    ref.watch(receiptDraftStoreProvider),
+    ref.watch(receiptImageStoreProvider),
+    ref.watch(purchaseConfirmServiceProvider),
+  ),
+);
+
+/// Parses OCR output into a receipt. Runs the pure-Dart parser in a
+/// background isolate so large receipts never block the UI thread.
+typedef ReceiptParseRunner = Future<ParsedReceipt> Function(
+  OcrResult ocr,
+  DateTime today,
+);
+
+final receiptParseRunnerProvider = Provider<ReceiptParseRunner>(
+  (ref) =>
+      (ocr, today) => compute(_parseReceiptInBackground, (ocr, today)),
+);
+
+ParsedReceipt _parseReceiptInBackground((OcrResult, DateTime) input) =>
+    const ReceiptParserService().parse(input.$1, today: input.$2);

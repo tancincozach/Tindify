@@ -436,10 +436,55 @@ class _ProductRow extends StatelessWidget {
   }
 }
 
+/// Prefill for the product form when the product is created later, inside
+/// another feature's transaction (receipt purchase import).
+class DeferredProductRequest {
+  const DeferredProductRequest({
+    required this.name,
+    this.referenceCostCentavos,
+    this.referenceCostBaseQty = 1,
+  });
+
+  final String name;
+
+  /// Cost per [referenceCostBaseQty] base units, e.g. the purchase unit cost.
+  final int? referenceCostCentavos;
+  final int referenceCostBaseQty;
+}
+
+/// Shows the standard Add product form in deferred mode: same fields and
+/// validation, without opening stock (the purchase adds the stock), and
+/// returns the validated draft instead of saving it. Returns null when the
+/// owner cancels.
+Future<ProductDraft?> showDeferredProductForm(
+  BuildContext context,
+  WidgetRef ref,
+  DeferredProductRequest request,
+) async {
+  final catalog = ref.read(catalogServiceProvider);
+  final categories = await catalog.watchCategories().first;
+  final units = await catalog.watchUnits().first;
+  if (!context.mounted || units.isEmpty) return null;
+  return showDialog<ProductDraft>(
+    useSafeArea: false,
+    context: context,
+    builder: (ctx) =>
+        _ProductDialog(categories: categories, units: units, deferred: request),
+  );
+}
+
 class _ProductDialog extends ConsumerStatefulWidget {
-  const _ProductDialog({required this.categories, required this.units});
+  const _ProductDialog({
+    required this.categories,
+    required this.units,
+    this.deferred,
+  });
   final List<Category> categories;
   final List<Unit> units;
+
+  /// When set, the form is prefilled from it and returns the draft instead
+  /// of creating the product.
+  final DeferredProductRequest? deferred;
 
   @override
   ConsumerState<_ProductDialog> createState() => _ProductDialogState();
@@ -478,6 +523,14 @@ class _ProductDialogState extends ConsumerState<_ProductDialog> {
   void initState() {
     super.initState();
     _baseUnitId = widget.units.first.id;
+    final deferred = widget.deferred;
+    if (deferred != null) {
+      _name.text = deferred.name;
+      if (deferred.referenceCostCentavos != null) {
+        _refCost.text = Money(deferred.referenceCostCentavos!).formatPlain();
+      }
+      _refQty.text = '${deferred.referenceCostBaseQty}';
+    }
     // Inputs that change the suggested price.
     for (final c in [_refCost, _refQty, _profit, _extraFactor]) {
       c.addListener(_onPricingInput);
@@ -554,6 +607,7 @@ class _ProductDialogState extends ConsumerState<_ProductDialog> {
           unitId: _baseUnitId,
           factor: 1,
           priceCentavos: parsePeso(_price.text).centavos,
+          barcode: _barcode.text.trim().isEmpty ? null : _barcode.text.trim(),
           isBase: true,
           isDefaultSale: _extraUnit == null,
         ),
@@ -569,29 +623,37 @@ class _ProductDialogState extends ConsumerState<_ProductDialog> {
             isDefaultSale: true,
           ),
       ];
+      final deferred = widget.deferred != null;
       final openingText = _openingQty.text.trim();
-      final openingQty = openingText.isEmpty ? 0 : int.parse(openingText);
+      final openingQty = deferred || openingText.isEmpty
+          ? 0
+          : int.parse(openingText);
       final lowStockText = _lowStock.text.trim();
-      await ref
-          .read(catalogServiceProvider)
-          .createProduct(
-            ProductDraft(
-              name: _name.text,
-              categoryId: _categoryId,
-              sku: _sku.text,
-              referenceCostCentavos: parsePeso(_refCost.text).centavos,
-              referenceCostBaseQty: int.parse(_refQty.text.trim()),
-              lowStockBaseQty: lowStockText.isEmpty
-                  ? null
-                  : int.parse(lowStockText),
-              units: units,
-              openingStockBaseQty: openingQty,
-              openingStockTotalCostCentavos: _openingCostCentavos(openingQty),
-              profitPercentBp: _profit.text.trim().isEmpty
-                  ? null
-                  : parseProfitPercent(_profit.text).bp,
-            ),
-          );
+      final draft = ProductDraft(
+        name: _name.text,
+        categoryId: _categoryId,
+        sku: _sku.text,
+        referenceCostCentavos: parsePeso(_refCost.text).centavos,
+        referenceCostBaseQty: int.parse(_refQty.text.trim()),
+        lowStockBaseQty: lowStockText.isEmpty ? null : int.parse(lowStockText),
+        units: units,
+        openingStockBaseQty: openingQty,
+        openingStockTotalCostCentavos: deferred
+            ? 0
+            : _openingCostCentavos(openingQty),
+        profitPercentBp: _profit.text.trim().isEmpty
+            ? null
+            : parseProfitPercent(_profit.text).bp,
+      );
+      final catalog = ref.read(catalogServiceProvider);
+      if (deferred) {
+        // Same validation as saving; the product itself is created later,
+        // inside the purchase confirmation transaction.
+        catalog.validateProductDraft(draft);
+        if (mounted) Navigator.pop(context, draft);
+        return;
+      }
+      await catalog.createProduct(draft);
       if (mounted) Navigator.pop(context, true);
     } on AppException catch (e) {
       if (mounted) showErrorSnack(context, e);
@@ -691,16 +753,17 @@ class _ProductDialogState extends ConsumerState<_ProductDialog> {
               _priceEdited = false;
             },
           ),
-          FieldLabel(
-            l.openingStockQty(unit),
-            child: TextFormField(
-              controller: _openingQty,
-              textInputAction: TextInputAction.done,
-              decoration: const InputDecoration(),
-              keyboardType: TextInputType.number,
-              validator: (v) => _optionalIntValidator(v, l),
+          if (widget.deferred == null)
+            FieldLabel(
+              l.openingStockQty(unit),
+              child: TextFormField(
+                controller: _openingQty,
+                textInputAction: TextInputAction.done,
+                decoration: const InputDecoration(),
+                keyboardType: TextInputType.number,
+                validator: (v) => _optionalIntValidator(v, l),
+              ),
             ),
-          ),
         ],
       ),
     );
@@ -773,19 +836,20 @@ class _ProductDialogState extends ConsumerState<_ProductDialog> {
               validator: (v) => _optionalIntValidator(v, l),
             ),
           ),
-          FieldLabel(
-            l.openingStockCost,
-            child: TextFormField(
-              controller: _openingCost,
-              decoration: InputDecoration(
-                prefixIcon: const PesoPrefix(),
-                prefixIconConstraints: PesoPrefix.constraints,
-                helperText: l.openingStockCostHint,
+          if (widget.deferred == null)
+            FieldLabel(
+              l.openingStockCost,
+              child: TextFormField(
+                controller: _openingCost,
+                decoration: InputDecoration(
+                  prefixIcon: const PesoPrefix(),
+                  prefixIconConstraints: PesoPrefix.constraints,
+                  helperText: l.openingStockCostHint,
+                ),
+                keyboardType: moneyKeyboard,
+                validator: _optionalAmountValidator,
               ),
-              keyboardType: moneyKeyboard,
-              validator: _optionalAmountValidator,
             ),
-          ),
           Padding(
             padding: const EdgeInsets.only(top: Spacing.xl),
             child: Text(l.extraUnit, style: theme.textTheme.titleSmall),

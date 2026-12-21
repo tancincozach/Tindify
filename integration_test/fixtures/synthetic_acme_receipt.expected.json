@@ -1,0 +1,12 @@
+{
+  "note": "Synthetic receipt rendered from a monospace font (not a real photo). Checks real on-device OCR plus the parser end to end.",
+  "receipt_number": "004512",
+  "receipt_date": "2026-12-15",
+  "total_centavos": 45175,
+  "lines": [
+    {"quantity": 2, "unit_price_centavos": 7500, "line_total_centavos": 15000},
+    {"quantity": 6, "unit_price_centavos": 1450, "line_total_centavos": 8700},
+    {"quantity": 3, "unit_price_centavos": 4825, "line_total_centavos": 14475},
+    {"quantity": 10, "unit_price_centavos": 700, "line_total_centavos": 7000}
+  ]
+}

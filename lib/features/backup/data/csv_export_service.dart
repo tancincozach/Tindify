@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
 import 'package:csv/csv.dart';
-import 'package:drift/drift.dart' show OrderingTerm;
+import 'package:drift/drift.dart' show OrderingTerm, RowIdExtension;
 
 import '../../../core/database/app_database.dart';
 import '../../../core/time/manila_time.dart';
@@ -43,6 +43,20 @@ class CsvExportService {
     final methods = {
       for (final m in await db.select(db.paymentMethods).get()) m.id: m.name,
     };
+    final purchases = await (db.select(
+      db.stockPurchases,
+    )..orderBy([(t) => OrderingTerm.asc(t.occurredAt)])).get();
+    final purchaseItems =
+        await (db.select(db.stockPurchaseItems)..orderBy([
+              (t) => OrderingTerm.asc(t.stockPurchaseId),
+              (t) => OrderingTerm.asc(t.rowId),
+            ]))
+            .get();
+    final supplierNames = {
+      for (final s in await db.select(db.suppliers).get()) s.id: s.name,
+    };
+    final productNames = {for (final p in products) p.id: p.name};
+    final purchaseById = {for (final p in purchases) p.id: p};
     final saleById = {for (final s in sales) s.id: s};
     final customerNames = {for (final c in customers) c.id: c.name};
 
@@ -170,7 +184,76 @@ class CsvExportService {
         ],
     ]);
 
+    // Stock purchases: manual restocks and confirmed supplier receipts.
+    final purchasesCsv = csv.encode([
+      [
+        'purchase_no',
+        'occurred_at',
+        'supplier',
+        'receipt_no',
+        'receipt_date',
+        'payment_method',
+        'total_cost_centavos',
+        'printed_subtotal_centavos',
+        'printed_discount_centavos',
+        'printed_tax_centavos',
+        'printed_total_centavos',
+        'from_receipt_scan',
+        'has_receipt_image',
+        'note',
+      ],
+      for (final p in purchases)
+        [
+          p.purchaseNo,
+          formatManilaDateTime(p.occurredAt),
+          p.supplierName ??
+              (p.supplierId == null ? '' : supplierNames[p.supplierId] ?? ''),
+          p.referenceNo ?? '',
+          p.receiptDate ?? '',
+          p.paymentMethodId == null ? '' : (methods[p.paymentMethodId] ?? ''),
+          p.totalCostCentavos,
+          p.printedSubtotalCentavos ?? '',
+          p.printedDiscountCentavos ?? '',
+          p.printedTaxCentavos ?? '',
+          p.printedTotalCentavos ?? '',
+          p.scanSessionId == null ? 'no' : 'yes',
+          p.imagePath == null ? 'no' : 'yes',
+          p.note ?? '',
+        ],
+    ]);
+    final purchaseItemsCsv = csv.encode([
+      [
+        'purchase_no',
+        'product_name',
+        'description_on_receipt',
+        'receipt_quantity',
+        'pack_size',
+        'base_qty',
+        'line_total_centavos',
+        'allocated_adjustment_centavos',
+        'net_line_cost_centavos',
+        'purchase_unit_cost_centavos',
+        'skipped',
+      ],
+      for (final i in purchaseItems)
+        [
+          purchaseById[i.stockPurchaseId]?.purchaseNo ?? '',
+          i.productId == null ? '' : (productNames[i.productId] ?? ''),
+          i.description ?? '',
+          i.receiptQuantity ?? '',
+          i.packSize,
+          i.baseQty,
+          i.totalCostCentavos ?? '',
+          i.allocatedAdjustmentCentavos,
+          i.netLineCostCentavos ?? '',
+          i.purchaseUnitCostCentavos ?? '',
+          i.skipped ? 'yes' : 'no',
+        ],
+    ]);
+
     return {
+      'purchases.csv': purchasesCsv,
+      'purchase_items.csv': purchaseItemsCsv,
       'sales.csv': salesCsv,
       'sale_items.csv': itemsCsv,
       'products.csv': productsCsv,

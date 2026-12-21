@@ -1013,7 +1013,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Camera access is off. Allow it in Settings to scan barcodes.';
 
   @override
-  String get cameraUnavailable => 'The camera could not start.';
+  String get cameraUnavailable =>
+      'Could not open the camera. Check permission or try the gallery.';
 
   @override
   String noProductForBarcode(String code) {
@@ -1182,4 +1183,560 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get returnDisposition => 'Returned item goes';
+
+  @override
+  String get scanReceipt => 'Scan Supplier Receipt';
+
+  @override
+  String get receiptTipsTitle => 'Tips for a clear receipt photo';
+
+  @override
+  String get receiptTipFlat => 'Place the receipt on a flat, dark surface.';
+
+  @override
+  String get receiptTipLight => 'Use bright, even light and avoid shadows.';
+
+  @override
+  String get receiptTipFrame => 'Keep the whole receipt in the frame.';
+
+  @override
+  String get receiptTipFill => 'Fill the frame with the receipt.';
+
+  @override
+  String get takeReceiptPhoto => 'Take photo';
+
+  @override
+  String get chooseReceiptPhoto => 'Choose from gallery';
+
+  @override
+  String get unfinishedScans => 'Unfinished scans';
+
+  @override
+  String get resumeScan => 'Resume';
+
+  @override
+  String get discardScanConfirmTitle => 'Discard this scan?';
+
+  @override
+  String get discardScanConfirmMessage =>
+      'The photo and draft data will be deleted.';
+
+  @override
+  String get retake => 'Retake';
+
+  @override
+  String get continueLabel => 'Continue';
+
+  @override
+  String get receiptPreviewTitle => 'Preview receipt';
+
+  @override
+  String get receiptImageMissing =>
+      'Receipt image is missing. Retake the photo.';
+
+  @override
+  String get receiptImageLoadFailed =>
+      'Could not load the receipt photo. Retake it.';
+
+  @override
+  String get cropReceiptFailed => 'Could not edit the photo. Try again.';
+
+  @override
+  String get receiptCaptureFailed =>
+      'Could not capture the receipt. Try again.';
+
+  @override
+  String get receiptProcessingTitle => 'Reading receipt';
+
+  @override
+  String get readingReceipt => 'Reading receipt…';
+
+  @override
+  String get receiptReadSuccess => 'Receipt text captured';
+
+  @override
+  String receiptTextSummary(int blocks, int lines, int elements) {
+    return '$blocks blocks, $lines lines, $elements elements';
+  }
+
+  @override
+  String get receiptUnreadableTitle => 'Photo unreadable';
+
+  @override
+  String get receiptUnreadableMessage =>
+      'Not enough text or amounts were found. Retake the receipt on a flat surface in good light.';
+
+  @override
+  String get receiptOcrFailedTitle => 'Could not read the receipt';
+
+  @override
+  String get receiptOcrFailedMessage =>
+      'Something went wrong while reading the photo. Try again or retake it.';
+
+  @override
+  String get saveOcrDump => 'Save OCR dump';
+
+  @override
+  String ocrDumpSaved(String path) {
+    return 'OCR dump saved: $path';
+  }
+
+  @override
+  String get ocrDumpFailed => 'Could not save the OCR dump.';
+
+  @override
+  String get cameraPermissionNeeded =>
+      'Camera permission is needed to photograph receipts.';
+
+  @override
+  String get openSettings => 'Open settings';
+
+  @override
+  String get receiptReviewTitle => 'Review receipt';
+
+  @override
+  String get receiptReviewItems => 'Review items';
+
+  @override
+  String get receiptSupplierName => 'Supplier name';
+
+  @override
+  String get receiptSavedSupplier => 'Saved supplier';
+
+  @override
+  String get receiptNoSavedSupplier => 'None';
+
+  @override
+  String get receiptNumberLabel => 'Receipt or invoice no.';
+
+  @override
+  String get receiptDateLabel => 'Receipt date';
+
+  @override
+  String get receiptDateInvalid => 'Use the format YYYY-MM-DD';
+
+  @override
+  String get receiptPhoto => 'Receipt photo';
+
+  @override
+  String get receiptTapToEnlarge => 'Tap to enlarge';
+
+  @override
+  String get receiptItemsTitle => 'Items';
+
+  @override
+  String get receiptNoLines =>
+      'No item lines were found. Add them by hand or retake the photo.';
+
+  @override
+  String get receiptAddLine => 'Add line';
+
+  @override
+  String get receiptTotalsTitle => 'Totals';
+
+  @override
+  String get receiptPrintedSubtotal => 'Printed subtotal';
+
+  @override
+  String get receiptPrintedDiscount => 'Discount';
+
+  @override
+  String get receiptPrintedTax => 'VAT / tax';
+
+  @override
+  String get receiptPrintedTotal => 'Printed total';
+
+  @override
+  String get receiptComputedTotal => 'Lines added up';
+
+  @override
+  String get receiptPurchaseAmount => 'Purchase amount';
+
+  @override
+  String get receiptVatOnTop => 'VAT was added on top of prices';
+
+  @override
+  String get receiptVatOnTopHint =>
+      'Turn on only if the total is the item prices plus VAT. The VAT is then added to item costs.';
+
+  @override
+  String get receiptReviewAndConfirm => 'Review and confirm';
+
+  @override
+  String get receiptValueMissing => 'Missing';
+
+  @override
+  String get receiptValueComputed => 'computed';
+
+  @override
+  String receiptValueEdit(String field) {
+    return 'Edit $field';
+  }
+
+  @override
+  String get receiptDraftUnreadable =>
+      'This scan\'s saved data could not be read. Discard it and scan again.';
+
+  @override
+  String get receiptScanClosed => 'This scan is already finished.';
+
+  @override
+  String get lineStatusMatched => 'Matched';
+
+  @override
+  String get lineStatusNeedsReview => 'Needs review';
+
+  @override
+  String get lineStatusUnmatched => 'Unmatched';
+
+  @override
+  String get lineStatusManual => 'Manually corrected';
+
+  @override
+  String get lineStatusSkipped => 'Skipped';
+
+  @override
+  String get lineNoProduct => 'No product yet';
+
+  @override
+  String lineNewProduct(String name) {
+    return 'New product: $name';
+  }
+
+  @override
+  String lineSuggestedProduct(String name) {
+    return 'Suggested: $name';
+  }
+
+  @override
+  String lineStock(String qty, int pack, String stock) {
+    return '$qty × $pack = $stock stock units';
+  }
+
+  @override
+  String lineCostPerUnit(String amount) {
+    return '$amount per stock unit';
+  }
+
+  @override
+  String lineNumber(int number) {
+    return 'Line $number';
+  }
+
+  @override
+  String get lineEdit => 'Edit line';
+
+  @override
+  String get lineChooseProduct => 'Choose product';
+
+  @override
+  String get lineConfirmSuggestion => 'Use suggested product';
+
+  @override
+  String get lineCreateProduct => 'Create product';
+
+  @override
+  String get lineSkip => 'Skip (not inventory)';
+
+  @override
+  String get lineUnskip => 'Count as inventory';
+
+  @override
+  String get lineRemove => 'Remove (OCR mistake)';
+
+  @override
+  String get lineRemoved => 'Line removed';
+
+  @override
+  String get lineReasonsTitle => 'Why this line needs a look';
+
+  @override
+  String get lineReasonsNone => 'Nothing to check on this line.';
+
+  @override
+  String get reasonArithmeticMismatch =>
+      'Quantity × price does not equal the line total.';
+
+  @override
+  String get reasonDerivedValue =>
+      'A value was computed from the other numbers, not read from the receipt.';
+
+  @override
+  String get reasonMissingQuantity => 'The quantity could not be read.';
+
+  @override
+  String get reasonMissingUnitPrice => 'The price per unit could not be read.';
+
+  @override
+  String get reasonMissingLineTotal => 'The line total could not be read.';
+
+  @override
+  String get reasonLowOcrConfidence =>
+      'The text was hard to read. Compare it with the photo.';
+
+  @override
+  String get reasonNormalizedDigits =>
+      'Letters that look like numbers were read as numbers (for example O as 0).';
+
+  @override
+  String get reasonFuzzyMatch =>
+      'The product is a guess from a similar name. Confirm or change it.';
+
+  @override
+  String get reasonMultipleCandidates =>
+      'Several products look alike. Pick the right one.';
+
+  @override
+  String get reasonUnmatched =>
+      'No product matches this line. Choose or create one, or skip the line.';
+
+  @override
+  String get reasonZeroPrice => 'The line total is zero (free goods).';
+
+  @override
+  String get reasonAmbiguousDate =>
+      'The date can be read two ways. It was read month first.';
+
+  @override
+  String get reasonFutureDate => 'The receipt date is in the future.';
+
+  @override
+  String get reasonMissingDate => 'The receipt date could not be read.';
+
+  @override
+  String get reasonTotalMismatch =>
+      'The lines do not add up to the printed total.';
+
+  @override
+  String get reasonPossibleDuplicate => 'This receipt may already be saved.';
+
+  @override
+  String get reasonVatAddedOnTop => 'VAT was added on top of the prices.';
+
+  @override
+  String get reasonAliasProductArchived =>
+      'This line used to match a product that is now archived.';
+
+  @override
+  String get lineEditorAddTitle => 'Add line';
+
+  @override
+  String get lineDescription => 'Description on receipt';
+
+  @override
+  String get linePackSize => 'Pack size';
+
+  @override
+  String get linePackSizeHint =>
+      'Stock units in one purchased unit, e.g. 72 for a case of 72.';
+
+  @override
+  String get linePackSizeFromAlias =>
+      'Remembered from your last purchase of this item.';
+
+  @override
+  String get lineTotalLabel => 'Line total';
+
+  @override
+  String lineArithmetic(String qty, String price, String result) {
+    return '$qty × $price = $result';
+  }
+
+  @override
+  String get lineArithmeticOk => 'Matches the line total.';
+
+  @override
+  String lineArithmeticMismatch(String total) {
+    return 'The line total says $total. Which value is right?';
+  }
+
+  @override
+  String lineUseComputedTotal(String amount) {
+    return 'Line total is $amount';
+  }
+
+  @override
+  String lineUseComputedUnitPrice(String amount) {
+    return 'Price per unit is $amount';
+  }
+
+  @override
+  String get lineWholeNumber => 'Enter a whole number greater than 0';
+
+  @override
+  String get lineProductRequired =>
+      'Choose a product, create one, or skip this line.';
+
+  @override
+  String get productPickerSearch => 'Search products';
+
+  @override
+  String get productPickerSuggestions => 'Suggestions';
+
+  @override
+  String get productPickerPending => 'New products on this receipt';
+
+  @override
+  String get productPickerAll => 'All products';
+
+  @override
+  String get productPickerEmpty => 'No products found.';
+
+  @override
+  String get productPickerCreate => 'Create new product';
+
+  @override
+  String get nearMatchesTitle => 'Is it one of these?';
+
+  @override
+  String get nearMatchesMessage =>
+      'These products look similar. Using one avoids a duplicate product.';
+
+  @override
+  String get nearMatchesCreateAnyway => 'Create new anyway';
+
+  @override
+  String get confirmPurchaseTitle => 'Confirm purchase';
+
+  @override
+  String get confirmLines => 'Lines';
+
+  @override
+  String get confirmStockUnits => 'Stock units added';
+
+  @override
+  String get confirmExistingProducts => 'Existing products';
+
+  @override
+  String get confirmNewProducts => 'New products';
+
+  @override
+  String get confirmSkippedLines => 'Skipped lines';
+
+  @override
+  String get confirmWarningsTitle => 'Check before confirming';
+
+  @override
+  String get confirmNoWarnings => 'No warnings. The receipt adds up.';
+
+  @override
+  String get confirmBlockingTitle => 'Fix these first';
+
+  @override
+  String get confirmPurchaseAction => 'Confirm Purchase and Update Inventory';
+
+  @override
+  String get confirmFailed =>
+      'The purchase was not saved and your inventory did not change. Try again.';
+
+  @override
+  String warningArithmetic(int line, String computed, String printed) {
+    return 'Line $line: quantity × price is $computed, but the line total is $printed. The line total is used.';
+  }
+
+  @override
+  String warningZeroPrice(int line) {
+    return 'Line $line costs nothing (free goods).';
+  }
+
+  @override
+  String warningSubtotal(String computed, String printed) {
+    return 'Lines add up to $computed, but the printed subtotal is $printed.';
+  }
+
+  @override
+  String warningTotal(String computed, String printed) {
+    return 'The purchase comes to $computed, but the printed total is $printed.';
+  }
+
+  @override
+  String get warningVatOnTop =>
+      'VAT is added on top of the item prices and spread across their costs.';
+
+  @override
+  String get warningMissingDate => 'The receipt has no date.';
+
+  @override
+  String get warningFutureDate => 'The receipt date is in the future.';
+
+  @override
+  String get warningAmbiguousDate =>
+      'The date could be read two ways. Check it.';
+
+  @override
+  String warningDuplicate(String numbers) {
+    return 'This may be the same receipt as purchase $numbers.';
+  }
+
+  @override
+  String get blockNoItems => 'Keep at least one item line that is not skipped.';
+
+  @override
+  String blockNoProduct(int line) {
+    return 'Line $line: choose or confirm a product.';
+  }
+
+  @override
+  String blockQuantity(int line) {
+    return 'Line $line: enter a quantity greater than 0.';
+  }
+
+  @override
+  String blockLineTotal(int line) {
+    return 'Line $line: enter the line total.';
+  }
+
+  @override
+  String blockPackSize(int line) {
+    return 'Line $line: pack size must be at least 1.';
+  }
+
+  @override
+  String get blockDiscount => 'The discount is bigger than the item lines.';
+
+  @override
+  String get purchaseSavedTitle => 'Purchase saved';
+
+  @override
+  String purchaseSavedNumber(String number) {
+    return '$number · Inventory updated';
+  }
+
+  @override
+  String get purchaseAlreadySaved =>
+      'This receipt was already saved. Stock was not added again.';
+
+  @override
+  String get purchaseSavedLines => 'What was recorded';
+
+  @override
+  String get receiptDone => 'Done';
+
+  @override
+  String confirmErrorProductMissing(int line) {
+    return 'Line $line: this product no longer exists. Choose another product.';
+  }
+
+  @override
+  String confirmErrorProductArchived(int line, String name) {
+    return 'Line $line: $name is archived. Choose another product.';
+  }
+
+  @override
+  String confirmErrorUnit(int line, String name) {
+    return 'Line $line: the unit is not one of $name\'s units. Choose the product again.';
+  }
+
+  @override
+  String confirmErrorNoBaseUnit(String name) {
+    return '$name has no base unit. Fix the product in Products first.';
+  }
+
+  @override
+  String get confirmErrorNotRead =>
+      'This receipt has not been read yet. Go back and review the items.';
+
+  @override
+  String get lineEditorGone =>
+      'This line is no longer on the receipt. Go back to see the current lines.';
 }

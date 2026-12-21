@@ -1016,7 +1016,8 @@ class AppLocalizationsFil extends AppLocalizations {
       'Naka-off ang camera. Payagan ito sa Settings para maka-scan ng barcode.';
 
   @override
-  String get cameraUnavailable => 'Hindi mabuksan ang camera.';
+  String get cameraUnavailable =>
+      'Hindi mabuksan ang camera. Tingnan ang permiso o subukan ang gallery.';
 
   @override
   String noProductForBarcode(String code) {
@@ -1185,4 +1186,563 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get returnDisposition => 'Saan mapupunta ang ibinalik';
+
+  @override
+  String get scanReceipt => 'I-scan ang Resibo ng Supplier';
+
+  @override
+  String get receiptTipsTitle => 'Mga tip para sa malinaw na larawan ng resibo';
+
+  @override
+  String get receiptTipFlat =>
+      'Ilagay ang resibo sa patag at madilim na ibabaw.';
+
+  @override
+  String get receiptTipLight =>
+      'Gumamit ng maliwanag at pantay na ilaw at iwasan ang anino.';
+
+  @override
+  String get receiptTipFrame => 'Isama ang buong resibo sa kuha.';
+
+  @override
+  String get receiptTipFill => 'Punan ang kuha ng resibo.';
+
+  @override
+  String get takeReceiptPhoto => 'Kumuha ng larawan';
+
+  @override
+  String get chooseReceiptPhoto => 'Pumili mula sa gallery';
+
+  @override
+  String get unfinishedScans => 'Hindi natapos na scan';
+
+  @override
+  String get resumeScan => 'Ipagpatuloy';
+
+  @override
+  String get discardScanConfirmTitle => 'Itapon ang scan na ito?';
+
+  @override
+  String get discardScanConfirmMessage =>
+      'Buburahin ang larawan at draft na data.';
+
+  @override
+  String get retake => 'Kumuha ulit';
+
+  @override
+  String get continueLabel => 'Magpatuloy';
+
+  @override
+  String get receiptPreviewTitle => 'Tingnan ang resibo';
+
+  @override
+  String get receiptImageMissing =>
+      'Kulang ang larawan ng resibo. Kumuha ulit.';
+
+  @override
+  String get receiptImageLoadFailed =>
+      'Hindi mabuksan ang larawan ng resibo. Kumuha ulit.';
+
+  @override
+  String get cropReceiptFailed => 'Hindi ma-edit ang larawan. Subukan ulit.';
+
+  @override
+  String get receiptCaptureFailed => 'Hindi makuha ang resibo. Subukan ulit.';
+
+  @override
+  String get receiptProcessingTitle => 'Binabasa ang resibo';
+
+  @override
+  String get readingReceipt => 'Binabasa ang resibo…';
+
+  @override
+  String get receiptReadSuccess => 'Nabasa na ang teksto ng resibo';
+
+  @override
+  String receiptTextSummary(int blocks, int lines, int elements) {
+    return '$blocks block, $lines linya, $elements elemento';
+  }
+
+  @override
+  String get receiptUnreadableTitle => 'Hindi mabasa ang larawan';
+
+  @override
+  String get receiptUnreadableMessage =>
+      'Kulang ang teksto o halaga na nakita. Kumuha ulit ng resibo sa patag na ibabaw na may maliwanag na ilaw.';
+
+  @override
+  String get receiptOcrFailedTitle => 'Hindi nabasa ang resibo';
+
+  @override
+  String get receiptOcrFailedMessage =>
+      'May nangyaring problema habang binabasa ang larawan. Subukan ulit o kumuha ulit ng larawan.';
+
+  @override
+  String get saveOcrDump => 'I-save ang OCR dump';
+
+  @override
+  String ocrDumpSaved(String path) {
+    return 'Na-save ang OCR dump: $path';
+  }
+
+  @override
+  String get ocrDumpFailed => 'Hindi ma-save ang OCR dump.';
+
+  @override
+  String get cameraPermissionNeeded =>
+      'Kailangan ang permiso sa camera para makakuha ng larawan ng resibo.';
+
+  @override
+  String get openSettings => 'Buksan ang settings';
+
+  @override
+  String get receiptReviewTitle => 'Suriin ang resibo';
+
+  @override
+  String get receiptReviewItems => 'Suriin ang mga item';
+
+  @override
+  String get receiptSupplierName => 'Pangalan ng supplier';
+
+  @override
+  String get receiptSavedSupplier => 'Naka-save na supplier';
+
+  @override
+  String get receiptNoSavedSupplier => 'Wala';
+
+  @override
+  String get receiptNumberLabel => 'Numero ng resibo o invoice';
+
+  @override
+  String get receiptDateLabel => 'Petsa ng resibo';
+
+  @override
+  String get receiptDateInvalid => 'Gamitin ang ayos na YYYY-MM-DD';
+
+  @override
+  String get receiptPhoto => 'Larawan ng resibo';
+
+  @override
+  String get receiptTapToEnlarge => 'I-tap para palakihin';
+
+  @override
+  String get receiptItemsTitle => 'Mga item';
+
+  @override
+  String get receiptNoLines =>
+      'Walang nakitang item. Idagdag ito nang mano-mano o kumuha ulit ng larawan.';
+
+  @override
+  String get receiptAddLine => 'Magdagdag ng linya';
+
+  @override
+  String get receiptTotalsTitle => 'Mga kabuuan';
+
+  @override
+  String get receiptPrintedSubtotal => 'Nakalimbag na subtotal';
+
+  @override
+  String get receiptPrintedDiscount => 'Discount';
+
+  @override
+  String get receiptPrintedTax => 'VAT / buwis';
+
+  @override
+  String get receiptPrintedTotal => 'Nakalimbag na kabuuan';
+
+  @override
+  String get receiptComputedTotal => 'Kabuuan ng mga linya';
+
+  @override
+  String get receiptPurchaseAmount => 'Halaga ng binili';
+
+  @override
+  String get receiptVatOnTop => 'Idinagdag ang VAT sa ibabaw ng presyo';
+
+  @override
+  String get receiptVatOnTopHint =>
+      'I-on lang kung ang kabuuan ay presyo ng mga item dagdag ang VAT. Idadagdag ang VAT sa puhunan ng mga item.';
+
+  @override
+  String get receiptReviewAndConfirm => 'Suriin at kumpirmahin';
+
+  @override
+  String get receiptValueMissing => 'Kulang';
+
+  @override
+  String get receiptValueComputed => 'kinuwenta';
+
+  @override
+  String receiptValueEdit(String field) {
+    return 'I-edit ang $field';
+  }
+
+  @override
+  String get receiptDraftUnreadable =>
+      'Hindi mabasa ang naka-save na scan na ito. Itapon ito at mag-scan ulit.';
+
+  @override
+  String get receiptScanClosed => 'Tapos na ang scan na ito.';
+
+  @override
+  String get lineStatusMatched => 'Tugma';
+
+  @override
+  String get lineStatusNeedsReview => 'Kailangang suriin';
+
+  @override
+  String get lineStatusUnmatched => 'Walang katugma';
+
+  @override
+  String get lineStatusManual => 'Itinama mo';
+
+  @override
+  String get lineStatusSkipped => 'Nilaktawan';
+
+  @override
+  String get lineNoProduct => 'Wala pang produkto';
+
+  @override
+  String lineNewProduct(String name) {
+    return 'Bagong produkto: $name';
+  }
+
+  @override
+  String lineSuggestedProduct(String name) {
+    return 'Mungkahi: $name';
+  }
+
+  @override
+  String lineStock(String qty, int pack, String stock) {
+    return '$qty × $pack = $stock unit sa stock';
+  }
+
+  @override
+  String lineCostPerUnit(String amount) {
+    return '$amount bawat unit sa stock';
+  }
+
+  @override
+  String lineNumber(int number) {
+    return 'Linya $number';
+  }
+
+  @override
+  String get lineEdit => 'I-edit ang linya';
+
+  @override
+  String get lineChooseProduct => 'Pumili ng produkto';
+
+  @override
+  String get lineConfirmSuggestion => 'Gamitin ang mungkahing produkto';
+
+  @override
+  String get lineCreateProduct => 'Gumawa ng produkto';
+
+  @override
+  String get lineSkip => 'Laktawan (hindi imbentaryo)';
+
+  @override
+  String get lineUnskip => 'Isama sa imbentaryo';
+
+  @override
+  String get lineRemove => 'Tanggalin (mali ng pagbasa)';
+
+  @override
+  String get lineRemoved => 'Natanggal ang linya';
+
+  @override
+  String get lineReasonsTitle => 'Bakit kailangang tingnan ang linyang ito';
+
+  @override
+  String get lineReasonsNone => 'Walang kailangang tingnan sa linyang ito.';
+
+  @override
+  String get reasonArithmeticMismatch =>
+      'Hindi tugma ang dami × presyo sa kabuuan ng linya.';
+
+  @override
+  String get reasonDerivedValue =>
+      'May halagang kinuwenta mula sa ibang numero, hindi nabasa sa resibo.';
+
+  @override
+  String get reasonMissingQuantity => 'Hindi mabasa ang dami.';
+
+  @override
+  String get reasonMissingUnitPrice => 'Hindi mabasa ang presyo bawat unit.';
+
+  @override
+  String get reasonMissingLineTotal => 'Hindi mabasa ang kabuuan ng linya.';
+
+  @override
+  String get reasonLowOcrConfidence =>
+      'Malabo ang pagkabasa. Ihambing sa larawan.';
+
+  @override
+  String get reasonNormalizedDigits =>
+      'Binasa bilang numero ang mga titik na kamukha ng numero (halimbawa O bilang 0).';
+
+  @override
+  String get reasonFuzzyMatch =>
+      'Hula lang ang produkto mula sa kahawig na pangalan. Kumpirmahin o palitan.';
+
+  @override
+  String get reasonMultipleCandidates =>
+      'Maraming produktong magkakahawig. Piliin ang tama.';
+
+  @override
+  String get reasonUnmatched =>
+      'Walang produktong tugma sa linyang ito. Pumili o gumawa, o laktawan ito.';
+
+  @override
+  String get reasonZeroPrice => 'Zero ang kabuuan ng linya (libreng produkto).';
+
+  @override
+  String get reasonAmbiguousDate =>
+      'Dalawa ang puwedeng basa sa petsa. Binasa ito na buwan muna.';
+
+  @override
+  String get reasonFutureDate => 'Nasa hinaharap ang petsa ng resibo.';
+
+  @override
+  String get reasonMissingDate => 'Hindi mabasa ang petsa ng resibo.';
+
+  @override
+  String get reasonTotalMismatch =>
+      'Hindi tugma ang suma ng mga linya sa nakalimbag na kabuuan.';
+
+  @override
+  String get reasonPossibleDuplicate => 'Baka naka-save na ang resibong ito.';
+
+  @override
+  String get reasonVatAddedOnTop => 'Idinagdag ang VAT sa ibabaw ng presyo.';
+
+  @override
+  String get reasonAliasProductArchived =>
+      'Dating tugma ang linyang ito sa produktong naka-archive na.';
+
+  @override
+  String get lineEditorAddTitle => 'Magdagdag ng linya';
+
+  @override
+  String get lineDescription => 'Paglalarawan sa resibo';
+
+  @override
+  String get linePackSize => 'Laman bawat binili';
+
+  @override
+  String get linePackSizeHint =>
+      'Ilang unit sa stock ang isang binili, hal. 72 para sa kahon na may 72.';
+
+  @override
+  String get linePackSizeFromAlias =>
+      'Natandaan mula sa huli mong bili ng item na ito.';
+
+  @override
+  String get lineTotalLabel => 'Kabuuan ng linya';
+
+  @override
+  String lineArithmetic(String qty, String price, String result) {
+    return '$qty × $price = $result';
+  }
+
+  @override
+  String get lineArithmeticOk => 'Tugma sa kabuuan ng linya.';
+
+  @override
+  String lineArithmeticMismatch(String total) {
+    return '$total ang nakasulat na kabuuan. Alin ang tama?';
+  }
+
+  @override
+  String lineUseComputedTotal(String amount) {
+    return 'Ang kabuuan ay $amount';
+  }
+
+  @override
+  String lineUseComputedUnitPrice(String amount) {
+    return 'Ang presyo bawat unit ay $amount';
+  }
+
+  @override
+  String get lineWholeNumber => 'Maglagay ng buong bilang na higit sa 0';
+
+  @override
+  String get lineProductRequired =>
+      'Pumili o gumawa ng produkto, o laktawan ang linyang ito.';
+
+  @override
+  String get productPickerSearch => 'Maghanap ng produkto';
+
+  @override
+  String get productPickerSuggestions => 'Mga mungkahi';
+
+  @override
+  String get productPickerPending => 'Mga bagong produkto sa resibong ito';
+
+  @override
+  String get productPickerAll => 'Lahat ng produkto';
+
+  @override
+  String get productPickerEmpty => 'Walang nahanap na produkto.';
+
+  @override
+  String get productPickerCreate => 'Gumawa ng bagong produkto';
+
+  @override
+  String get nearMatchesTitle => 'Isa ba ito sa mga ito?';
+
+  @override
+  String get nearMatchesMessage =>
+      'Kahawig ng mga produktong ito. Gamitin ang isa para walang dobleng produkto.';
+
+  @override
+  String get nearMatchesCreateAnyway => 'Gumawa pa rin ng bago';
+
+  @override
+  String get confirmPurchaseTitle => 'Kumpirmahin ang pagbili';
+
+  @override
+  String get confirmLines => 'Mga linya';
+
+  @override
+  String get confirmStockUnits => 'Madadagdag sa stock';
+
+  @override
+  String get confirmExistingProducts => 'Mga dati nang produkto';
+
+  @override
+  String get confirmNewProducts => 'Mga bagong produkto';
+
+  @override
+  String get confirmSkippedLines => 'Mga nilaktawang linya';
+
+  @override
+  String get confirmWarningsTitle => 'Tingnan bago kumpirmahin';
+
+  @override
+  String get confirmNoWarnings => 'Walang babala. Tugma ang resibo.';
+
+  @override
+  String get confirmBlockingTitle => 'Ayusin muna ang mga ito';
+
+  @override
+  String get confirmPurchaseAction =>
+      'Kumpirmahin ang Pagbili at I-update ang Imbentaryo';
+
+  @override
+  String get confirmFailed =>
+      'Hindi na-save ang pagbili at walang nagbago sa imbentaryo. Subukan ulit.';
+
+  @override
+  String warningArithmetic(int line, String computed, String printed) {
+    return 'Linya $line: $computed ang dami × presyo, pero $printed ang kabuuan ng linya. Ang kabuuan ng linya ang gagamitin.';
+  }
+
+  @override
+  String warningZeroPrice(int line) {
+    return 'Walang bayad ang linya $line (libre).';
+  }
+
+  @override
+  String warningSubtotal(String computed, String printed) {
+    return '$computed ang suma ng mga linya, pero $printed ang nakalimbag na subtotal.';
+  }
+
+  @override
+  String warningTotal(String computed, String printed) {
+    return '$computed ang halaga ng binili, pero $printed ang nakalimbag na kabuuan.';
+  }
+
+  @override
+  String get warningVatOnTop =>
+      'Idinagdag ang VAT sa presyo ng mga item at hinati sa kanilang puhunan.';
+
+  @override
+  String get warningMissingDate => 'Walang petsa ang resibo.';
+
+  @override
+  String get warningFutureDate => 'Nasa hinaharap ang petsa ng resibo.';
+
+  @override
+  String get warningAmbiguousDate =>
+      'Dalawa ang puwedeng basa sa petsa. Tingnan ito.';
+
+  @override
+  String warningDuplicate(String numbers) {
+    return 'Baka pareho ang resibong ito sa pagbiling $numbers.';
+  }
+
+  @override
+  String get blockNoItems =>
+      'Mag-iwan ng kahit isang linyang hindi nilaktawan.';
+
+  @override
+  String blockNoProduct(int line) {
+    return 'Linya $line: pumili o kumpirmahin ang produkto.';
+  }
+
+  @override
+  String blockQuantity(int line) {
+    return 'Linya $line: maglagay ng dami na higit sa 0.';
+  }
+
+  @override
+  String blockLineTotal(int line) {
+    return 'Linya $line: ilagay ang kabuuan ng linya.';
+  }
+
+  @override
+  String blockPackSize(int line) {
+    return 'Linya $line: dapat 1 o higit ang laman bawat binili.';
+  }
+
+  @override
+  String get blockDiscount => 'Mas malaki ang discount kaysa sa mga item.';
+
+  @override
+  String get purchaseSavedTitle => 'Na-save ang pagbili';
+
+  @override
+  String purchaseSavedNumber(String number) {
+    return '$number · Na-update ang imbentaryo';
+  }
+
+  @override
+  String get purchaseAlreadySaved =>
+      'Naka-save na ang resibong ito. Hindi na muling nadagdagan ang stock.';
+
+  @override
+  String get purchaseSavedLines => 'Ang naitala';
+
+  @override
+  String get receiptDone => 'Tapos na';
+
+  @override
+  String confirmErrorProductMissing(int line) {
+    return 'Linya $line: wala na ang produktong ito. Pumili ng ibang produkto.';
+  }
+
+  @override
+  String confirmErrorProductArchived(int line, String name) {
+    return 'Linya $line: naka-archive ang $name. Pumili ng ibang produkto.';
+  }
+
+  @override
+  String confirmErrorUnit(int line, String name) {
+    return 'Linya $line: hindi unit ng $name ang napili. Piliin ulit ang produkto.';
+  }
+
+  @override
+  String confirmErrorNoBaseUnit(String name) {
+    return 'Walang base unit ang $name. Ayusin muna ito sa Produkto.';
+  }
+
+  @override
+  String get confirmErrorNotRead =>
+      'Hindi pa nababasa ang resibong ito. Bumalik at suriin ang mga item.';
+
+  @override
+  String get lineEditorGone =>
+      'Wala na ang linyang ito sa resibo. Bumalik para makita ang kasalukuyang mga linya.';
 }

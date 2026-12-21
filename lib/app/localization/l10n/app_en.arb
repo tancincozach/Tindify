@@ -422,7 +422,7 @@
   "flashlight": "Flashlight",
   "pointCameraAtBarcode": "Point the camera at a barcode",
   "cameraPermissionDenied": "Camera access is off. Allow it in Settings to scan barcodes.",
-  "cameraUnavailable": "The camera could not start.",
+  "cameraUnavailable": "Could not open the camera. Check permission or try the gallery.",
   "noProductForBarcode": "No product with barcode {code}",
   "@noProductForBarcode": {
     "placeholders": {
@@ -539,5 +539,381 @@
   "appearance": "Appearance",
   "themeLight": "Light",
   "themeDark": "Dark",
-  "returnDisposition": "Returned item goes"
+  "returnDisposition": "Returned item goes",
+  "scanReceipt": "Scan Supplier Receipt",
+  "receiptTipsTitle": "Tips for a clear receipt photo",
+  "receiptTipFlat": "Place the receipt on a flat, dark surface.",
+  "receiptTipLight": "Use bright, even light and avoid shadows.",
+  "receiptTipFrame": "Keep the whole receipt in the frame.",
+  "receiptTipFill": "Fill the frame with the receipt.",
+  "takeReceiptPhoto": "Take photo",
+  "chooseReceiptPhoto": "Choose from gallery",
+  "unfinishedScans": "Unfinished scans",
+  "resumeScan": "Resume",
+  "discardScanConfirmTitle": "Discard this scan?",
+  "discardScanConfirmMessage": "The photo and draft data will be deleted.",
+  "retake": "Retake",
+  "continueLabel": "Continue",
+  "receiptPreviewTitle": "Preview receipt",
+  "receiptImageMissing": "Receipt image is missing. Retake the photo.",
+  "receiptImageLoadFailed": "Could not load the receipt photo. Retake it.",
+  "cropReceiptFailed": "Could not edit the photo. Try again.",
+  "receiptCaptureFailed": "Could not capture the receipt. Try again.",
+  "receiptProcessingTitle": "Reading receipt",
+  "readingReceipt": "Reading receipt…",
+  "receiptReadSuccess": "Receipt text captured",
+  "receiptTextSummary": "{blocks} blocks, {lines} lines, {elements} elements",
+  "@receiptTextSummary": {
+    "placeholders": {
+      "blocks": {
+        "type": "int"
+      },
+      "lines": {
+        "type": "int"
+      },
+      "elements": {
+        "type": "int"
+      }
+    }
+  },
+  "receiptUnreadableTitle": "Photo unreadable",
+  "receiptUnreadableMessage": "Not enough text or amounts were found. Retake the receipt on a flat surface in good light.",
+  "receiptOcrFailedTitle": "Could not read the receipt",
+  "receiptOcrFailedMessage": "Something went wrong while reading the photo. Try again or retake it.",
+  "saveOcrDump": "Save OCR dump",
+  "ocrDumpSaved": "OCR dump saved: {path}",
+  "@ocrDumpSaved": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "ocrDumpFailed": "Could not save the OCR dump.",
+  "cameraPermissionNeeded": "Camera permission is needed to photograph receipts.",
+  "openSettings": "Open settings",
+  "receiptReviewTitle": "Review receipt",
+  "receiptReviewItems": "Review items",
+  "receiptSupplierName": "Supplier name",
+  "receiptSavedSupplier": "Saved supplier",
+  "receiptNoSavedSupplier": "None",
+  "receiptNumberLabel": "Receipt or invoice no.",
+  "receiptDateLabel": "Receipt date",
+  "receiptDateInvalid": "Use the format YYYY-MM-DD",
+  "receiptPhoto": "Receipt photo",
+  "receiptTapToEnlarge": "Tap to enlarge",
+  "receiptItemsTitle": "Items",
+  "receiptNoLines": "No item lines were found. Add them by hand or retake the photo.",
+  "receiptAddLine": "Add line",
+  "receiptTotalsTitle": "Totals",
+  "receiptPrintedSubtotal": "Printed subtotal",
+  "receiptPrintedDiscount": "Discount",
+  "receiptPrintedTax": "VAT / tax",
+  "receiptPrintedTotal": "Printed total",
+  "receiptComputedTotal": "Lines added up",
+  "receiptPurchaseAmount": "Purchase amount",
+  "receiptVatOnTop": "VAT was added on top of prices",
+  "receiptVatOnTopHint": "Turn on only if the total is the item prices plus VAT. The VAT is then added to item costs.",
+  "receiptReviewAndConfirm": "Review and confirm",
+  "receiptValueMissing": "Missing",
+  "receiptValueComputed": "computed",
+  "receiptValueEdit": "Edit {field}",
+  "@receiptValueEdit": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptDraftUnreadable": "This scan's saved data could not be read. Discard it and scan again.",
+  "receiptScanClosed": "This scan is already finished.",
+  "lineStatusMatched": "Matched",
+  "lineStatusNeedsReview": "Needs review",
+  "lineStatusUnmatched": "Unmatched",
+  "lineStatusManual": "Manually corrected",
+  "lineStatusSkipped": "Skipped",
+  "lineNoProduct": "No product yet",
+  "lineNewProduct": "New product: {name}",
+  "@lineNewProduct": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "lineSuggestedProduct": "Suggested: {name}",
+  "@lineSuggestedProduct": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "lineStock": "{qty} × {pack} = {stock} stock units",
+  "@lineStock": {
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      },
+      "pack": {
+        "type": "int"
+      },
+      "stock": {
+        "type": "String"
+      }
+    }
+  },
+  "lineCostPerUnit": "{amount} per stock unit",
+  "@lineCostPerUnit": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "lineNumber": "Line {number}",
+  "@lineNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "lineEdit": "Edit line",
+  "lineChooseProduct": "Choose product",
+  "lineConfirmSuggestion": "Use suggested product",
+  "lineCreateProduct": "Create product",
+  "lineSkip": "Skip (not inventory)",
+  "lineUnskip": "Count as inventory",
+  "lineRemove": "Remove (OCR mistake)",
+  "lineRemoved": "Line removed",
+  "lineReasonsTitle": "Why this line needs a look",
+  "lineReasonsNone": "Nothing to check on this line.",
+  "reasonArithmeticMismatch": "Quantity × price does not equal the line total.",
+  "reasonDerivedValue": "A value was computed from the other numbers, not read from the receipt.",
+  "reasonMissingQuantity": "The quantity could not be read.",
+  "reasonMissingUnitPrice": "The price per unit could not be read.",
+  "reasonMissingLineTotal": "The line total could not be read.",
+  "reasonLowOcrConfidence": "The text was hard to read. Compare it with the photo.",
+  "reasonNormalizedDigits": "Letters that look like numbers were read as numbers (for example O as 0).",
+  "reasonFuzzyMatch": "The product is a guess from a similar name. Confirm or change it.",
+  "reasonMultipleCandidates": "Several products look alike. Pick the right one.",
+  "reasonUnmatched": "No product matches this line. Choose or create one, or skip the line.",
+  "reasonZeroPrice": "The line total is zero (free goods).",
+  "reasonAmbiguousDate": "The date can be read two ways. It was read month first.",
+  "reasonFutureDate": "The receipt date is in the future.",
+  "reasonMissingDate": "The receipt date could not be read.",
+  "reasonTotalMismatch": "The lines do not add up to the printed total.",
+  "reasonPossibleDuplicate": "This receipt may already be saved.",
+  "reasonVatAddedOnTop": "VAT was added on top of the prices.",
+  "reasonAliasProductArchived": "This line used to match a product that is now archived.",
+  "lineEditorAddTitle": "Add line",
+  "lineDescription": "Description on receipt",
+  "linePackSize": "Pack size",
+  "linePackSizeHint": "Stock units in one purchased unit, e.g. 72 for a case of 72.",
+  "linePackSizeFromAlias": "Remembered from your last purchase of this item.",
+  "lineTotalLabel": "Line total",
+  "lineArithmetic": "{qty} × {price} = {result}",
+  "@lineArithmetic": {
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      },
+      "result": {
+        "type": "String"
+      }
+    }
+  },
+  "lineArithmeticOk": "Matches the line total.",
+  "lineArithmeticMismatch": "The line total says {total}. Which value is right?",
+  "@lineArithmeticMismatch": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "lineUseComputedTotal": "Line total is {amount}",
+  "@lineUseComputedTotal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "lineUseComputedUnitPrice": "Price per unit is {amount}",
+  "@lineUseComputedUnitPrice": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "lineWholeNumber": "Enter a whole number greater than 0",
+  "lineProductRequired": "Choose a product, create one, or skip this line.",
+  "productPickerSearch": "Search products",
+  "productPickerSuggestions": "Suggestions",
+  "productPickerPending": "New products on this receipt",
+  "productPickerAll": "All products",
+  "productPickerEmpty": "No products found.",
+  "productPickerCreate": "Create new product",
+  "nearMatchesTitle": "Is it one of these?",
+  "nearMatchesMessage": "These products look similar. Using one avoids a duplicate product.",
+  "nearMatchesCreateAnyway": "Create new anyway",
+  "confirmPurchaseTitle": "Confirm purchase",
+  "confirmLines": "Lines",
+  "confirmStockUnits": "Stock units added",
+  "confirmExistingProducts": "Existing products",
+  "confirmNewProducts": "New products",
+  "confirmSkippedLines": "Skipped lines",
+  "confirmWarningsTitle": "Check before confirming",
+  "confirmNoWarnings": "No warnings. The receipt adds up.",
+  "confirmBlockingTitle": "Fix these first",
+  "confirmPurchaseAction": "Confirm Purchase and Update Inventory",
+  "confirmFailed": "The purchase was not saved and your inventory did not change. Try again.",
+  "warningArithmetic": "Line {line}: quantity × price is {computed}, but the line total is {printed}. The line total is used.",
+  "@warningArithmetic": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      },
+      "computed": {
+        "type": "String"
+      },
+      "printed": {
+        "type": "String"
+      }
+    }
+  },
+  "warningZeroPrice": "Line {line} costs nothing (free goods).",
+  "@warningZeroPrice": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      }
+    }
+  },
+  "warningSubtotal": "Lines add up to {computed}, but the printed subtotal is {printed}.",
+  "@warningSubtotal": {
+    "placeholders": {
+      "computed": {
+        "type": "String"
+      },
+      "printed": {
+        "type": "String"
+      }
+    }
+  },
+  "warningTotal": "The purchase comes to {computed}, but the printed total is {printed}.",
+  "@warningTotal": {
+    "placeholders": {
+      "computed": {
+        "type": "String"
+      },
+      "printed": {
+        "type": "String"
+      }
+    }
+  },
+  "warningVatOnTop": "VAT is added on top of the item prices and spread across their costs.",
+  "warningMissingDate": "The receipt has no date.",
+  "warningFutureDate": "The receipt date is in the future.",
+  "warningAmbiguousDate": "The date could be read two ways. Check it.",
+  "warningDuplicate": "This may be the same receipt as purchase {numbers}.",
+  "@warningDuplicate": {
+    "placeholders": {
+      "numbers": {
+        "type": "String"
+      }
+    }
+  },
+  "blockNoItems": "Keep at least one item line that is not skipped.",
+  "blockNoProduct": "Line {line}: choose or confirm a product.",
+  "@blockNoProduct": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      }
+    }
+  },
+  "blockQuantity": "Line {line}: enter a quantity greater than 0.",
+  "@blockQuantity": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      }
+    }
+  },
+  "blockLineTotal": "Line {line}: enter the line total.",
+  "@blockLineTotal": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      }
+    }
+  },
+  "blockPackSize": "Line {line}: pack size must be at least 1.",
+  "@blockPackSize": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      }
+    }
+  },
+  "blockDiscount": "The discount is bigger than the item lines.",
+  "purchaseSavedTitle": "Purchase saved",
+  "purchaseSavedNumber": "{number} · Inventory updated",
+  "@purchaseSavedNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "purchaseAlreadySaved": "This receipt was already saved. Stock was not added again.",
+  "purchaseSavedLines": "What was recorded",
+  "receiptDone": "Done",
+  "confirmErrorProductMissing": "Line {line}: this product no longer exists. Choose another product.",
+  "@confirmErrorProductMissing": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      }
+    }
+  },
+  "confirmErrorProductArchived": "Line {line}: {name} is archived. Choose another product.",
+  "@confirmErrorProductArchived": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmErrorUnit": "Line {line}: the unit is not one of {name}'s units. Choose the product again.",
+  "@confirmErrorUnit": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmErrorNoBaseUnit": "{name} has no base unit. Fix the product in Products first.",
+  "@confirmErrorNoBaseUnit": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmErrorNotRead": "This receipt has not been read yet. Go back and review the items.",
+  "lineEditorGone": "This line is no longer on the receipt. Go back to see the current lines."
 }

@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart' hide Column;
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -137,6 +138,11 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
         appBar: BrandAppBar(
           title: Text(l.inventory),
           actions: [
+            IconButton(
+              tooltip: l.scanReceipt,
+              icon: const Icon(Icons.document_scanner_outlined),
+              onPressed: () => context.push('/receipt-scan'),
+            ),
             IconButton(
               tooltip: l.suppliers,
               icon: const Icon(Icons.local_shipping_outlined),

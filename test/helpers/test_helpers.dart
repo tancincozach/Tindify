@@ -12,6 +12,7 @@ import 'package:tindify/features/inventory/data/inventory_service.dart';
 import 'package:tindify/features/onboarding/data/onboarding_service.dart';
 import 'package:tindify/features/pos/data/sales_service.dart';
 import 'package:tindify/features/products/data/catalog_service.dart';
+import 'package:tindify/features/purchases/data/purchase_confirm_service.dart';
 import 'package:tindify/features/reports/data/reports_service.dart';
 import 'package:tindify/features/sales/data/sales_return_service.dart';
 
@@ -62,6 +63,12 @@ class TestHarness {
   );
   late final ExpensesService expenses = ExpensesService(db, ids, clock, cash);
   late final ReportsService reports = ReportsService(db);
+  late final PurchaseConfirmService purchaseConfirm = PurchaseConfirmService(
+    db,
+    ids,
+    clock,
+    catalog,
+  );
 
   static Future<TestHarness> create({DateTime? now, AppDatabase? db}) async {
     final ids = DeterministicIds();

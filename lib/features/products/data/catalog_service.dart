@@ -177,6 +177,16 @@ class CatalogService {
       (db.select(db.units)..where((t) => t.archivedAt.isNull())).watch();
 
   Future<String> createProduct(ProductDraft draft) async {
+    try {
+      return await db.transaction(() => insertProduct(draft));
+    } catch (e) {
+      throw mapSqliteException(e);
+    }
+  }
+
+  /// Throws [ValidationException] when [draft] cannot be saved. Pure: no
+  /// database access, so a form can validate a product it creates later.
+  void validateProductDraft(ProductDraft draft) {
     final name = draft.name.trim();
     if (name.isEmpty) {
       throw const ValidationException('Product name is required.');
@@ -225,96 +235,98 @@ class CatalogService {
         throw const ValidationException('Base unit factor must be 1.');
       }
     }
+  }
+
+  /// Validates and inserts a product inside the caller's transaction.
+  /// Used by normal product creation and by purchase confirmation so a new
+  /// product can be created atomically with its stock movement.
+  Future<String> insertProduct(ProductDraft draft) async {
+    validateProductDraft(draft);
+    final name = draft.name.trim();
     final now = clock.now().toUtc();
     final productId = ids.next();
     final sku = draft.sku?.trim().isEmpty ?? true ? null : draft.sku!.trim();
-    try {
-      return await db.transaction(() async {
-        var refCost = draft.referenceCostCentavos;
-        var refQty = draft.referenceCostBaseQty;
-        if (refCost == 0 &&
-            draft.openingStockBaseQty > 0 &&
-            draft.openingStockTotalCostCentavos > 0) {
-          refCost = draft.openingStockTotalCostCentavos;
-          refQty = draft.openingStockBaseQty;
-        }
-        await db
-            .into(db.products)
-            .insert(
-              ProductsCompanion.insert(
-                id: productId,
-                categoryId: Value(draft.categoryId),
-                name: name,
-                sku: Value(sku),
-                referenceCostCentavos: Value(refCost),
-                referenceCostBaseQty: refQty,
-                lowStockBaseQty: Value(draft.lowStockBaseQty),
-                profitPercentBp: Value(draft.profitPercentBp),
-                createdAt: now,
-                updatedAt: now,
-              ),
-            );
-        for (final u in draft.units) {
-          await db
-              .into(db.productUnits)
-              .insert(
-                ProductUnitsCompanion.insert(
-                  id: ids.next(),
-                  productId: productId,
-                  unitId: u.unitId,
-                  factor: u.factor,
-                  priceCentavos: u.priceCentavos,
-                  barcode: Value(u.barcode),
-                  isBase: Value(u.isBase),
-                  isDefaultSale: Value(u.isDefaultSale),
-                  allowsFraction: Value(u.allowsFraction),
-                  createdAt: now,
-                  updatedAt: now,
-                ),
-              );
-        }
-        if (draft.openingStockBaseQty > 0) {
-          final qty = draft.openingStockBaseQty;
-          final costIn = draft.openingStockTotalCostCentavos > 0
-              ? draft.openingStockTotalCostCentavos
-              : roundHalfAwayFromZero(refCost * qty, refQty);
-          final result = applyStockIn(
-            pool: CostPool.empty,
-            qtyIn: qty,
-            costInCentavos: costIn,
-            referenceCostCentavos: refCost,
+    var refCost = draft.referenceCostCentavos;
+    var refQty = draft.referenceCostBaseQty;
+    if (refCost == 0 &&
+        draft.openingStockBaseQty > 0 &&
+        draft.openingStockTotalCostCentavos > 0) {
+      refCost = draft.openingStockTotalCostCentavos;
+      refQty = draft.openingStockBaseQty;
+    }
+    await db
+        .into(db.products)
+        .insert(
+          ProductsCompanion.insert(
+            id: productId,
+            categoryId: Value(draft.categoryId),
+            name: name,
+            sku: Value(sku),
+            referenceCostCentavos: Value(refCost),
             referenceCostBaseQty: refQty,
-          );
-          await db
-              .into(db.inventoryMovements)
-              .insert(
-                InventoryMovementsCompanion.insert(
-                  id: ids.next(),
-                  productId: productId,
-                  type: 'OPENING',
-                  qtyDeltaBase: qty,
-                  valueDeltaCentavos: result.valueDeltaCentavos,
-                  onHandAfter: result.pool.onHandBaseQty,
-                  valueAfterCentavos: result.pool.valueCentavos,
-                  occurredAt: now,
-                  createdAt: now,
-                ),
-              );
-          await (db.update(
-            db.products,
-          )..where((t) => t.id.equals(productId))).write(
-            ProductsCompanion(
-              onHandBaseQty: Value(result.pool.onHandBaseQty),
-              inventoryValueCentavos: Value(result.pool.valueCentavos),
-              updatedAt: Value(now),
+            lowStockBaseQty: Value(draft.lowStockBaseQty),
+            profitPercentBp: Value(draft.profitPercentBp),
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+    for (final u in draft.units) {
+      await db
+          .into(db.productUnits)
+          .insert(
+            ProductUnitsCompanion.insert(
+              id: ids.next(),
+              productId: productId,
+              unitId: u.unitId,
+              factor: u.factor,
+              priceCentavos: u.priceCentavos,
+              barcode: Value(u.barcode),
+              isBase: Value(u.isBase),
+              isDefaultSale: Value(u.isDefaultSale),
+              allowsFraction: Value(u.allowsFraction),
+              createdAt: now,
+              updatedAt: now,
             ),
           );
-        }
-        return productId;
-      });
-    } catch (e) {
-      throw mapSqliteException(e);
     }
+    if (draft.openingStockBaseQty > 0) {
+      final qty = draft.openingStockBaseQty;
+      final costIn = draft.openingStockTotalCostCentavos > 0
+          ? draft.openingStockTotalCostCentavos
+          : roundHalfAwayFromZero(refCost * qty, refQty);
+      final result = applyStockIn(
+        pool: CostPool.empty,
+        qtyIn: qty,
+        costInCentavos: costIn,
+        referenceCostCentavos: refCost,
+        referenceCostBaseQty: refQty,
+      );
+      await db
+          .into(db.inventoryMovements)
+          .insert(
+            InventoryMovementsCompanion.insert(
+              id: ids.next(),
+              productId: productId,
+              type: 'OPENING',
+              qtyDeltaBase: qty,
+              valueDeltaCentavos: result.valueDeltaCentavos,
+              onHandAfter: result.pool.onHandBaseQty,
+              valueAfterCentavos: result.pool.valueCentavos,
+              occurredAt: now,
+              createdAt: now,
+            ),
+          );
+      await (db.update(
+        db.products,
+      )..where((t) => t.id.equals(productId))).write(
+        ProductsCompanion(
+          onHandBaseQty: Value(result.pool.onHandBaseQty),
+          inventoryValueCentavos: Value(result.pool.valueCentavos),
+          updatedAt: Value(now),
+        ),
+      );
+    }
+    return productId;
   }
 
   Future<void> updateProductBasics(

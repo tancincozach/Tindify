@@ -220,11 +220,11 @@ void main() {
               .map((m) => m.version)
               .toList()
             ..sort();
-      expect(versions, [1, 2]);
+      expect(versions, [1, 2, 3]);
       final userVersion = await db2
           .customSelect('PRAGMA user_version')
           .getSingle();
-      expect(userVersion.data.values.single, 2);
+      expect(userVersion.data.values.single, 3);
       // The new column's range check is enforced after upgrading too.
       await expectLater(
         db2.customStatement('UPDATE products SET profit_percent_bp = 100001'),
