@@ -2309,12 +2309,6 @@ abstract class AppLocalizations {
   /// **'Keep the whole receipt in the frame.'**
   String get receiptTipFrame;
 
-  /// No description provided for @receiptTipFill.
-  ///
-  /// In en, this message translates to:
-  /// **'Fill the frame with the receipt.'**
-  String get receiptTipFill;
-
   /// No description provided for @takeReceiptPhoto.
   ///
   /// In en, this message translates to:
@@ -2332,12 +2326,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unfinished scans'**
   String get unfinishedScans;
-
-  /// No description provided for @resumeScan.
-  ///
-  /// In en, this message translates to:
-  /// **'Resume'**
-  String get resumeScan;
 
   /// No description provided for @discardScanConfirmTitle.
   ///
@@ -2405,18 +2393,6 @@ abstract class AppLocalizations {
   /// **'Reading receipt…'**
   String get readingReceipt;
 
-  /// No description provided for @receiptReadSuccess.
-  ///
-  /// In en, this message translates to:
-  /// **'Receipt text captured'**
-  String get receiptReadSuccess;
-
-  /// No description provided for @receiptTextSummary.
-  ///
-  /// In en, this message translates to:
-  /// **'{blocks} blocks, {lines} lines, {elements} elements'**
-  String receiptTextSummary(int blocks, int lines, int elements);
-
   /// No description provided for @receiptUnreadableTitle.
   ///
   /// In en, this message translates to:
@@ -2477,29 +2453,11 @@ abstract class AppLocalizations {
   /// **'Review receipt'**
   String get receiptReviewTitle;
 
-  /// No description provided for @receiptReviewItems.
-  ///
-  /// In en, this message translates to:
-  /// **'Review items'**
-  String get receiptReviewItems;
-
   /// No description provided for @receiptSupplierName.
   ///
   /// In en, this message translates to:
   /// **'Supplier name'**
   String get receiptSupplierName;
-
-  /// No description provided for @receiptSavedSupplier.
-  ///
-  /// In en, this message translates to:
-  /// **'Saved supplier'**
-  String get receiptSavedSupplier;
-
-  /// No description provided for @receiptNoSavedSupplier.
-  ///
-  /// In en, this message translates to:
-  /// **'None'**
-  String get receiptNoSavedSupplier;
 
   /// No description provided for @receiptNumberLabel.
   ///
@@ -2618,7 +2576,7 @@ abstract class AppLocalizations {
   /// No description provided for @receiptValueComputed.
   ///
   /// In en, this message translates to:
-  /// **'computed'**
+  /// **'Computed'**
   String get receiptValueComputed;
 
   /// No description provided for @receiptValueEdit.
@@ -3017,12 +2975,6 @@ abstract class AppLocalizations {
   /// **'Lines'**
   String get confirmLines;
 
-  /// No description provided for @confirmStockUnits.
-  ///
-  /// In en, this message translates to:
-  /// **'Stock units added'**
-  String get confirmStockUnits;
-
   /// No description provided for @confirmExistingProducts.
   ///
   /// In en, this message translates to:
@@ -3226,6 +3178,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This line is no longer on the receipt. Go back to see the current lines.'**
   String get lineEditorGone;
+
+  /// No description provided for @receiptFixToContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Fix 1 item first} other{Fix {count} items first}}'**
+  String receiptFixToContinue(int count);
+
+  /// No description provided for @lineActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Actions for line {number}'**
+  String lineActions(int number);
+
+  /// No description provided for @receiptFilterAttention.
+  ///
+  /// In en, this message translates to:
+  /// **'To check ({count})'**
+  String receiptFilterAttention(int count);
+
+  /// No description provided for @receiptFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All ({count})'**
+  String receiptFilterAll(int count);
+
+  /// No description provided for @receiptAllChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Every line is checked. Tap All to see them.'**
+  String get receiptAllChecked;
+
+  /// No description provided for @receiptAcceptSuggestions.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Use 1 suggested product} other{Use {count} suggested products}}'**
+  String receiptAcceptSuggestions(int count);
+
+  /// No description provided for @receiptSuggestionsAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 suggestion used} other{{count} suggestions used}}'**
+  String receiptSuggestionsAccepted(int count);
+
+  /// No description provided for @confirmCheckingDuplicates.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking for duplicate receipts…'**
+  String get confirmCheckingDuplicates;
+
+  /// No description provided for @confirmSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving…'**
+  String get confirmSaving;
+
+  /// No description provided for @receiptDraftNotRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Not read yet'**
+  String get receiptDraftNotRead;
+
+  /// No description provided for @receiptDraftNoSupplier.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier not set'**
+  String get receiptDraftNoSupplier;
+
+  /// No description provided for @receiptDraftSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item · {amount}} other{{count} items · {amount}}}'**
+  String receiptDraftSummary(int count, String amount);
+
+  /// No description provided for @receiptSupplierHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a supplier name'**
+  String get receiptSupplierHint;
+
+  /// No description provided for @receiptSupplierUseTyped.
+  ///
+  /// In en, this message translates to:
+  /// **'Use “{name}”'**
+  String receiptSupplierUseTyped(String name);
+
+  /// No description provided for @receiptSupplierLeaveBlank.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave blank'**
+  String get receiptSupplierLeaveBlank;
+
+  /// No description provided for @receiptSupplierSavedList.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved suppliers'**
+  String get receiptSupplierSavedList;
+
+  /// No description provided for @receiptSupplierSavedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get receiptSupplierSavedBadge;
+
+  /// No description provided for @purchaseSavedLineAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added {qty} to stock'**
+  String purchaseSavedLineAdded(int qty);
+
+  /// No description provided for @receiptMatchingProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Matching products…'**
+  String get receiptMatchingProducts;
+
+  /// No description provided for @confirmStockUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock units added'**
+  String get confirmStockUnits;
 }
 
 class _AppLocalizationsDelegate

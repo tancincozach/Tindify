@@ -8,6 +8,7 @@ import '../../../app/theme/tindify_tokens.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/widgets/brand.dart';
 import '../data/receipt_draft_store.dart';
+import 'receipt_scan_routes.dart';
 
 class ReceiptPreviewScreen extends ConsumerStatefulWidget {
   const ReceiptPreviewScreen({super.key, required this.draftId});
@@ -29,9 +30,10 @@ class _ReceiptPreviewScreenState extends ConsumerState<ReceiptPreviewScreen> {
         .watchDraft(widget.draftId);
   }
 
+  /// Discards this photo and tells the capture screen to take another.
   Future<void> _retake(ReceiptDraftStore store) async {
     await store.abandonDraft(widget.draftId);
-    if (mounted) context.pop();
+    if (mounted) context.pop(true);
   }
 
   @override
@@ -95,7 +97,7 @@ class _ReceiptPreviewScreenState extends ConsumerState<ReceiptPreviewScreen> {
                       Expanded(
                         child: FilledButton.icon(
                           onPressed: () => context.push(
-                            '/receipt-scan/processing/${widget.draftId}',
+                            ReceiptScanRoutes.processing(widget.draftId),
                           ),
                           icon: const Icon(Icons.check),
                           label: Text(l.continueLabel),

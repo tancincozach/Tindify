@@ -108,8 +108,8 @@ void main() {
     productConfirmed: true,
   );
 
-  DraftLine suggested() => DraftLine(
-    id: 'suggested',
+  DraftLine suggested({String id = 'suggested'}) => DraftLine(
+    id: id,
     description: const ReceiptValue.read('SPRTE 1L'),
     quantity: const ReceiptValue.read(1),
     unitPriceCentavos: const ReceiptValue.read(5000),
@@ -286,6 +286,8 @@ void main() {
       receipt([matched(), suggested(), unmatched(), manual(), skipped()]),
     );
     await pumpApp(tester, ReceiptScanRoutes.review(id));
+    // Opens on the lines that need a look; the chips are all under "All".
+    await tapIo(tester, find.text('All (5)'));
 
     for (final label in [
       'Matched',
@@ -391,19 +393,32 @@ void main() {
     final id = await seed(tester, receipt([matched()]));
     await pumpApp(tester, ReceiptScanRoutes.review(id));
 
-    await tapIo(tester, find.text('None'));
-    await tapIo(tester, find.text('Puregold Wholesale').last);
+    // One supplier control: the sheet lists saved suppliers under the field.
+    await tapIo(tester, find.text('Supplier name'));
+    await tapIo(tester, find.text('Puregold Wholesale'));
     var state = await savedState(tester, id);
     expect(state.supplierId, supplierId);
     expect(state.supplierName.value, 'Puregold Wholesale');
+    expect(find.text('Saved'), findsOneWidget);
 
     // Typing a different name drops the saved-supplier link.
-    await tapIo(tester, find.text('Puregold Wholesale').first);
-    await tester.enterText(find.byType(TextField).last, 'Another Supplier');
-    await tapIo(tester, find.text('Save'));
+    await tapIo(tester, find.text('Puregold Wholesale'));
+    await tester.enterText(find.byType(TextField), 'Another Supplier');
+    await tester.pump();
+    await tapIo(tester, find.text('Use “Another Supplier”'));
     state = await savedState(tester, id);
     expect(state.supplierName.value, 'Another Supplier');
     expect(state.supplierId, isNull);
+    expect(find.text('Saved'), findsNothing);
+
+    // Typing a saved supplier's exact name links it again.
+    await tapIo(tester, find.text('Another Supplier'));
+    await tester.enterText(find.byType(TextField), 'puregold wholesale');
+    await tester.pump();
+    await tapIo(tester, find.text('Use “puregold wholesale”'));
+    state = await savedState(tester, id);
+    expect(state.supplierId, supplierId);
+    expect(state.supplierName.value, 'Puregold Wholesale');
   });
 
   testWidgets('undo still restores a line after leaving the review screen', (
@@ -556,11 +571,108 @@ void main() {
       overrides: [receiptParseRunnerProvider.overrideWithValue(fakeParse)],
     );
 
-    await tapIo(tester, find.text('Review items'));
+    // A readable receipt goes straight on to the review.
     expect(find.text('Review receipt'), findsOneWidget);
     expect(find.text('Matched'), findsOneWidget);
     final line = (await savedState(tester, id)).lines.single;
     expect(line.productId, cokeId);
     expect(line.productConfirmed, isTrue);
+  });
+  testWidgets('review lists what blocks saving and opens the line to fix', (
+    tester,
+  ) async {
+    final id = await seed(tester, receipt([matched(), unmatched()]));
+    await pumpApp(tester, ReceiptScanRoutes.review(id));
+
+    expect(find.text('Fix these first'), findsOneWidget);
+    expect(find.text('Fix 1 item first'), findsOneWidget);
+    expect(find.text('Review and confirm'), findsNothing);
+
+    // The bottom button leads to the list, not to a Confirm it cannot do.
+    await tapIo(tester, find.text('Fix 1 item first'));
+    expect(find.text('Confirm purchase'), findsNothing);
+
+    await tapIo(tester, find.text('Line 2: choose or confirm a product.'));
+    expect(find.text('Edit line'), findsOneWidget);
+    expect(
+      tester.widget<TextFormField>(field('Description')).controller!.text,
+      'MYSTERY ITEM',
+    );
+  });
+
+  testWidgets('review opens on the lines to check and can show all', (
+    tester,
+  ) async {
+    final id = await seed(tester, receipt([matched(), unmatched()]));
+    await pumpApp(tester, ReceiptScanRoutes.review(id));
+
+    expect(find.text('To check (1)'), findsOneWidget);
+    expect(find.byKey(const ValueKey('unmatched')), findsOneWidget);
+    expect(find.byKey(const ValueKey('matched')), findsNothing);
+    // Line numbers stay those printed on the receipt.
+    expect(find.text('Line 2'), findsOneWidget);
+
+    await tapIo(tester, find.text('All (2)'));
+    expect(find.byKey(const ValueKey('matched')), findsOneWidget);
+
+    // Once nothing needs a look, every line is shown.
+    await menuAction(tester, 'unmatched', 'Skip (not inventory)');
+    await pumpApp(tester, ReceiptScanRoutes.review(id));
+    expect(find.text('To check (0)'), findsNothing);
+    expect(find.byKey(const ValueKey('matched')), findsOneWidget);
+    expect(find.text('Review and confirm'), findsOneWidget);
+  });
+
+  testWidgets('suggested products can be accepted together and undone', (
+    tester,
+  ) async {
+    final id = await seed(
+      tester,
+      receipt([suggested(), suggested(id: 'suggested2'), unmatched()]),
+    );
+    await pumpApp(tester, ReceiptScanRoutes.review(id));
+
+    await tapIo(tester, find.text('Use 2 suggested products'));
+    var state = await savedState(tester, id);
+    expect(state.lineById('suggested')!.productConfirmed, isTrue);
+    expect(state.lineById('suggested2')!.productConfirmed, isTrue);
+    expect(state.lineById('unmatched')!.hasProduct, isFalse);
+    expect(find.text('2 suggestions used'), findsOneWidget);
+
+    await tapIo(tester, find.text('Undo'));
+    state = await savedState(tester, id);
+    expect(state.lineById('suggested')!.productConfirmed, isFalse);
+    expect(state.lineById('suggested2')!.productConfirmed, isFalse);
+  });
+
+  testWidgets('line editor can use the suggested product', (tester) async {
+    final id = await seed(tester, receipt([suggested()]));
+    await pumpApp(tester, ReceiptScanRoutes.review(id));
+    await tapIo(tester, find.text('SPRTE 1L'));
+
+    expect(find.text('Suggested: Sprite'), findsOneWidget);
+    await tapIo(tester, find.text('Use suggested product'));
+    await tapIo(tester, find.text('Save'));
+    final line = (await savedState(tester, id)).lineById('suggested')!;
+    expect(line.productId, spriteId);
+    expect(line.productConfirmed, isTrue);
+  });
+
+  testWidgets('totals mismatch is shown next to the totals', (tester) async {
+    final id = await seed(tester, receipt([matched()], total: 99900));
+    await pumpApp(tester, ReceiptScanRoutes.review(id));
+    expect(
+      find.text(
+        'The purchase comes to ₱150.00, but the printed total is ₱999.00.',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('confirm blockers open the line to fix', (tester) async {
+    final id = await seed(tester, receipt([unmatched()]));
+    await pumpApp(tester, ReceiptScanRoutes.confirm(id));
+    await tapIo(tester, find.text('Line 1: choose or confirm a product.'));
+    expect(find.text('Edit line'), findsOneWidget);
   });
 }

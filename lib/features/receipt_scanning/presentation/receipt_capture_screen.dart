@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/localization/generated/app_localizations.dart';
@@ -11,6 +12,8 @@ import '../../../core/widgets/app_components.dart';
 import '../../../core/widgets/brand.dart';
 import '../../../core/widgets/ui_helpers.dart';
 import '../data/receipt_capture_services.dart';
+import '../data/receipt_draft_store.dart';
+import '../domain/receipt_review.dart';
 import 'receipt_review_widgets.dart';
 import 'receipt_scan_routes.dart';
 
@@ -27,6 +30,9 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
   String? _error;
   bool _permissionDenied = false;
   bool _recoveryChecked = false;
+
+  /// Where the last photo came from, so Retake goes back to the same place.
+  ReceiptImageSource _lastSource = ReceiptImageSource.camera;
   late final Stream<List<ReceiptDraft>> _draftsStream;
 
   @override
@@ -89,6 +95,7 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
       _error = null;
       _permissionDenied = false;
     });
+    _lastSource = source;
     String? draftId;
     try {
       if (source == ReceiptImageSource.camera) {
@@ -168,7 +175,7 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
           .setImagePath(draftId, finalRelative);
       if (!mounted) return;
       setState(() => _busy = false);
-      await context.push(ReceiptScanRoutes.preview(draftId));
+      await _openPreview(draftId);
     } catch (_) {
       if (mounted) {
         setState(() {
@@ -177,6 +184,13 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
         });
       }
     }
+  }
+
+  /// Opens the photo preview. Retake there discards the scan and comes back
+  /// here to take the next photo straight away.
+  Future<void> _openPreview(String draftId) async {
+    final retake = await context.push<bool>(ReceiptScanRoutes.preview(draftId));
+    if (retake == true && mounted) await _capture(_lastSource);
   }
 
   /// Resumes a scan at the step it reached: review once parsed, processing
@@ -196,11 +210,11 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
       }
       return;
     }
-    await context.push(
-      draft.rawOcrJson != null
-          ? ReceiptScanRoutes.processing(draft.id)
-          : ReceiptScanRoutes.preview(draft.id),
-    );
+    if (draft.rawOcrJson != null) {
+      await context.push(ReceiptScanRoutes.processing(draft.id));
+    } else {
+      await _openPreview(draft.id);
+    }
   }
 
   Future<void> _discard(ReceiptDraft draft) async {
@@ -221,7 +235,6 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
       (Icons.layers_outlined, l.receiptTipFlat),
       (Icons.wb_sunny_outlined, l.receiptTipLight),
       (Icons.crop_free, l.receiptTipFrame),
-      (Icons.zoom_in, l.receiptTipFill),
     ];
     return Scaffold(
       appBar: BrandAppBar(title: Text(l.scanReceipt)),
@@ -316,25 +329,11 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
                     child: Column(
                       children: [
                         for (final draft in drafts)
-                          ListTile(
-                            title: Text(formatDraftLabel(draft)),
-                            trailing: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                TextButton(
-                                  onPressed: _busy
-                                      ? null
-                                      : () => _resume(draft),
-                                  child: Text(l.resumeScan),
-                                ),
-                                TextButton(
-                                  onPressed: _busy
-                                      ? null
-                                      : () => _discard(draft),
-                                  child: Text(l.discard),
-                                ),
-                              ],
-                            ),
+                          _DraftTile(
+                            draft: draft,
+                            enabled: !_busy,
+                            onResume: () => _resume(draft),
+                            onDiscard: () => _discard(draft),
                           ),
                       ],
                     ),
@@ -349,8 +348,84 @@ class _ReceiptCaptureScreenState extends ConsumerState<ReceiptCaptureScreen> {
   }
 }
 
-String formatDraftLabel(ReceiptDraft draft) {
-  final dt = draft.updatedAt.toLocal();
-  String two(int n) => n.toString().padLeft(2, '0');
-  return '${dt.year}-${two(dt.month)}-${two(dt.day)} ${two(dt.hour)}:${two(dt.minute)}';
+/// An unfinished scan, named by what the owner will recognise: the supplier
+/// and amount once read, the photo always. Tap to resume; the bin discards
+/// (after asking), kept apart from the tap target.
+class _DraftTile extends ConsumerWidget {
+  const _DraftTile({
+    required this.draft,
+    required this.enabled,
+    required this.onResume,
+    required this.onDiscard,
+  });
+
+  final ReceiptDraft draft;
+  final bool enabled;
+  final VoidCallback onResume;
+  final VoidCallback onDiscard;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final file = ref.read(receiptImageStoreProvider).fileFor(draft.imagePath);
+    String title = l.receiptDraftNotRead;
+    String? summary;
+    try {
+      final state = ReceiptDraftStore.decodeState(draft);
+      if (state != null) {
+        final supplier = state.supplierName.value?.trim() ?? '';
+        title = supplier.isEmpty ? l.receiptDraftNoSupplier : supplier;
+        summary = l.receiptDraftSummary(
+          state.lines.length,
+          formatCentavos(computeTotals(state).purchaseCentavos),
+        );
+      }
+    } on FormatException {
+      // Unreadable saved state: the tile still offers resume and discard.
+    }
+    final when = formatDraftLabel(context, draft);
+    return ListTile(
+      enabled: enabled,
+      onTap: onResume,
+      contentPadding: const EdgeInsets.only(
+        left: Spacing.md,
+        right: Spacing.xxs,
+      ),
+      leading: ClipRRect(
+        borderRadius: BorderRadius.circular(Radii.input),
+        child: file == null
+            ? const SizedBox(
+                width: 40,
+                height: 48,
+                child: Icon(Icons.receipt_long_outlined),
+              )
+            : Image.file(
+                file,
+                width: 40,
+                height: 48,
+                fit: BoxFit.cover,
+                cacheWidth: 120,
+                errorBuilder: (_, _, _) => const SizedBox(
+                  width: 40,
+                  height: 48,
+                  child: Icon(Icons.receipt_long_outlined),
+                ),
+              ),
+      ),
+      title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+      subtitle: Text(summary == null ? when : '$summary · $when'),
+      trailing: IconButton(
+        tooltip: l.discard,
+        onPressed: enabled ? onDiscard : null,
+        icon: const Icon(Icons.delete_outline),
+      ),
+    );
+  }
+}
+
+/// When the scan was last worked on, in the app's language, e.g.
+/// "Dec 21, 2026 2:03 PM".
+String formatDraftLabel(BuildContext context, ReceiptDraft draft) {
+  final locale = Localizations.localeOf(context).toString();
+  return DateFormat.yMMMd(locale).add_jm().format(draft.updatedAt.toLocal());
 }

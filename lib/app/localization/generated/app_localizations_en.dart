@@ -1200,9 +1200,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get receiptTipFrame => 'Keep the whole receipt in the frame.';
 
   @override
-  String get receiptTipFill => 'Fill the frame with the receipt.';
-
-  @override
   String get takeReceiptPhoto => 'Take photo';
 
   @override
@@ -1210,9 +1207,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get unfinishedScans => 'Unfinished scans';
-
-  @override
-  String get resumeScan => 'Resume';
 
   @override
   String get discardScanConfirmTitle => 'Discard this scan?';
@@ -1252,14 +1246,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get readingReceipt => 'Reading receipt…';
 
   @override
-  String get receiptReadSuccess => 'Receipt text captured';
-
-  @override
-  String receiptTextSummary(int blocks, int lines, int elements) {
-    return '$blocks blocks, $lines lines, $elements elements';
-  }
-
-  @override
   String get receiptUnreadableTitle => 'Photo unreadable';
 
   @override
@@ -1295,16 +1281,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get receiptReviewTitle => 'Review receipt';
 
   @override
-  String get receiptReviewItems => 'Review items';
-
-  @override
   String get receiptSupplierName => 'Supplier name';
-
-  @override
-  String get receiptSavedSupplier => 'Saved supplier';
-
-  @override
-  String get receiptNoSavedSupplier => 'None';
 
   @override
   String get receiptNumberLabel => 'Receipt or invoice no.';
@@ -1366,7 +1343,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get receiptValueMissing => 'Missing';
 
   @override
-  String get receiptValueComputed => 'computed';
+  String get receiptValueComputed => 'Computed';
 
   @override
   String receiptValueEdit(String field) {
@@ -1602,9 +1579,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get confirmLines => 'Lines';
 
   @override
-  String get confirmStockUnits => 'Stock units added';
-
-  @override
   String get confirmExistingProducts => 'Existing products';
 
   @override
@@ -1739,4 +1713,106 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get lineEditorGone =>
       'This line is no longer on the receipt. Go back to see the current lines.';
+
+  @override
+  String receiptFixToContinue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Fix $count items first',
+      one: 'Fix 1 item first',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lineActions(int number) {
+    return 'Actions for line $number';
+  }
+
+  @override
+  String receiptFilterAttention(int count) {
+    return 'To check ($count)';
+  }
+
+  @override
+  String receiptFilterAll(int count) {
+    return 'All ($count)';
+  }
+
+  @override
+  String get receiptAllChecked => 'Every line is checked. Tap All to see them.';
+
+  @override
+  String receiptAcceptSuggestions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Use $count suggested products',
+      one: 'Use 1 suggested product',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String receiptSuggestionsAccepted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count suggestions used',
+      one: '1 suggestion used',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get confirmCheckingDuplicates => 'Checking for duplicate receipts…';
+
+  @override
+  String get confirmSaving => 'Saving…';
+
+  @override
+  String get receiptDraftNotRead => 'Not read yet';
+
+  @override
+  String get receiptDraftNoSupplier => 'Supplier not set';
+
+  @override
+  String receiptDraftSummary(int count, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items · $amount',
+      one: '1 item · $amount',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get receiptSupplierHint => 'Type a supplier name';
+
+  @override
+  String receiptSupplierUseTyped(String name) {
+    return 'Use “$name”';
+  }
+
+  @override
+  String get receiptSupplierLeaveBlank => 'Leave blank';
+
+  @override
+  String get receiptSupplierSavedList => 'Saved suppliers';
+
+  @override
+  String get receiptSupplierSavedBadge => 'Saved';
+
+  @override
+  String purchaseSavedLineAdded(int qty) {
+    return 'Added $qty to stock';
+  }
+
+  @override
+  String get receiptMatchingProducts => 'Matching products…';
+
+  @override
+  String get confirmStockUnits => 'Stock units added';
 }

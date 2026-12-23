@@ -21,7 +21,9 @@ import 'package:tindify/features/receipt_scanning/data/receipt_ocr_service.dart'
 import 'package:tindify/features/receipt_scanning/domain/ocr_result.dart';
 import 'package:tindify/features/receipt_scanning/presentation/receipt_capture_screen.dart';
 import 'package:tindify/features/receipt_scanning/presentation/receipt_preview_screen.dart';
+import 'package:tindify/features/receipt_scanning/domain/receipt_parser_service.dart';
 import 'package:tindify/features/receipt_scanning/presentation/receipt_processing_screen.dart';
+import 'package:tindify/features/receipt_scanning/presentation/receipt_review_screen.dart';
 
 import '../helpers/test_helpers.dart';
 
@@ -31,12 +33,14 @@ class FakePicker implements ReceiptImagePicker {
   String? lostPath;
   Object? pickError;
   ReceiptImageSource? lastSource;
+  int pickCalls = 0;
   int retrieveCalls = 0;
   Future<void> Function()? beforeReturn;
 
   @override
   Future<String?> pickReceiptImage(ReceiptImageSource source) async {
     lastSource = source;
+    pickCalls++;
     await beforeReturn?.call();
     if (pickError != null) throw pickError!;
     return source == ReceiptImageSource.camera ? cameraPath : galleryPath;
@@ -218,6 +222,11 @@ void main() {
             draftId: state.pathParameters['draftId']!,
           ),
         ),
+        GoRoute(
+          path: '/receipt-scan/review/:draftId',
+          builder: (context, state) =>
+              ReceiptReviewScreen(draftId: state.pathParameters['draftId']!),
+        ),
       ],
     );
     await tester.pumpWidget(
@@ -231,6 +240,11 @@ void main() {
           receiptCameraPermissionProvider.overrideWithValue(permission),
           receiptImageCropperProvider.overrideWithValue(cropper),
           if (overrideOcr) receiptOcrServiceProvider.overrideWithValue(ocr),
+          // Parsed in-process: the background isolate is not under test.
+          receiptParseRunnerProvider.overrideWithValue(
+            (ocr, today) async =>
+                const ReceiptParserService().parse(ocr, today: today),
+          ),
           receiptOcrDumpServiceProvider.overrideWithValue(
             ReceiptOcrDumpService(() async => dumpRoot),
           ),
@@ -303,16 +317,17 @@ void main() {
     );
     expect(working.existsSync(), isTrue);
 
-    await tester.tap(find.text('Continue'));
-    await tester.pumpAndSettle();
-    expect(find.text('Receipt text captured'), findsOneWidget);
+    // A readable receipt goes straight from reading to the review.
+    await _tapAndSettle(tester, find.text('Continue'));
+    expect(find.text('Review receipt'), findsOneWidget);
     expect(ocr.paths, [working.path]);
     final processed = await (h.db.select(
       h.db.receiptDrafts,
     )..where((t) => t.id.equals(drafts.single.id))).getSingle();
     expect(processed.rawOcrJson, contains('TOTAL 123.45'));
 
-    await _tapAndSettle(tester, find.text('Save OCR dump'));
+    // Debug builds can save the raw OCR as a parser fixture from the review.
+    await _tapAndSettle(tester, find.byTooltip('Save OCR dump'));
     final dumps = Directory(p.join(dumpRoot.path, 'ocr_dumps'))
         .listSync()
         .whereType<File>()
@@ -322,30 +337,36 @@ void main() {
     expect(find.textContaining('OCR dump saved'), findsOneWidget);
   });
 
-  testWidgets('gallery import works after retaking from preview', (
+  testWidgets('retake from preview reopens the same photo source', (
     tester,
   ) async {
     await pumpApp(tester);
     await _tapAndSettle(tester, find.text('Choose from gallery'));
     expect(picker.lastSource, ReceiptImageSource.gallery);
+    expect(picker.pickCalls, 1);
     expect(find.text('Preview receipt'), findsOneWidget);
+    // The owner backs out of the reopened gallery without picking.
+    picker.galleryPath = null;
     await _tapAndSettle(tester, find.text('Retake'));
+    expect(picker.pickCalls, 2);
+    expect(picker.lastSource, ReceiptImageSource.gallery);
     expect(find.text('Scan Supplier Receipt'), findsOneWidget);
+    // The retaken scan and the cancelled one are both gone.
     final drafts = await h.db.select(h.db.receiptDrafts).get();
-    expect(drafts.single.status, 'abandoned');
-    expect(
-      Directory(p.join(root.path, drafts.single.id)).existsSync(),
-      isFalse,
-    );
+    expect(drafts.map((d) => d.status), everyElement('abandoned'));
+    expect(Directory(p.join(root.path, drafts.first.id)).existsSync(), isFalse);
   });
 
   testWidgets('unfinished scan can be resumed and retaken', (tester) async {
     final draft = (await tester.runAsync(draftWithImage))!;
     await pumpApp(tester);
     expect(find.text('Unfinished scans'), findsOneWidget);
-    await _tapAndSettle(tester, find.text('Resume'));
+    // Unread scans are named by their stage; the whole row resumes.
+    await _tapAndSettle(tester, find.text('Not read yet'));
     expect(find.text('Preview receipt'), findsOneWidget);
+    picker.cameraPath = null;
     await _tapAndSettle(tester, find.text('Retake'));
+    expect(picker.lastSource, ReceiptImageSource.camera);
     expect(find.text('Scan Supplier Receipt'), findsOneWidget);
     expect(
       (await tester.runAsync(() => storeFor().getDraft(draft.id)))!.status,
@@ -356,7 +377,7 @@ void main() {
   testWidgets('unfinished scan can be discarded', (tester) async {
     final draft = (await tester.runAsync(draftWithImage))!;
     await pumpApp(tester);
-    await _tapAndSettle(tester, find.text('Discard'));
+    await _tapAndSettle(tester, find.byTooltip('Discard'));
     expect(find.text('Discard this scan?'), findsOneWidget);
     await _tapAndSettle(tester, find.text('OK'));
     expect(find.text('Unfinished scans'), findsNothing);
@@ -456,7 +477,9 @@ void main() {
     expect((await h.db.select(h.db.receiptDrafts).get()).length, 1);
   });
 
-  testWidgets('processing shows loading then success', (tester) async {
+  testWidgets('processing shows progress, then opens the review', (
+    tester,
+  ) async {
     final draft = (await tester.runAsync(draftWithImage))!;
     final completer = Completer<OcrResult>();
     ocr.handler = (_) => completer.future;
@@ -467,9 +490,8 @@ void main() {
     );
     expect(find.text('Reading receipt…'), findsOneWidget);
     completer.complete(readableResult());
-    await tester.pumpAndSettle();
-    expect(find.text('Receipt text captured'), findsOneWidget);
-    expect(find.text('1 blocks, 1 lines, 1 elements'), findsOneWidget);
+    await _waitForIo(tester);
+    expect(find.text('Review receipt'), findsOneWidget);
   });
 
   testWidgets('processing failure can be retried', (tester) async {
@@ -486,9 +508,8 @@ void main() {
     );
     expect(find.text('Could not read the receipt'), findsOneWidget);
     ocr.handler = (_) async => readableResult();
-    await tester.tap(find.text('Try again'));
-    await tester.pumpAndSettle();
-    expect(find.text('Receipt text captured'), findsOneWidget);
+    await _tapAndSettle(tester, find.text('Try again'));
+    expect(find.text('Review receipt'), findsOneWidget);
   });
 
   testWidgets('unreadable OCR offers retake and deletes working images', (

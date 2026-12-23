@@ -6,21 +6,28 @@ Status: implemented and covered by automated tests. On an Android emulator, real
 
 ## Using it
 
-1. **Inventory → scanner icon** ("Scan Supplier Receipt"). The first screen shows photo tips and any unfinished scans, each with Resume and Discard.
-2. **Take photo** (system camera) or **Choose from gallery**, then crop and rotate, then preview. Retake abandons the scan and deletes its photo.
-3. **Continue** runs on-device OCR. If the photo is unreadable, the screen offers Retake. If OCR worked, it offers **Review items**.
+1. **Inventory → scanner icon** ("Scan Supplier Receipt"). The first screen shows photo tips and any unfinished scans. Each scan is named by its supplier, item count and amount once read ("Not read yet" before that), with its photo. Tap a row to resume it; the bin icon discards it after asking.
+2. **Take photo** (system camera) or **Choose from gallery**, then crop and rotate, then preview. **Retake** deletes this photo and opens the same source (camera or gallery) again.
+3. **Continue** runs on-device OCR. A readable receipt goes straight on to the review ("Reading receipt…", then "Matching products…"). An unreadable photo offers Retake, and a failure offers Try again.
 4. **Review receipt.** The review screen holds:
-   - **Receipt details:** supplier (free text, or pick a saved supplier), receipt number, date, the photo (tap to zoom), and the printed totals.
-   - **One card per line**, each with a status chip: Matched, Needs review, Unmatched, Manually corrected or Skipped. Tapping a chip lists the reasons in plain language.
+   - **Receipt details:** supplier, receipt number, date and the photo (tap to zoom). Supplier is one control: type a name or pick a saved supplier from the list under the field. A saved supplier shows a **Saved** badge. Typing a saved supplier's exact name links it.
+   - **What blocks saving** ("Fix these first"), when anything does. Each line problem opens that line.
+   - **To check / All.** The list opens on the lines that need a look (needs review, unmatched, or blocking). Line numbers always match the printed receipt.
+   - **Use N suggested products** confirms every suggested match at once, with Undo.
+   - **One card per line**, with a status chip (Matched, Needs review, Unmatched, Manually corrected, Skipped; tap it for the reasons), the product, quantity × pack = stock units, and the line total.
    - **Line actions:** edit, choose product, create product, skip (not inventory), and remove (OCR mistake, with Undo). **Add line** covers lines the OCR missed.
-5. **Edit line.** Fields are description, quantity, pack size, price per unit and line total. When quantity × price ≠ line total, the app recalculates nothing on its own: the owner picks which value is right.
-6. **Review and confirm.** The confirm screen shows:
-   - lines, stock units added, purchase amount, existing and new products, and skipped lines;
-   - anything that blocks confirmation;
+   - **Totals:** printed subtotal, discount, tax and total, VAT on top, and the computed amounts. A subtotal or total that doesn't add up is flagged right there.
+   - The bottom button reads **Fix N items first** (and scrolls to the list) while anything blocks saving, and **Review and confirm** once nothing does.
+5. **Edit line.** Fields are description, quantity, pack size, price per unit and line total. Below them: stock units and the cost per stock unit. When quantity × price ≠ line total, the app recalculates nothing on its own: the owner picks which value is right. A suggested product can be accepted with **Use suggested product**.
+6. **Confirm purchase.** The confirm screen shows:
+   - lines, stock units added, existing and new products, skipped lines and the purchase amount;
+   - anything that blocks confirmation, each line problem opening its line;
    - every warning: arithmetic, subtotal and total mismatch, VAT added on top, missing, future or ambiguous date, and possible duplicate.
 
-   **Confirm Purchase and Update Inventory** is disabled while anything is blocking and while a submission is running.
-7. **Purchase saved** replaces the whole scan flow, so Back cannot submit again. **Done** returns to Inventory.
+   **Confirm Purchase and Update Inventory** is disabled while anything blocks it. While it waits, it says why: "Checking for duplicate receipts…" or "Saving…".
+7. **Purchase saved** replaces the whole scan flow, so Back cannot submit again. Each line shows what was added to stock. **Done** returns to Inventory.
+
+Debug builds add a **Save OCR dump** button to the review screen's app bar, for collecting parser fixtures.
 
 Every edit is saved to SQLite as it is made. If the app is closed at any point, the scan resumes from the first screen at the step it reached:
 - review, once the receipt was parsed;
@@ -129,6 +136,7 @@ Schema **v2 → v3** (`app_database.dart`, `drift_schemas/drift_schema_v3.json`)
 - No supplier management.
 - iOS has usage strings only and was not tested.
 - No cloud OCR or sync.
+- The review cannot yet show each line's strip of the photo. See [LINE_PHOTO_BRIEF.md](LINE_PHOTO_BRIEF.md).
 
 ## Commands
 

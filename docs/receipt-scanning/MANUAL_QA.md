@@ -25,7 +25,7 @@ These checks cover what automated tests cannot: SPEC §9, the "verified by me on
 - [ ] A blank or very blurry photo shows **Photo unreadable** with **Retake**.
 
 ## 4. Review and correct
-- [ ] **Review items** lists one card per printed item. The supplier, receipt number and date are filled when printed.
+- [ ] After **Continue**, a readable receipt opens **Review receipt** by itself, with one card per printed item (under **All**). The supplier, receipt number and date are filled when printed.
 - [ ] Each chip state appears at least once across your receipts. Tapping a chip explains it in plain language.
 - [ ] Edit a line:
   - change the quantity so quantity × price disagrees with the total; the editor asks which value is right;

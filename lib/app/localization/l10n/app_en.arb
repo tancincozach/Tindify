@@ -545,11 +545,9 @@
   "receiptTipFlat": "Place the receipt on a flat, dark surface.",
   "receiptTipLight": "Use bright, even light and avoid shadows.",
   "receiptTipFrame": "Keep the whole receipt in the frame.",
-  "receiptTipFill": "Fill the frame with the receipt.",
   "takeReceiptPhoto": "Take photo",
   "chooseReceiptPhoto": "Choose from gallery",
   "unfinishedScans": "Unfinished scans",
-  "resumeScan": "Resume",
   "discardScanConfirmTitle": "Discard this scan?",
   "discardScanConfirmMessage": "The photo and draft data will be deleted.",
   "retake": "Retake",
@@ -561,21 +559,6 @@
   "receiptCaptureFailed": "Could not capture the receipt. Try again.",
   "receiptProcessingTitle": "Reading receipt",
   "readingReceipt": "Reading receipt…",
-  "receiptReadSuccess": "Receipt text captured",
-  "receiptTextSummary": "{blocks} blocks, {lines} lines, {elements} elements",
-  "@receiptTextSummary": {
-    "placeholders": {
-      "blocks": {
-        "type": "int"
-      },
-      "lines": {
-        "type": "int"
-      },
-      "elements": {
-        "type": "int"
-      }
-    }
-  },
   "receiptUnreadableTitle": "Photo unreadable",
   "receiptUnreadableMessage": "Not enough text or amounts were found. Retake the receipt on a flat surface in good light.",
   "receiptOcrFailedTitle": "Could not read the receipt",
@@ -593,10 +576,7 @@
   "cameraPermissionNeeded": "Camera permission is needed to photograph receipts.",
   "openSettings": "Open settings",
   "receiptReviewTitle": "Review receipt",
-  "receiptReviewItems": "Review items",
   "receiptSupplierName": "Supplier name",
-  "receiptSavedSupplier": "Saved supplier",
-  "receiptNoSavedSupplier": "None",
   "receiptNumberLabel": "Receipt or invoice no.",
   "receiptDateLabel": "Receipt date",
   "receiptDateInvalid": "Use the format YYYY-MM-DD",
@@ -616,7 +596,7 @@
   "receiptVatOnTopHint": "Turn on only if the total is the item prices plus VAT. The VAT is then added to item costs.",
   "receiptReviewAndConfirm": "Review and confirm",
   "receiptValueMissing": "Missing",
-  "receiptValueComputed": "computed",
+  "receiptValueComputed": "Computed",
   "receiptValueEdit": "Edit {field}",
   "@receiptValueEdit": {
     "placeholders": {
@@ -765,7 +745,6 @@
   "nearMatchesCreateAnyway": "Create new anyway",
   "confirmPurchaseTitle": "Confirm purchase",
   "confirmLines": "Lines",
-  "confirmStockUnits": "Stock units added",
   "confirmExistingProducts": "Existing products",
   "confirmNewProducts": "New products",
   "confirmSkippedLines": "Skipped lines",
@@ -915,5 +894,91 @@
     }
   },
   "confirmErrorNotRead": "This receipt has not been read yet. Go back and review the items.",
-  "lineEditorGone": "This line is no longer on the receipt. Go back to see the current lines."
+  "lineEditorGone": "This line is no longer on the receipt. Go back to see the current lines.",
+  "receiptFixToContinue": "{count, plural, =1{Fix 1 item first} other{Fix {count} items first}}",
+  "@receiptFixToContinue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lineActions": "Actions for line {number}",
+  "@lineActions": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "receiptFilterAttention": "To check ({count})",
+  "@receiptFilterAttention": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "receiptFilterAll": "All ({count})",
+  "@receiptFilterAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "receiptAllChecked": "Every line is checked. Tap All to see them.",
+  "receiptAcceptSuggestions": "{count, plural, =1{Use 1 suggested product} other{Use {count} suggested products}}",
+  "@receiptAcceptSuggestions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "receiptSuggestionsAccepted": "{count, plural, =1{1 suggestion used} other{{count} suggestions used}}",
+  "@receiptSuggestionsAccepted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "confirmCheckingDuplicates": "Checking for duplicate receipts…",
+  "confirmSaving": "Saving…",
+  "receiptDraftNotRead": "Not read yet",
+  "receiptDraftNoSupplier": "Supplier not set",
+  "receiptDraftSummary": "{count, plural, =1{1 item · {amount}} other{{count} items · {amount}}}",
+  "@receiptDraftSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptSupplierHint": "Type a supplier name",
+  "receiptSupplierUseTyped": "Use “{name}”",
+  "@receiptSupplierUseTyped": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptSupplierLeaveBlank": "Leave blank",
+  "receiptSupplierSavedList": "Saved suppliers",
+  "receiptSupplierSavedBadge": "Saved",
+  "purchaseSavedLineAdded": "Added {qty} to stock",
+  "@purchaseSavedLineAdded": {
+    "placeholders": {
+      "qty": {
+        "type": "int"
+      }
+    }
+  },
+  "receiptMatchingProducts": "Matching products…",
+  "confirmStockUnits": "Stock units added"
 }

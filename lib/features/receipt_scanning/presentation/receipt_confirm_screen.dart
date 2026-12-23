@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/localization/generated/app_localizations.dart';
@@ -192,10 +193,8 @@ class _ReceiptConfirmScreenState extends ConsumerState<ReceiptConfirmScreen> {
           today: today,
           duplicatePurchaseNumbers: snapshot.data ?? const [],
         );
-        final canConfirm =
-            blocking.isEmpty &&
-            !_submitting &&
-            snapshot.connectionState == ConnectionState.done;
+        final checking = snapshot.connectionState != ConnectionState.done;
+        final canConfirm = blocking.isEmpty && !_submitting && !checking;
         return Column(
           children: [
             Expanded(
@@ -209,6 +208,7 @@ class _ReceiptConfirmScreenState extends ConsumerState<ReceiptConfirmScreen> {
                           label: l.confirmLines,
                           value: '${totals.itemLineCount}',
                         ),
+                        // Required by the spec's confirmation screen.
                         _SummaryRow(
                           label: l.confirmStockUnits,
                           value: '${totals.stockUnits}',
@@ -236,13 +236,17 @@ class _ReceiptConfirmScreenState extends ConsumerState<ReceiptConfirmScreen> {
                   ),
                   const SizedBox(height: Spacing.md),
                   if (blocking.isNotEmpty) ...[
-                    NoticeCard(
-                      tone: StatusTone.danger,
-                      title: l.confirmBlockingTitle,
-                      messages: [
-                        for (final issue in blocking)
-                          blockingIssueText(l, issue),
-                      ],
+                    BlockingIssuesCard(
+                      issues: blocking,
+                      onOpenLine: (n) {
+                        if (n < 1 || n > state.lines.length) return;
+                        context.push(
+                          ReceiptScanRoutes.line(
+                            widget.draftId,
+                            state.lines[n - 1].id,
+                          ),
+                        );
+                      },
                     ),
                     const SizedBox(height: Spacing.md),
                   ],
@@ -280,8 +284,13 @@ class _ReceiptConfirmScreenState extends ConsumerState<ReceiptConfirmScreen> {
               ),
               child: SizedBox(
                 width: double.infinity,
+                // A disabled button says why: still checking or saving.
                 child: PrimaryButton(
-                  label: l.confirmPurchaseAction,
+                  label: _submitting
+                      ? l.confirmSaving
+                      : checking && blocking.isEmpty
+                      ? l.confirmCheckingDuplicates
+                      : l.confirmPurchaseAction,
                   onPressed: canConfirm ? _confirm : null,
                 ),
               ),
@@ -365,10 +374,6 @@ class _ReceiptPurchaseSavedScreenState
             );
           }
           final purchase = summary.purchase;
-          var stock = 0;
-          for (final line in summary.lines) {
-            stock += line.item.baseQty;
-          }
           return ListView(
             padding: const EdgeInsets.all(Spacing.md),
             children: [
@@ -394,9 +399,8 @@ class _ReceiptPurchaseSavedScreenState
                     if (purchase.receiptDate != null)
                       _SummaryRow(
                         label: l.receiptDateLabel,
-                        value: purchase.receiptDate!,
+                        value: formatReceiptDate(context, purchase.receiptDate),
                       ),
-                    _SummaryRow(label: l.confirmStockUnits, value: '$stock'),
                     _SummaryRow(
                       label: l.receiptComputedTotal,
                       value: formatCentavos(purchase.totalCostCentavos),
@@ -411,27 +415,7 @@ class _ReceiptPurchaseSavedScreenState
                 child: Column(
                   children: [
                     for (final line in summary.lines)
-                      ListTile(
-                        leading: Icon(
-                          line.item.skipped
-                              ? Icons.remove_circle_outline
-                              : Icons.inventory_2_outlined,
-                          color: TindifyColors.textSecondary,
-                        ),
-                        title: Text(
-                          line.productName ?? line.item.description ?? '',
-                        ),
-                        subtitle: Text(
-                          line.item.skipped
-                              ? l.lineStatusSkipped
-                              : '+${line.item.baseQty} · '
-                                    '${line.item.description ?? ''}',
-                        ),
-                        trailing: Text(
-                          formatCentavos(line.item.totalCostCentavos ?? 0),
-                          style: theme.textTheme.bodyLarge,
-                        ),
-                      ),
+                      _savedLineTile(context, l, theme, line),
                   ],
                 ),
               ),
@@ -450,6 +434,37 @@ class _ReceiptPurchaseSavedScreenState
           label: l.receiptDone,
           onPressed: () => leaveReceiptFlow(context),
         ),
+      ),
+    );
+  }
+
+  Widget _savedLineTile(
+    BuildContext context,
+    AppLocalizations l,
+    ThemeData theme,
+    PurchaseSummaryLine line,
+  ) {
+    final description = line.item.description ?? '';
+    final title = line.productName ?? description;
+    // The receipt's wording is repeated only when it differs from the name.
+    final detail = [
+      line.item.skipped
+          ? l.lineStatusSkipped
+          : l.purchaseSavedLineAdded(line.item.baseQty),
+      if (description.isNotEmpty && description != title) description,
+    ].join(' · ');
+    return ListTile(
+      leading: Icon(
+        line.item.skipped
+            ? Icons.remove_circle_outline
+            : Icons.inventory_2_outlined,
+        color: TindifyColors.textSecondary,
+      ),
+      title: Text(title),
+      subtitle: Text(detail),
+      trailing: Text(
+        formatCentavos(line.item.totalCostCentavos ?? 0),
+        style: theme.textTheme.bodyLarge,
       ),
     );
   }

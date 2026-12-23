@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,11 +9,13 @@ import '../../../app/localization/generated/app_localizations.dart';
 import '../../../app/providers.dart';
 import '../../../app/theme/tindify_tokens.dart';
 import '../../../core/database/app_database.dart';
+import '../../../core/errors/app_exception.dart';
 import '../../../core/money/money.dart';
 import '../../../core/widgets/app_components.dart';
 import '../../../core/widgets/brand.dart';
 import '../../../core/widgets/ui_helpers.dart';
 import '../data/receipt_draft_store.dart';
+import '../domain/ocr_result.dart';
 import '../domain/parsed_receipt.dart';
 import '../domain/receipt_draft_state.dart';
 import '../domain/receipt_review.dart';
@@ -34,6 +37,12 @@ class ReceiptReviewScreen extends ConsumerStatefulWidget {
 class _ReceiptReviewScreenState extends ConsumerState<ReceiptReviewScreen> {
   late final Stream<ReceiptDraft?> _draftStream;
   late final Stream<List<Supplier>> _suppliers;
+  final _blockersKey = GlobalKey();
+
+  /// The owner's choice of list; null shows the lines that need a look
+  /// while there are any, and every line once there are none.
+  _LineFilter? _filter;
+  bool _dumping = false;
 
   ReceiptDraftStore get _store => ref.read(receiptDraftStoreProvider);
 
@@ -99,6 +108,96 @@ class _ReceiptReviewScreenState extends ConsumerState<ReceiptReviewScreen> {
     );
   }
 
+  /// Confirms every suggested product in one go. Undo puts back exactly the
+  /// lines this changed, unless the owner has picked another product since.
+  Future<void> _acceptSuggestions(List<DraftLine> lines) async {
+    final l = AppLocalizations.of(context);
+    final ids = {for (final line in lines) line.id: line.productId};
+    final store = _store;
+    final draftId = widget.draftId;
+    await _edit(
+      (s) => s.copyWith(
+        lines: [
+          for (final line in s.lines)
+            ids.containsKey(line.id) &&
+                    !line.productConfirmed &&
+                    line.productId != null
+                ? line.withChosenProduct(
+                    productId: line.productId!,
+                    productName: line.productName ?? '',
+                  )
+                : line,
+        ],
+      ),
+    );
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(l.receiptSuggestionsAccepted(ids.length)),
+        action: SnackBarAction(
+          label: l.undo,
+          onPressed: () => store.updateState(
+            draftId,
+            (s) => s.copyWith(
+              lines: [
+                for (final line in s.lines)
+                  ids.containsKey(line.id) &&
+                          line.productConfirmed &&
+                          line.newProduct == null &&
+                          line.productId == ids[line.id]
+                      ? line.copyWith(productConfirmed: false)
+                      : line,
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _openLine(ReceiptDraftState state, int lineNumber) {
+    final index = lineNumber - 1;
+    if (index < 0 || index >= state.lines.length) return;
+    context.push(ReceiptScanRoutes.line(widget.draftId, state.lines[index].id));
+  }
+
+  void _revealBlockers() {
+    final target = _blockersKey.currentContext;
+    if (target == null) return;
+    Scrollable.ensureVisible(
+      target,
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 300),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  /// Debug builds only: saves the raw OCR output as a parser test fixture.
+  Future<void> _saveDump(String rawOcrJson) async {
+    final l = AppLocalizations.of(context);
+    if (_dumping) return;
+    setState(() => _dumping = true);
+    try {
+      final path = await ref
+          .read(receiptOcrDumpServiceProvider)
+          .saveDump(
+            OcrResult.fromJsonString(rawOcrJson),
+            draftId: widget.draftId,
+          );
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(l.ocrDumpSaved(path))));
+      }
+    } catch (_) {
+      if (mounted) {
+        showErrorSnack(context, ValidationException(l.ocrDumpFailed));
+      }
+    } finally {
+      if (mounted) setState(() => _dumping = false);
+    }
+  }
+
   Future<void> _discardUnreadable() async {
     await _store.abandonDraft(widget.draftId);
     if (mounted) popToReceiptCapture(context);
@@ -154,8 +253,46 @@ class _ReceiptReviewScreenState extends ConsumerState<ReceiptReviewScreen> {
   ) {
     final l = AppLocalizations.of(context);
     final blocking = blockingIssues(state);
+    final blockedLines = {
+      for (final issue in blocking)
+        if (issue.lineNumber != null) issue.lineNumber!,
+    };
+    final numbered = [
+      for (final (index, line) in state.lines.indexed) (index + 1, line),
+    ];
+    bool needsLook((int, DraftLine) entry) {
+      final status = lineStatus(entry.$2);
+      return blockedLines.contains(entry.$1) ||
+          status == LineStatus.needsReview ||
+          status == LineStatus.unmatched;
+    }
+
+    final attention = numbered.where(needsLook).toList();
+    final filter =
+        _filter ??
+        (attention.isEmpty ? _LineFilter.all : _LineFilter.attention);
+    final shown = filter == _LineFilter.attention ? attention : numbered;
+    final suggestions = [
+      for (final line in state.lines)
+        if (!line.skipped &&
+            !line.productConfirmed &&
+            line.productId != null &&
+            line.newProduct == null)
+          line,
+    ];
+    final rawOcr = draft.rawOcrJson;
     return Scaffold(
-      appBar: BrandAppBar(title: Text(l.receiptReviewTitle)),
+      appBar: BrandAppBar(
+        title: Text(l.receiptReviewTitle),
+        actions: [
+          if (kDebugMode && rawOcr != null)
+            IconButton(
+              tooltip: l.saveOcrDump,
+              onPressed: _dumping ? null : () => _saveDump(rawOcr),
+              icon: const Icon(Icons.bug_report_outlined),
+            ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(
           Spacing.md,
@@ -172,17 +309,60 @@ class _ReceiptReviewScreenState extends ConsumerState<ReceiptReviewScreen> {
             suppliers: _suppliers,
             onEdit: _edit,
           ),
+          if (blocking.isNotEmpty) ...[
+            const SizedBox(height: Spacing.md),
+            BlockingIssuesCard(
+              key: _blockersKey,
+              issues: blocking,
+              onOpenLine: (n) => _openLine(state, n),
+            ),
+          ],
           const SizedBox(height: Spacing.md),
           SectionHeader('${l.receiptItemsTitle} · ${state.lines.length}'),
+          if (attention.isNotEmpty || _filter == _LineFilter.attention) ...[
+            SegmentedButton<_LineFilter>(
+              showSelectedIcon: false,
+              segments: [
+                ButtonSegment(
+                  value: _LineFilter.attention,
+                  label: Text(l.receiptFilterAttention(attention.length)),
+                ),
+                ButtonSegment(
+                  value: _LineFilter.all,
+                  label: Text(l.receiptFilterAll(state.lines.length)),
+                ),
+              ],
+              selected: {filter},
+              onSelectionChanged: (value) =>
+                  setState(() => _filter = value.single),
+            ),
+            const SizedBox(height: Spacing.sm),
+          ],
+          if (suggestions.length > 1) ...[
+            OutlinedButton.icon(
+              onPressed: () => _acceptSuggestions(suggestions),
+              icon: const Icon(Icons.done_all),
+              label: Text(l.receiptAcceptSuggestions(suggestions.length)),
+            ),
+            const SizedBox(height: Spacing.sm),
+          ],
           if (state.lines.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: Spacing.md),
               child: Text(l.receiptNoLines),
+            )
+          else if (shown.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: Spacing.md),
+              child: NoticeRow(
+                tone: StatusTone.success,
+                text: l.receiptAllChecked,
+              ),
             ),
-          for (final (index, line) in state.lines.indexed) ...[
+          for (final (number, line) in shown) ...[
             _LineCard(
               key: ValueKey(line.id),
-              number: index + 1,
+              number: number,
               line: line,
               onOpen: () =>
                   context.push(ReceiptScanRoutes.line(widget.draftId, line.id)),
@@ -212,12 +392,15 @@ class _ReceiptReviewScreenState extends ConsumerState<ReceiptReviewScreen> {
           Spacing.md,
           Spacing.md,
         ),
+        // While something blocks saving, the button leads to the list of
+        // what to fix instead of a Confirm screen that cannot confirm.
         child: PrimaryButton(
           label: blocking.isEmpty
               ? l.receiptReviewAndConfirm
-              : '${l.receiptReviewAndConfirm} · ${blocking.length}',
-          onPressed: () =>
-              context.push(ReceiptScanRoutes.confirm(widget.draftId)),
+              : l.receiptFixToContinue(blocking.length),
+          onPressed: blocking.isEmpty
+              ? () => context.push(ReceiptScanRoutes.confirm(widget.draftId))
+              : _revealBlockers,
         ),
       ),
     );
@@ -290,6 +473,8 @@ class _ReceiptReviewScreenState extends ConsumerState<ReceiptReviewScreen> {
 
 enum _LineAction { edit, chooseProduct, createProduct, toggleSkip, remove }
 
+enum _LineFilter { attention, all }
+
 typedef _StateEdit = Future<void> Function(
   ReceiptDraftState Function(ReceiptDraftState),
 );
@@ -325,6 +510,27 @@ class _HeaderCard extends StatelessWidget {
     );
   }
 
+  Future<void> _editSupplier(BuildContext context) async {
+    final choice = await showModalBottomSheet<_SupplierChoice>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => _SupplierSheet(
+        suppliers: suppliers,
+        initial: state.supplierName.value ?? '',
+      ),
+    );
+    if (choice == null) return;
+    // The saved supplier's name is stored with its id, so the two always
+    // describe the same supplier; a typed name drops the link.
+    await onEdit(
+      (s) => s.copyWith(
+        supplierId: () => choice.id,
+        supplierName: ReceiptValue.entered(choice.name),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -343,15 +549,14 @@ class _HeaderCard extends StatelessWidget {
                       label: l.receiptSupplierName,
                       value: state.supplierName,
                       display: state.supplierName.value,
-                      onTap: () => _editText(
-                        context,
-                        l.receiptSupplierName,
-                        state.supplierName,
-                        // A typed name no longer matches a chosen saved
-                        // supplier, so the link is dropped.
-                        (s, v) =>
-                            s.copyWith(supplierName: v, supplierId: () => null),
-                      ),
+                      badge: state.supplierId == null
+                          ? null
+                          : StatusBadge(
+                              label: l.receiptSupplierSavedBadge,
+                              tone: StatusTone.info,
+                              showIcon: false,
+                            ),
+                      onTap: () => _editSupplier(context),
                     ),
                     ReceiptValueRow(
                       label: l.receiptNumberLabel,
@@ -367,7 +572,10 @@ class _HeaderCard extends StatelessWidget {
                     ReceiptValueRow(
                       label: l.receiptDateLabel,
                       value: state.receiptDate,
-                      display: state.receiptDate.value,
+                      display: formatReceiptDate(
+                        context,
+                        state.receiptDate.value,
+                      ),
                       onTap: () async {
                         final picked = await _pickDate(
                           context,
@@ -390,51 +598,154 @@ class _HeaderCard extends StatelessWidget {
               ],
             ],
           ),
-          StreamBuilder<List<Supplier>>(
-            stream: suppliers,
-            builder: (context, snapshot) {
-              final list = snapshot.data ?? const <Supplier>[];
-              if (list.isEmpty) return const SizedBox.shrink();
-              final selected = list.any((s) => s.id == state.supplierId)
-                  ? state.supplierId
-                  : null;
-              return Padding(
-                padding: const EdgeInsets.only(top: Spacing.sm),
-                child: DropdownButtonFormField<String?>(
-                  // Rebuilt when the link changes elsewhere (e.g. cleared by
-                  // typing a supplier name).
-                  key: ValueKey(selected),
-                  initialValue: selected,
-                  isExpanded: true,
-                  decoration: InputDecoration(
-                    labelText: l.receiptSavedSupplier,
-                  ),
-                  items: [
-                    DropdownMenuItem(
-                      value: null,
-                      child: Text(l.receiptNoSavedSupplier),
-                    ),
-                    for (final s in list)
-                      DropdownMenuItem(value: s.id, child: Text(s.name)),
-                  ],
-                  onChanged: (id) {
-                    final supplier = list.where((s) => s.id == id).firstOrNull;
-                    // The saved supplier's name is stored with its id, so
-                    // the two always describe the same supplier.
-                    onEdit(
-                      (s) => s.copyWith(
-                        supplierId: () => id,
-                        supplierName: supplier == null
-                            ? null
-                            : ReceiptValue.entered(supplier.name),
-                      ),
-                    );
-                  },
-                ),
-              );
-            },
-          ),
         ],
+      ),
+    );
+  }
+}
+
+/// The owner's supplier: a saved supplier (linked by id) or a typed name.
+class _SupplierChoice {
+  const _SupplierChoice({this.id, this.name});
+  final String? id;
+  final String? name;
+}
+
+/// One place to set the supplier: type a name, or pick a saved supplier
+/// from the matches below the field.
+class _SupplierSheet extends StatefulWidget {
+  const _SupplierSheet({required this.suppliers, required this.initial});
+  final Stream<List<Supplier>> suppliers;
+  final String initial;
+
+  @override
+  State<_SupplierSheet> createState() => _SupplierSheetState();
+}
+
+class _SupplierSheetState extends State<_SupplierSheet> {
+  late final _query = TextEditingController(text: widget.initial);
+
+  /// Saved suppliers are filtered by what the owner types, not by the name
+  /// the field opened with (that may be an OCR spelling of the same shop).
+  bool _typed = false;
+
+  @override
+  void dispose() {
+    _query.dispose();
+    super.dispose();
+  }
+
+  void _useTyped(List<Supplier> saved) {
+    final typed = _query.text.trim();
+    // A typed name that is exactly a saved supplier links to it.
+    final same = saved
+        .where((s) => s.name.trim().toLowerCase() == typed.toLowerCase())
+        .firstOrNull;
+    Navigator.pop(
+      context,
+      same == null
+          ? _SupplierChoice(name: typed.isEmpty ? null : typed)
+          : _SupplierChoice(id: same.id, name: same.name),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return SafeArea(
+      child: Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: StreamBuilder<List<Supplier>>(
+          stream: widget.suppliers,
+          builder: (context, snapshot) {
+            final saved = snapshot.data ?? const <Supplier>[];
+            final typed = _query.text.trim();
+            final needle = _typed ? typed.toLowerCase() : '';
+            final matches = [
+              for (final s in saved)
+                if (needle.isEmpty || s.name.toLowerCase().contains(needle)) s,
+            ];
+            return ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.sizeOf(context).height * 0.7,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: Spacing.md),
+                    child: TextField(
+                      controller: _query,
+                      autofocus: true,
+                      textCapitalization: TextCapitalization.words,
+                      textInputAction: TextInputAction.done,
+                      decoration: InputDecoration(
+                        labelText: l.receiptSupplierName,
+                        hintText: l.receiptSupplierHint,
+                      ),
+                      onChanged: (_) => setState(() => _typed = true),
+                      onSubmitted: (_) => _useTyped(saved),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      Spacing.md,
+                      Spacing.sm,
+                      Spacing.md,
+                      0,
+                    ),
+                    child: FilledButton(
+                      onPressed: () => _useTyped(saved),
+                      child: Text(
+                        typed.isEmpty
+                            ? l.receiptSupplierLeaveBlank
+                            : l.receiptSupplierUseTyped(typed),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
+                  if (matches.isNotEmpty) ...[
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        Spacing.md,
+                        Spacing.md,
+                        Spacing.md,
+                        Spacing.xxs,
+                      ),
+                      child: Text(
+                        l.receiptSupplierSavedList,
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          color: TindifyColors.textSecondary,
+                        ),
+                      ),
+                    ),
+                    Flexible(
+                      child: ListView(
+                        shrinkWrap: true,
+                        children: [
+                          for (final s in matches)
+                            ListTile(
+                              leading: const Icon(Icons.storefront_outlined),
+                              title: Text(s.name),
+                              onTap: () => Navigator.pop(
+                                context,
+                                _SupplierChoice(id: s.id, name: s.name),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: Spacing.sm),
+                ],
+              ),
+            );
+          },
+        ),
       ),
     );
   }
@@ -512,7 +823,6 @@ class _LineCard extends StatelessWidget {
     final qty = line.quantity.value;
     final stock = line.stockQuantity;
     final total = line.lineTotalCentavos.value;
-    final unit = line.unitPriceCentavos.value;
     final secondary = theme.textTheme.bodyMedium?.copyWith(
       color: TindifyColors.textSecondary,
     );
@@ -543,11 +853,18 @@ class _LineCard extends StatelessWidget {
                 children: [
                   Text(l.lineNumber(number), style: secondary),
                   const SizedBox(width: Spacing.xs),
-                  Flexible(
-                    child: LineStatusChip(status: status, onTap: onShowReasons),
+                  // The chip takes all the room the menu leaves, so its
+                  // label is not cut short by an empty spacer.
+                  Expanded(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: LineStatusChip(
+                        status: status,
+                        onTap: onShowReasons,
+                      ),
+                    ),
                   ),
-                  const Spacer(),
-                  _LineMenu(line: line, onAction: onAction),
+                  _LineMenu(line: line, number: number, onAction: onAction),
                 ],
               ),
               Padding(
@@ -577,41 +894,31 @@ class _LineCard extends StatelessWidget {
                         ),
                       ),
                     const SizedBox(height: Spacing.xxs),
-                    Wrap(
-                      spacing: Spacing.md,
-                      runSpacing: Spacing.xxs,
+                    // Quantity on the left, the line's money on the right;
+                    // unit price and cost per unit live in the line editor.
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        if (!line.skipped)
-                          Text(
-                            l.lineStock(
-                              qty?.toString() ?? '?',
-                              line.packSize,
-                              stock?.toString() ?? '?',
-                            ),
-                            style: secondary,
-                          ),
-                        Text(
-                          '${l.unitPrice}: ${unit == null ? l.receiptValueMissing : formatCentavos(unit)}',
-                          style: secondary,
+                        Expanded(
+                          child: line.skipped
+                              ? const SizedBox.shrink()
+                              : Text(
+                                  l.lineStock(
+                                    qty?.toString() ?? '?',
+                                    line.packSize,
+                                    stock?.toString() ?? '?',
+                                  ),
+                                  style: secondary,
+                                ),
                         ),
-                        if (!line.skipped &&
-                            stock != null &&
-                            stock > 0 &&
-                            total != null)
-                          Text(
-                            l.lineCostPerUnit(
-                              formatCentavos(
-                                roundHalfAwayFromZero(total, stock),
-                              ),
-                            ),
-                            style: secondary,
-                          ),
+                        const SizedBox(width: Spacing.sm),
+                        Text(
+                          total == null
+                              ? l.receiptValueMissing
+                              : formatCentavos(total),
+                          style: theme.textTheme.titleSmall,
+                        ),
                       ],
-                    ),
-                    const SizedBox(height: Spacing.xxs),
-                    Text(
-                      '${l.lineTotalLabel}: ${total == null ? l.receiptValueMissing : formatCentavos(total)}',
-                      style: theme.textTheme.titleSmall,
                     ),
                   ],
                 ),
@@ -625,14 +932,20 @@ class _LineCard extends StatelessWidget {
 }
 
 class _LineMenu extends StatelessWidget {
-  const _LineMenu({required this.line, required this.onAction});
+  const _LineMenu({
+    required this.line,
+    required this.number,
+    required this.onAction,
+  });
   final DraftLine line;
+  final int number;
   final ValueChanged<_LineAction> onAction;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     return PopupMenuButton<_LineAction>(
+      tooltip: l.lineActions(number),
       onSelected: onAction,
       itemBuilder: (context) => [
         PopupMenuItem(value: _LineAction.edit, child: Text(l.lineEdit)),
@@ -667,6 +980,13 @@ class _TotalsCard extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final totals = computeTotals(state);
+    // Only the totals checks; dates and duplicates are not this card's job.
+    final mismatches = [
+      for (final warning in reviewWarnings(state, today: ''))
+        if (warning.kind == WarningKind.subtotalMismatch ||
+            warning.kind == WarningKind.totalMismatch)
+          warning,
+    ];
 
     Widget money(
       String label,
@@ -730,6 +1050,11 @@ class _TotalsCard extends StatelessWidget {
             value: formatCentavos(totals.purchaseCentavos),
             emphasize: true,
           ),
+          for (final warning in mismatches)
+            NoticeRow(
+              tone: StatusTone.warning,
+              text: reviewWarningText(l, warning),
+            ),
         ],
       ),
     );
@@ -785,12 +1110,16 @@ class ReceiptValueRow extends StatelessWidget {
     required this.value,
     required this.display,
     required this.onTap,
+    this.badge,
   });
 
   final String label;
   final ReceiptValue<Object> value;
   final String? display;
   final VoidCallback onTap;
+
+  /// Shown after the value, e.g. "Saved" for a linked supplier.
+  final Widget? badge;
 
   @override
   Widget build(BuildContext context) {
@@ -838,11 +1167,19 @@ class ReceiptValueRow extends StatelessWidget {
                           ),
                           if (value.source == FieldSource.derived) ...[
                             const SizedBox(width: Spacing.xs),
-                            StatusBadge(
-                              label: l.receiptValueComputed,
-                              tone: StatusTone.neutral,
-                              showIcon: false,
+                            Tooltip(
+                              message: l.reasonDerivedValue,
+                              triggerMode: TooltipTriggerMode.tap,
+                              child: StatusBadge(
+                                label: l.receiptValueComputed,
+                                tone: StatusTone.neutral,
+                                showIcon: false,
+                              ),
                             ),
+                          ],
+                          if (badge != null) ...[
+                            const SizedBox(width: Spacing.xs),
+                            badge!,
                           ],
                         ],
                       ),

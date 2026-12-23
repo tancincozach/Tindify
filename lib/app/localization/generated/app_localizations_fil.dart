@@ -1205,9 +1205,6 @@ class AppLocalizationsFil extends AppLocalizations {
   String get receiptTipFrame => 'Isama ang buong resibo sa kuha.';
 
   @override
-  String get receiptTipFill => 'Punan ang kuha ng resibo.';
-
-  @override
   String get takeReceiptPhoto => 'Kumuha ng larawan';
 
   @override
@@ -1215,9 +1212,6 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get unfinishedScans => 'Hindi natapos na scan';
-
-  @override
-  String get resumeScan => 'Ipagpatuloy';
 
   @override
   String get discardScanConfirmTitle => 'Itapon ang scan na ito?';
@@ -1256,14 +1250,6 @@ class AppLocalizationsFil extends AppLocalizations {
   String get readingReceipt => 'Binabasa ang resibo…';
 
   @override
-  String get receiptReadSuccess => 'Nabasa na ang teksto ng resibo';
-
-  @override
-  String receiptTextSummary(int blocks, int lines, int elements) {
-    return '$blocks block, $lines linya, $elements elemento';
-  }
-
-  @override
   String get receiptUnreadableTitle => 'Hindi mabasa ang larawan';
 
   @override
@@ -1299,16 +1285,7 @@ class AppLocalizationsFil extends AppLocalizations {
   String get receiptReviewTitle => 'Suriin ang resibo';
 
   @override
-  String get receiptReviewItems => 'Suriin ang mga item';
-
-  @override
   String get receiptSupplierName => 'Pangalan ng supplier';
-
-  @override
-  String get receiptSavedSupplier => 'Naka-save na supplier';
-
-  @override
-  String get receiptNoSavedSupplier => 'Wala';
 
   @override
   String get receiptNumberLabel => 'Numero ng resibo o invoice';
@@ -1370,7 +1347,7 @@ class AppLocalizationsFil extends AppLocalizations {
   String get receiptValueMissing => 'Kulang';
 
   @override
-  String get receiptValueComputed => 'kinuwenta';
+  String get receiptValueComputed => 'Kinuwenta';
 
   @override
   String receiptValueEdit(String field) {
@@ -1606,9 +1583,6 @@ class AppLocalizationsFil extends AppLocalizations {
   String get confirmLines => 'Mga linya';
 
   @override
-  String get confirmStockUnits => 'Madadagdag sa stock';
-
-  @override
   String get confirmExistingProducts => 'Mga dati nang produkto';
 
   @override
@@ -1745,4 +1719,84 @@ class AppLocalizationsFil extends AppLocalizations {
   @override
   String get lineEditorGone =>
       'Wala na ang linyang ito sa resibo. Bumalik para makita ang kasalukuyang mga linya.';
+
+  @override
+  String receiptFixToContinue(int count) {
+    return 'Ayusin muna ang $count';
+  }
+
+  @override
+  String lineActions(int number) {
+    return 'Mga aksyon sa linya $number';
+  }
+
+  @override
+  String receiptFilterAttention(int count) {
+    return 'Susuriin ($count)';
+  }
+
+  @override
+  String receiptFilterAll(int count) {
+    return 'Lahat ($count)';
+  }
+
+  @override
+  String get receiptAllChecked =>
+      'Nasuri na ang lahat ng linya. I-tap ang Lahat para makita.';
+
+  @override
+  String receiptAcceptSuggestions(int count) {
+    return 'Gamitin ang $count mungkahing produkto';
+  }
+
+  @override
+  String receiptSuggestionsAccepted(int count) {
+    return '$count mungkahi ang ginamit';
+  }
+
+  @override
+  String get confirmCheckingDuplicates =>
+      'Tinitingnan kung may kaparehong resibo…';
+
+  @override
+  String get confirmSaving => 'Sine-save…';
+
+  @override
+  String get receiptDraftNotRead => 'Hindi pa nababasa';
+
+  @override
+  String get receiptDraftNoSupplier => 'Walang supplier';
+
+  @override
+  String receiptDraftSummary(int count, String amount) {
+    return '$count item · $amount';
+  }
+
+  @override
+  String get receiptSupplierHint => 'I-type ang pangalan ng supplier';
+
+  @override
+  String receiptSupplierUseTyped(String name) {
+    return 'Gamitin ang “$name”';
+  }
+
+  @override
+  String get receiptSupplierLeaveBlank => 'Iwanang blangko';
+
+  @override
+  String get receiptSupplierSavedList => 'Mga naka-save na supplier';
+
+  @override
+  String get receiptSupplierSavedBadge => 'Naka-save';
+
+  @override
+  String purchaseSavedLineAdded(int qty) {
+    return 'Nadagdag ang $qty sa stock';
+  }
+
+  @override
+  String get receiptMatchingProducts => 'Hinahanap ang mga produkto…';
+
+  @override
+  String get confirmStockUnits => 'Madadagdag sa stock';
 }

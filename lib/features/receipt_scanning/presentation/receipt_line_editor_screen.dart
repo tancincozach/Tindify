@@ -166,6 +166,13 @@ class _ReceiptLineEditorScreenState
     );
   }
 
+  void _useSuggestion() {
+    final line = _buildLine();
+    final id = line.productId;
+    if (id == null) return;
+    _setPick(ExistingProductPick(productId: id, name: line.productName ?? ''));
+  }
+
   Future<void> _createProduct() async {
     _setPick(await createProductForLine(context, ref, line: _buildLine()));
   }
@@ -301,6 +308,10 @@ class _ReceiptLineEditorScreenState
       prefixIcon: PesoPrefix(),
       prefixIconConstraints: PesoPrefix.constraints,
     );
+    final stock = _parseWhole(_quantity.text) == null
+        ? null
+        : _parseWhole(_quantity.text)! * (_parseWhole(_packSize.text) ?? 1);
+    final total = _parseMoney(_lineTotal.text);
     final fromAlias =
         _original?.packSizeFromAlias == true &&
         _packSize.text.trim() == '${_original!.packSize}';
@@ -398,11 +409,23 @@ class _ReceiptLineEditorScreenState
                 onUseTotal: (c) => _useValue(_lineTotal, c),
                 onUseUnitPrice: (c) => _useValue(_unitPrice, c),
               ),
+              if (stock != null && stock > 0 && total != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: Spacing.xs),
+                  child: Text(
+                    '${l.lineStock(_quantity.text.trim(), _parseWhole(_packSize.text) ?? 1, '$stock')}'
+                    ' · '
+                    '${l.lineCostPerUnit(formatCentavos(roundHalfAwayFromZero(total, stock)))}',
+                    style: Theme.of(context).textTheme.bodyMedium
+                        ?.copyWith(color: TindifyColors.textSecondary),
+                  ),
+                ),
               const SizedBox(height: Spacing.md),
               _ProductSection(
                 line: _buildLine(),
                 onChoose: _chooseProduct,
                 onCreate: _createProduct,
+                onUseSuggestion: _useSuggestion,
               ),
             ],
           ),
@@ -504,17 +527,21 @@ class _ProductSection extends StatelessWidget {
     required this.line,
     required this.onChoose,
     required this.onCreate,
+    required this.onUseSuggestion,
   });
 
   final DraftLine line;
   final VoidCallback onChoose;
   final VoidCallback onCreate;
+  final VoidCallback onUseSuggestion;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final created = line.newProduct;
+    final suggestion =
+        !line.skipped && !line.productConfirmed && line.productId != null;
     final name = !line.hasProduct
         ? l.lineNoProduct
         : created != null
@@ -547,21 +574,31 @@ class _ProductSection extends StatelessWidget {
               ),
             ),
           const SizedBox(height: Spacing.sm),
-          Wrap(
-            spacing: Spacing.sm,
-            runSpacing: Spacing.xs,
-            children: [
-              FilledButton.tonalIcon(
-                onPressed: onChoose,
-                icon: const Icon(Icons.search),
-                label: Text(l.lineChooseProduct),
-              ),
-              OutlinedButton.icon(
-                onPressed: onCreate,
-                icon: const Icon(Icons.add),
-                label: Text(l.lineCreateProduct),
-              ),
-            ],
+          // One filled action: the suggestion when there is one, otherwise
+          // choosing a product. The rest are outlined, full width, stacked.
+          if (suggestion) ...[
+            FilledButton.icon(
+              onPressed: onUseSuggestion,
+              icon: const Icon(Icons.check),
+              label: Text(l.lineConfirmSuggestion),
+            ),
+            const SizedBox(height: Spacing.xs),
+            OutlinedButton.icon(
+              onPressed: onChoose,
+              icon: const Icon(Icons.search),
+              label: Text(l.lineChooseProduct),
+            ),
+          ] else
+            FilledButton.tonalIcon(
+              onPressed: onChoose,
+              icon: const Icon(Icons.search),
+              label: Text(l.lineChooseProduct),
+            ),
+          const SizedBox(height: Spacing.xs),
+          OutlinedButton.icon(
+            onPressed: onCreate,
+            icon: const Icon(Icons.add),
+            label: Text(l.lineCreateProduct),
           ),
         ],
       ),

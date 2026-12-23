@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/localization/generated/app_localizations.dart';
@@ -10,6 +11,16 @@ import '../domain/review_reason.dart';
 /// Shared pieces of the receipt review, line editor and confirmation screens.
 
 String formatCentavos(int centavos) => Money(centavos).format();
+
+/// A receipt date (`YYYY-MM-DD`) in the app's language, e.g. "Dec 21, 2026".
+/// Anything that is not a valid date is shown as it was stored.
+String formatReceiptDate(BuildContext context, String? iso) {
+  if (iso == null || iso.isEmpty) return '';
+  final date = DateTime.tryParse(iso);
+  if (date == null) return iso;
+  return DateFormat.yMMMd(Localizations.localeOf(context).toString())
+      .format(date);
+}
 
 extension LineStatusPresentation on LineStatus {
   StatusTone get tone => switch (this) {
@@ -149,12 +160,16 @@ class LineStatusChip extends StatelessWidget {
       ),
     );
     if (onTap == null) return chip;
+    // The chip is drawn 32dp tall but answers taps across a 48dp target.
     return Semantics(
       button: true,
       child: InkWell(
         borderRadius: BorderRadius.circular(Radii.pill),
         onTap: onTap,
-        child: chip,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Center(widthFactor: 1, heightFactor: 1, child: chip),
+        ),
       ),
     );
   }
@@ -297,6 +312,106 @@ class NoticeCard extends StatelessWidget {
                   ),
           if (action != null) ...[const SizedBox(height: Spacing.sm), action!],
         ],
+      ),
+    );
+  }
+}
+
+/// The problems that stop the purchase from being saved. Each line problem
+/// is a row that opens that line, so the owner fixes it where it is shown.
+class BlockingIssuesCard extends StatelessWidget {
+  const BlockingIssuesCard({
+    super.key,
+    required this.issues,
+    required this.onOpenLine,
+  });
+
+  final List<BlockingIssue> issues;
+
+  /// Called with the 1-based line number of a tapped line problem.
+  final ValueChanged<int> onOpenLine;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    const tone = StatusTone.danger;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(
+        Spacing.md,
+        Spacing.md,
+        Spacing.xs,
+        Spacing.xs,
+      ),
+      decoration: BoxDecoration(
+        color: tone.background,
+        borderRadius: BorderRadius.circular(Radii.input),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(tone.icon, color: tone.foreground),
+              const SizedBox(width: Spacing.sm),
+              Expanded(
+                child: Text(
+                  l.confirmBlockingTitle,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: TindifyColors.textPrimary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: Spacing.xxs),
+          for (final issue in issues)
+            _BlockingIssueRow(
+              text: blockingIssueText(l, issue),
+              onTap: issue.lineNumber == null
+                  ? null
+                  : () => onOpenLine(issue.lineNumber!),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BlockingIssueRow extends StatelessWidget {
+  const _BlockingIssueRow({required this.text, this.onTap});
+  final String text;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final row = ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 48),
+      child: Padding(
+        // Lines up with the title text, past its 24dp icon.
+        padding: const EdgeInsetsDirectional.only(start: 24 + Spacing.sm),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                text,
+                style: TextStyle(color: TindifyColors.textPrimary),
+              ),
+            ),
+            if (onTap != null)
+              Icon(Icons.chevron_right, color: TindifyColors.textSecondary),
+          ],
+        ),
+      ),
+    );
+    if (onTap == null) return row;
+    return Semantics(
+      button: true,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(Radii.input),
+        onTap: onTap,
+        child: row,
       ),
     );
   }

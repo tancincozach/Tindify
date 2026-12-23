@@ -369,11 +369,9 @@
   "receiptTipFlat": "Ilagay ang resibo sa patag at madilim na ibabaw.",
   "receiptTipLight": "Gumamit ng maliwanag at pantay na ilaw at iwasan ang anino.",
   "receiptTipFrame": "Isama ang buong resibo sa kuha.",
-  "receiptTipFill": "Punan ang kuha ng resibo.",
   "takeReceiptPhoto": "Kumuha ng larawan",
   "chooseReceiptPhoto": "Pumili mula sa gallery",
   "unfinishedScans": "Hindi natapos na scan",
-  "resumeScan": "Ipagpatuloy",
   "discardScanConfirmTitle": "Itapon ang scan na ito?",
   "discardScanConfirmMessage": "Buburahin ang larawan at draft na data.",
   "retake": "Kumuha ulit",
@@ -385,21 +383,6 @@
   "receiptCaptureFailed": "Hindi makuha ang resibo. Subukan ulit.",
   "receiptProcessingTitle": "Binabasa ang resibo",
   "readingReceipt": "Binabasa ang resibo…",
-  "receiptReadSuccess": "Nabasa na ang teksto ng resibo",
-  "receiptTextSummary": "{blocks} block, {lines} linya, {elements} elemento",
-  "@receiptTextSummary": {
-    "placeholders": {
-      "blocks": {
-        "type": "int"
-      },
-      "lines": {
-        "type": "int"
-      },
-      "elements": {
-        "type": "int"
-      }
-    }
-  },
   "receiptUnreadableTitle": "Hindi mabasa ang larawan",
   "receiptUnreadableMessage": "Kulang ang teksto o halaga na nakita. Kumuha ulit ng resibo sa patag na ibabaw na may maliwanag na ilaw.",
   "receiptOcrFailedTitle": "Hindi nabasa ang resibo",
@@ -417,10 +400,7 @@
   "cameraPermissionNeeded": "Kailangan ang permiso sa camera para makakuha ng larawan ng resibo.",
   "openSettings": "Buksan ang settings",
   "receiptReviewTitle": "Suriin ang resibo",
-  "receiptReviewItems": "Suriin ang mga item",
   "receiptSupplierName": "Pangalan ng supplier",
-  "receiptSavedSupplier": "Naka-save na supplier",
-  "receiptNoSavedSupplier": "Wala",
   "receiptNumberLabel": "Numero ng resibo o invoice",
   "receiptDateLabel": "Petsa ng resibo",
   "receiptDateInvalid": "Gamitin ang ayos na YYYY-MM-DD",
@@ -440,7 +420,7 @@
   "receiptVatOnTopHint": "I-on lang kung ang kabuuan ay presyo ng mga item dagdag ang VAT. Idadagdag ang VAT sa puhunan ng mga item.",
   "receiptReviewAndConfirm": "Suriin at kumpirmahin",
   "receiptValueMissing": "Kulang",
-  "receiptValueComputed": "kinuwenta",
+  "receiptValueComputed": "Kinuwenta",
   "receiptValueEdit": "I-edit ang {field}",
   "receiptDraftUnreadable": "Hindi mabasa ang naka-save na scan na ito. Itapon ito at mag-scan ulit.",
   "receiptScanClosed": "Tapos na ang scan na ito.",
@@ -507,7 +487,6 @@
   "nearMatchesCreateAnyway": "Gumawa pa rin ng bago",
   "confirmPurchaseTitle": "Kumpirmahin ang pagbili",
   "confirmLines": "Mga linya",
-  "confirmStockUnits": "Madadagdag sa stock",
   "confirmExistingProducts": "Mga dati nang produkto",
   "confirmNewProducts": "Mga bagong produkto",
   "confirmSkippedLines": "Mga nilaktawang linya",
@@ -541,5 +520,25 @@
   "confirmErrorUnit": "Linya {line}: hindi unit ng {name} ang napili. Piliin ulit ang produkto.",
   "confirmErrorNoBaseUnit": "Walang base unit ang {name}. Ayusin muna ito sa Produkto.",
   "confirmErrorNotRead": "Hindi pa nababasa ang resibong ito. Bumalik at suriin ang mga item.",
-  "lineEditorGone": "Wala na ang linyang ito sa resibo. Bumalik para makita ang kasalukuyang mga linya."
+  "lineEditorGone": "Wala na ang linyang ito sa resibo. Bumalik para makita ang kasalukuyang mga linya.",
+  "receiptFixToContinue": "Ayusin muna ang {count}",
+  "lineActions": "Mga aksyon sa linya {number}",
+  "receiptFilterAttention": "Susuriin ({count})",
+  "receiptFilterAll": "Lahat ({count})",
+  "receiptAllChecked": "Nasuri na ang lahat ng linya. I-tap ang Lahat para makita.",
+  "receiptAcceptSuggestions": "Gamitin ang {count} mungkahing produkto",
+  "receiptSuggestionsAccepted": "{count} mungkahi ang ginamit",
+  "confirmCheckingDuplicates": "Tinitingnan kung may kaparehong resibo…",
+  "confirmSaving": "Sine-save…",
+  "receiptDraftNotRead": "Hindi pa nababasa",
+  "receiptDraftNoSupplier": "Walang supplier",
+  "receiptDraftSummary": "{count} item · {amount}",
+  "receiptSupplierHint": "I-type ang pangalan ng supplier",
+  "receiptSupplierUseTyped": "Gamitin ang “{name}”",
+  "receiptSupplierLeaveBlank": "Iwanang blangko",
+  "receiptSupplierSavedList": "Mga naka-save na supplier",
+  "receiptSupplierSavedBadge": "Naka-save",
+  "purchaseSavedLineAdded": "Nadagdag ang {qty} sa stock",
+  "receiptMatchingProducts": "Hinahanap ang mga produkto…",
+  "confirmStockUnits": "Madadagdag sa stock"
 }
